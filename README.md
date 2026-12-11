@@ -653,9 +653,9 @@ project, about 10 minutes. Until then the online pages say they aren't set up.
 
 The **Privacy Policy** and **Terms of Use** are pages on the game's website
 (`docs/privacy.html`, `docs/terms.html`; their addresses are in `OnlineConfig`).
-- **Creating an account** needs a ticked box: the minimum age (15, or 13 with a
-  parent's permission) and accepting both pages, which open in the browser from the
-  links. The game records which version was accepted, and when, in
+- **Creating an account** needs two ticked boxes: the minimum age (15, or 13 with
+  parental consent), and agreeing with both pages, which open in the browser from
+  the links. The game records which version was accepted, and when, in
   `consents/{account}` (`Online.record_consent`).
 - **When the policies change:** change the date at the top of both pages and
   `OnlineConfig.POLICY_VERSION`. Everyone who accepted an older version is asked

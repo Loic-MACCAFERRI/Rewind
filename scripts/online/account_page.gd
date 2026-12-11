@@ -69,7 +69,7 @@ func _show_account() -> void:
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size.x = 460
 		_body.add_child(note)
-		var tick := _agreement(false)
+		var tick := _tick_box("I agree with the [url=terms]Terms of Use[/url] and the [url=privacy]Privacy Policy[/url]")
 		_body.add_child(_button("Accept", func():
 			if not tick.button_pressed:
 				_say("Tick the box first", UIStyle.DANGER)
@@ -95,14 +95,17 @@ func _show_form() -> void:
 	var address := _field("Email", false)
 	var password := _field("Password", true)
 	var name_box: LineEdit = null
-	var tick: CheckBox = null
+	var age: CheckBox = null
+	var agree: CheckBox = null
 	if _creating:
 		name_box = _field("Name others will see (3 to 20 letters)", false)
 		name_box.max_length = 20
-		tick = _agreement(true)
+		# Two boxes, both needed: the age, then accepting the two pages.
+		age = _tick_box("I'm at least 15, or 13 with parental consent")
+		agree = _tick_box("By creating an account, I agree with the [url=terms]Terms of Use[/url] and the [url=privacy]Privacy Policy[/url]")
 	var go := func():
 		if _creating:
-			_run(func(): return await Online.sign_up(address.text, password.text, name_box.text, tick.button_pressed),
+			_run(func(): return await _create(address.text, password.text, name_box.text, age.button_pressed, agree.button_pressed),
 					"Account made. Check your email for the link that confirms it.")
 		else:
 			_run(func(): return await Online.sign_in(address.text, password.text), "Signed in")
@@ -110,26 +113,25 @@ func _show_form() -> void:
 	if name_box:
 		name_box.text_submitted.connect(func(_t): go.call())
 	_body.add_child(_button("Create account" if _creating else "Sign in", go))
-	var other := UIStyle.back_link(func():
+	# The other choices, in one row under the button, lined up with its left edge.
+	var choices := HBoxContainer.new()
+	choices.add_theme_constant_override("separation", 32)
+	choices.add_child(_link("I already have an account" if _creating else "Create an account", func():
 		_creating = not _creating
 		_say("", UIStyle.MUTED)
-		_show())
-	other.text = "I already have an account" if _creating else "Create an account"
-	_body.add_child(other)
+		_show()))
 	if not _creating:
-		var forgot := UIStyle.back_link(func():
+		choices.add_child(_link("Forgot your password?", func():
 			_run(func(): return await Online.reset_password(address.text),
-					"If that email has an account, a link to set a new password is on its way"))
-		forgot.text = "Forgot your password?"
-		_body.add_child(forgot)
+					"If that email has an account, a link to set a new password is on its way")))
+	_body.add_child(choices)
 	_add_policy_links()
 	address.grab_focus.call_deferred()
 
 
-## "I accept the Terms of Use and the Privacy Policy" (and, for a new account,
-## the minimum age), with both names as links that open the pages in the
-## browser. Returns the tick box.
-func _agreement(with_age: bool) -> CheckBox:
+## A tick box with its text beside it. The text can hold links
+## ([url=terms] / [url=privacy]) that open the pages in the browser.
+func _tick_box(bbcode: String) -> CheckBox:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var tick := CheckBox.new()
@@ -143,8 +145,7 @@ func _agreement(with_age: bool) -> CheckBox:
 	text.custom_minimum_size.x = 420
 	text.add_theme_font_size_override("normal_font_size", 15)
 	text.add_theme_color_override("default_color", UIStyle.MUTED)
-	var age := "I'm at least 15, or at least 13 with a parent's permission, and " if with_age else "I "
-	text.text = age + "accept the [url=terms]Terms of Use[/url] and the [url=privacy]Privacy Policy[/url]"
+	text.text = bbcode
 	text.meta_clicked.connect(func(which): _open_policy(str(which)))
 	text.meta_underlined = true
 	text.add_theme_color_override("font_selected_color", UIStyle.ACCENT)
@@ -153,15 +154,39 @@ func _agreement(with_age: bool) -> CheckBox:
 	return tick
 
 
+## Create the account, once both boxes are ticked.
+func _create(address: String, password: String, player_name: String, old_enough: bool, agreed: bool) -> Dictionary:
+	if not old_enough:
+		return {"ok": false, "error": "You must be at least 15, or 13 with parental consent"}
+	return await Online.sign_up(address, password, player_name, agreed)
+
+
 ## Links to both pages, at the bottom of the form.
+## Set apart from the form, smaller and quieter than its links: they're for
+## reading, not part of signing in.
 func _add_policy_links() -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 16
+	_body.add_child(gap)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	for page in [["Terms of Use", "terms"], ["Privacy Policy", "privacy"]]:
-		var link := UIStyle.back_link(_open_policy.bind(page[1]))
-		link.text = page[0]
+		var link := _link(page[0], _open_policy.bind(page[1]))
+		link.add_theme_font_override("font", UIStyle.font("body"))
+		link.add_theme_font_size_override("font_size", 15)
+		link.add_theme_color_override("font_color", UIStyle.DIM)
 		row.add_child(link)
 	_body.add_child(row)
+
+
+## A text link (the style of the Back link), as wide as its text and
+## starting at the left edge, so links line up with the fields above them.
+func _link(text: String, on_press: Callable) -> Button:
+	var link := UIStyle.back_link(on_press)
+	link.text = text
+	link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return link
 
 
 func _open_policy(which: String) -> void:

@@ -54,6 +54,10 @@ func _run() -> void:
 	account._show()
 	await _seconds(0.5)
 	_shot("account_create")
+	account._creating = false
+	account._show()
+	await _seconds(0.5)
+	_shot("account_sign_in")
 	account.queue_free()
 	await Online.sign_in("mira@example.com", "password1")
 	community.queue_free()
