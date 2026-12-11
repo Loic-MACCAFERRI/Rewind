@@ -9,6 +9,8 @@ builds/
 export_presets.cfg
 *.pck
 *.exe
+# ...except the launcher, so it can be downloaded from GitHub
+!launcher/RewindLauncher.exe
 
 # Logs (the Firebase emulator writes these when the tests run)
 *.log

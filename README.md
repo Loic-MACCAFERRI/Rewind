@@ -12,6 +12,25 @@ A 3D platformer for Godot 4.7 (GDScript) where you can rewind time by up to 3 se
 
 Levels unlock one by one. To unlock all of them while testing, set `UNLOCK_ALL := true` in `autoload/game_state.gd`.
 
+### On another computer: the launcher
+
+`launcher/RewindLauncher.exe` is a small debug launcher. Copy it to any Windows PC (or
+download it from the repository on GitHub) and run it: nothing else needs installing.
+Each time it starts, it checks GitHub for a newer version of the game and downloads it
+if there is one. The first time, it also downloads Godot (about 70 MB, from Godot's
+official releases). Then:
+- **Play** runs the game from its source files, like F5 in the editor (a debug build,
+  so F3's save editor works);
+- **Play with debug console** does the same with a console window showing Godot's log;
+- **Open in Godot editor** opens the project.
+
+Everything goes in `%LOCALAPPDATA%\RewindLauncher`. Saves stay where Godot always
+keeps them (`%APPDATA%\Godot\app_userdata\Rewind Runner`), so updates never touch
+them. The Godot version comes from `launcher/godot_version.txt`. The source is
+`launcher/RewindLauncher.cs`; `launcher/build.bat` rebuilds the exe with the C#
+compiler that comes with Windows. Windows may warn about an unknown program the
+first time (it isn't signed): **More info → Run anyway**.
+
 ## Controls
 
 | Action | Key |
