@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind Runner</title>
+<meta name="description" content="A 3D platformer about three seconds. Download the launcher for Windows.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<!--
+  The download page for Rewind Runner, served by GitHub Pages from the docs/
+  folder of the repository. One file, no build step: edit it and push.
+  Colours are the game's own (scripts/ui/ui_style.gd).
+-->
+<style>
+  :root {
+    --bg: #070b16;
+    --panel: #0c1326;
+    --border: #1c2742;
+    --surface: #18223d;
+    --accent: #5cc8ff;
+    --on-accent: #06101f;
+    --text: #e8edf6;
+    --muted: #a5b3d0;
+    --dim: #7584a6;
+    --gold: #f5b942;
+    --radius: 12px;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 17px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { width: min(1120px, 100% - 48px); margin: 0 auto; }
+
+  /* Navigation */
+  nav { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none;
+    font: 600 17px/1 var(--display); letter-spacing: 0.02em; }
+  .brand img { width: 28px; height: 28px; border-radius: 6px; }
+  nav .links { display: flex; gap: 24px; }
+  nav .links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav .links a:hover { color: var(--text); }
+
+  /* Hero: text on the left, the real title screen on the right */
+  .hero { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; padding: 48px 0 96px; }
+  .eyebrow { color: var(--dim); font: 500 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 16px; }
+  h1 { font: 700 clamp(44px, 6vw, 72px)/1 var(--display); margin: 0 0 20px; letter-spacing: -0.01em; }
+  .lead { color: var(--muted); font-size: 19px; margin: 0 0 32px; max-width: 34ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .button { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 10px;
+    font: 600 16px/1 var(--sans); text-decoration: none; transition: background 0.15s, transform 0.15s; }
+  .button.primary { background: var(--accent); color: var(--on-accent); }
+  .button.primary:hover { background: #7fd5ff; }
+  .button.secondary { color: var(--text); background: var(--surface); }
+  .button.secondary:hover { background: #222e50; }
+  .button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .button svg { width: 18px; height: 18px; }
+  .meta { color: var(--dim); font-size: 14px; margin: 16px 0 0; }
+  .shot { border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); background: var(--panel); }
+
+  section { padding: 80px 0; border-top: 1px solid var(--border); }
+  h2 { font: 700 34px/1.15 var(--display); margin: 0 0 12px; }
+  .section-lead { color: var(--muted); margin: 0 0 40px; max-width: 60ch; }
+
+  /* Install steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; list-style: none; padding: 0; margin: 0; }
+  .steps li { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .steps li::before { counter-increment: step; content: counter(step); display: grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 8px; background: var(--surface); color: var(--accent);
+    font: 600 15px/1 var(--display); margin-bottom: 16px; }
+  .steps h3 { margin: 0 0 6px; font: 600 18px/1.3 var(--sans); }
+  .steps p { margin: 0; color: var(--muted); font-size: 15px; }
+  kbd { font: 500 13px/1 var(--sans); padding: 3px 7px; border: 1px solid #37466a; border-bottom-width: 2px;
+    border-radius: 5px; background: #0a1122; color: var(--text); white-space: nowrap; }
+
+  /* Worlds */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .gallery figure { margin: 0; }
+  .gallery figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 12px 2px 0; font-size: 15px; }
+  .gallery figcaption span { color: var(--dim); }
+
+  /* What's inside: a feature list next to the shared editor */
+  .split { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; }
+  .features { list-style: none; padding: 0; margin: 0; display: grid; gap: 20px; }
+  .features li { display: grid; grid-template-columns: 10px 1fr; gap: 14px; }
+  .features li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); margin-top: 9px; }
+  .features b { display: block; font-weight: 600; }
+  .features span { color: var(--muted); font-size: 15px; }
+
+  /* Small print */
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .notes h3 { margin: 0 0 8px; font: 600 16px/1.3 var(--sans); }
+  .notes p { margin: 0; color: var(--muted); font-size: 15px; }
+  code { font: 14px/1.4 Consolas, ui-monospace, monospace; color: var(--text); background: var(--panel);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--dim); font-size: 14px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    nav .links { display: none; }
+    .hero, .split { grid-template-columns: 1fr; gap: 32px; }
+    .hero { padding: 24px 0 64px; }
+    .steps, .notes { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: 1fr; }
+    section { padding: 56px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="img/icon.svg" alt="">Rewind Runner</a>
+    <div class="links">
+      <a href="#install">Install</a>
+      <a href="#worlds">Worlds</a>
+      <a href="https://github.com/Loic-MACCAFERRI/Rewind">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">A 3D platformer about three seconds</p>
+      <h1>Rewind Runner</h1>
+      <p class="lead">Run, jump and rewind the last three seconds. Six worlds, 32 levels, bosses that bend time with you, and a level editor to build your own.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Loic-MACCAFERRI/Rewind/raw/main/launcher/RewindLauncher.exe" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Download for Windows
+        </a>
+        <a class="button secondary" href="#install">How to install</a>
+      </div>
+      <p class="meta">Launcher, 34 KB · Windows 10 or 11 · updates itself</p>
+    </div>
+    <div class="shot"><img src="img/title.webp" width="1280" height="720" alt="The title screen: the Rewind logo and menu beside a clock whose hand sweeps backwards past Tick, the little robot"></div>
+  </header>
+</div>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="section-lead">The launcher is a small program that downloads the game, keeps it up to date and starts it. Nothing else needs installing.</p>
+    <ol class="steps">
+      <li>
+        <h3>Download the launcher</h3>
+        <p>Save <code>RewindLauncher.exe</code> anywhere, like your desktop.</p>
+      </li>
+      <li>
+        <h3>Run it</h3>
+        <p>It isn't signed, so Windows may warn you. Click <kbd>More info</kbd> then <kbd>Run anyway</kbd>.</p>
+      </li>
+      <li>
+        <h3>Press Play</h3>
+        <p>The first start downloads the game and the Godot engine, about 75 MB, and takes a minute or two. After that, it only fetches what's new.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="worlds">
+  <div class="wrap">
+    <h2>Six worlds, one clock</h2>
+    <p class="section-lead">Hold the rewind key and the world runs backwards. Gold things ignore it, which is often the whole puzzle.</p>
+    <div class="gallery">
+      <figure>
+        <div class="shot"><img src="img/high_noon.webp" width="960" height="540" loading="lazy" alt="Tick on a sandstone path between red canyon walls, under a pale desert sky"></div>
+        <figcaption>High Noon <span>Lifts, ferries and fragile ground</span></figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/clockwork.webp" width="960" height="540" loading="lazy" alt="Tick inside an orange-lit machine, with conveyor belts and gears ahead"></div>
+        <figcaption>Clockwork <span>Belts and sweepers in the machine</span></figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/skyward.webp" width="960" height="540" loading="lazy" alt="Floating grass islands above white clouds, with a teal block that blinks in and out"></div>
+        <figcaption>Skyward <span>Springs and blocks that blink away</span></figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/boss.webp" width="960" height="540" loading="lazy" alt="A boss arena: blue boxes beside glowing floor plates under a swinging gold pendulum"></div>
+        <figcaption>The Regulator <span>Push boxes onto the plates to jam the clock</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <h2>Build your own</h2>
+      <p class="section-lead">Finish the game and the level editor opens up.</p>
+      <ul class="features">
+        <li><div><b>Level editor</b><span>Every block, platform and trap from the game, with a test button.</span></div></li>
+        <li><div><b>Community levels</b><span>Upload a level once you've beaten it yourself, and play what others made.</span></div></li>
+        <li><div><b>Build together</b><span>Share a room code and edit one level with up to 3 friends at the same time.</span></div></li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/build_together.webp" width="1280" height="720" loading="lazy" alt="The level editor with a room panel listing three players; two pieces flash in the colours of the players who just placed them"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap notes">
+    <div>
+      <h3>Updates</h3>
+      <p>Each time the launcher opens, it checks the GitHub repository and downloads a newer version if there is one.</p>
+    </div>
+    <div>
+      <h3>Your saves</h3>
+      <p>Progress lives in <code>%APPDATA%\Godot\app_userdata</code>, separate from the game files, so updates never touch it.</p>
+    </div>
+    <div>
+      <h3>A debug build</h3>
+      <p>The game runs from its source with the Godot engine. Play with debug console shows the engine's log.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>Rewind Runner, made with Godot</span>
+    <a href="https://github.com/Loic-MACCAFERRI/Rewind">Source on GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
