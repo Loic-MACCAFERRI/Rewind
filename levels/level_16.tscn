@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_4_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="scn_conveyor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Conveyor"
+kill_y = -15
+intro_hint = "Arrows on the floor are conveyor belts.\nThey carry you, and boxes, the way the arrows point."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.2868, 0.4967, 0, 0.866, 0.5, -0.5736, -0.4096, 0.7094, 0, 20, 0)
+light_color = Color(1, 0.72, 0.48, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(7, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -19)
+use_collision = true
+size = Vector3(6, 1, 6)
+material = ExtResource("mat_ground")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -37)
+use_collision = true
+size = Vector3(6, 1, 6)
+material = ExtResource("mat_ground")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -54)
+use_collision = true
+size = Vector3(6, 1, 4)
+material = ExtResource("mat_ground")
+
+[node name="Floor5" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -68.25)
+use_collision = true
+size = Vector3(6, 1, 7.5)
+material = ExtResource("mat_ground_alt")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Conveyor1" parent="Objects" instance=ExtResource("scn_conveyor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -10)
+size = Vector3(4, 0.5, 12)
+speed = 3.5
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+size = Vector3(6, 3, 2)
+text = "This belt pushes sideways. Steer against it"
+
+[node name="Conveyor2" parent="Objects" instance=ExtResource("scn_conveyor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.25, -28)
+size = Vector3(12, 0.5, 6)
+speed = 3
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -37)
+index = 1
+
+[node name="Hint2" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -39)
+size = Vector3(6, 3, 1.5)
+text = "This one runs against you"
+
+[node name="Conveyor3" parent="Objects" instance=ExtResource("scn_conveyor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -46)
+size = Vector3(3, 0.5, 12)
+speed = -3
+
+[node name="Conveyor4" parent="Objects" instance=ExtResource("scn_conveyor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -60)
+size = Vector3(3, 0.5, 4)
+speed = 4
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -69)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 16
+theme = "machine"

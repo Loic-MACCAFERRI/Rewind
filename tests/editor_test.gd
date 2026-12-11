@@ -1,0 +1,334 @@
+extends Node
+## Test for the level previews and the level editor:
+##   previews (Scenery._previews)
+##   - 1-2 shows 1-1's end behind its start (with its exit ring) and 1-3's
+##     start past its exit; 1-1 has nothing behind it; 1-5 nothing ahead (boss)
+##   - the copies have no collision
+##   the level editor
+##   - it's locked until every level is finished
+##   - a custom level saves, lists and loads back the same
+##   - the editor places blocks and things, erases, undoes, and saves each change
+##   - a custom level builds into a real level you can stand in and finish,
+##     and quitting a test run goes back into the editor
+##   Godot --headless --path . res://tests/editor_test.tscn
+
+var _fails := 0
+
+
+func _ready() -> void:
+	GameState.save_enabled = false
+	GameState.play_stories = false
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var tree := get_tree()
+	var dummy := Node.new()             # keeps this test alive across scene changes
+	tree.root.add_child(dummy)
+	tree.current_scene = dummy
+
+	# --- Previews ---
+	GameState.start_level(1)
+	await _frames(5)
+	var geo := tree.current_scene.get_node("Geometry")
+	var prev := _named(geo, "PreviewPrev")
+	var next := _named(geo, "PreviewNext")
+	_check("1-2 shows 1-1's end behind it", prev.size() > 0, "(%d blocks)" % prev.size())
+	_check("1-2 shows 1-3's start ahead", next.size() > 0, "(%d blocks)" % next.size())
+	var start_z := (tree.current_scene.get("player") as Node3D).global_position.z
+	var behind := true
+	for b in prev:
+		behind = behind and (b as Node3D).global_position.z > start_z + 10.0
+	_check("1-1's end is behind the start, past the gap", behind)
+	var solid := false
+	for b in prev + next:
+		solid = solid or (b as CSGBox3D).use_collision
+	_check("the copies have no collision", not solid)
+	_check("1-1's exit ring stands behind the start", tree.current_scene.find_child("PreviousExit", true, false) != null)
+	GameState.start_level(0)
+	await _frames(5)
+	_check("1-1 has nothing behind it", _named(tree.current_scene.get_node("Geometry"), "PreviewPrev").is_empty())
+	GameState.start_level(4)
+	await _frames(5)
+	_check("1-5 shows nothing ahead (the boss is next)", _named(tree.current_scene.get_node("Geometry"), "PreviewNext").is_empty())
+
+	# --- Unlocking ---
+	var saved_times := GameState.best_times
+	GameState.best_times = {}
+	_check("locked before the game is beaten", not GameState.game_beaten())
+	for i in GameState.LEVELS.size():
+		GameState.best_times[i] = 60.0
+	_check("open once every level is finished", GameState.game_beaten())
+	var title: Node = load(GameState.TITLE_SCENE).instantiate()
+	_swap(title)
+	await _frames(2)
+	_check("the title screen's editor button works when beaten", not _editor_button(title).disabled)
+	GameState.best_times = {}
+	title = load(GameState.TITLE_SCENE).instantiate()
+	_swap(title)
+	await _frames(2)
+	_check("...and is greyed out before", _editor_button(title).disabled)
+	GameState.best_times = saved_times
+
+	# --- Saving and loading ---
+	var data := CustomLevels.new_level()
+	data.id = "test_editor_level"
+	data.name = "Test run"
+	CustomLevels.save(data)
+	var back := CustomLevels.load_level(data.id)
+	_check("a level loads back the same", back.name == "Test run" and back.blocks.size() == data.blocks.size())
+	var listed := false
+	for l in CustomLevels.list():
+		listed = listed or l.id == data.id
+	_check("and is listed", listed)
+
+	# Deleting a level from the list (twice: "Sure?"), then Undo.
+	var page := LevelList.new()
+	tree.root.add_child(page)
+	await _frames(2)
+	page._delete(data.id)
+	page._delete(data.id)
+	_check("Delete twice deletes the level", CustomLevels.load_level(data.id).is_empty())
+	await _frames(2)
+	var undo_shown := false
+	for b in page.find_children("*", "Button", true, false):
+		undo_shown = undo_shown or (b as Button).text.to_lower() == "undo"
+	_check("...and offers Undo", undo_shown)
+	page._undo_delete()
+	_check("Undo brings it back", CustomLevels.load_level(data.id).get("name", "") == "Test run")
+	page.free()
+
+	# --- The editor ---
+	GameState.editor_level = data
+	tree.change_scene_to_file(CustomLevels.EDITOR_SCENE)
+	await _frames(5)
+	var ed := tree.current_scene as LevelEditor
+	_check("the editor opens", ed != null)
+	if ed:
+		ed._select("block")
+		ed._set_height(0.0)
+		ed._place_block(Vector3(-3, 0, -6), Vector3(2, 0, -20))     # a long floor ahead
+		_check("drawing a block adds one (6 x 15 m)", data.blocks.size() == 2
+				and CustomLevels.vec(data.blocks[1].size).is_equal_approx(Vector3(6, 1, 15)))
+		ed._select("exit")
+		ed._place_item(Vector3(0, 0, -18))
+		ed._place_item(Vector3(0.2, 0, -17.8))
+		var exits := 0
+		for it in data.items:
+			exits += 1 if it.type == "exit" else 0
+		_check("there's only ever one exit", exits == 1)
+		ed._select("spikes")
+		ed._place_item(Vector3(0, 0, -10))
+		var things: int = data.items.size()
+		ed._undo()
+		_check("Ctrl+Z takes the spikes back", data.items.size() == things - 1)
+		_check("each change is saved", CustomLevels.load_level(data.id).items.size() == data.items.size())
+		_check("the level can be played", CustomLevels.problem(data) == "")
+		# Movers turn six ways with R (up and down too); other things four.
+		ed._select("mover")
+		var r := InputEventKey.new()
+		r.physical_keycode = KEY_R
+		r.pressed = true
+		var ways := []
+		for i in 6:
+			ed._key(r)
+			ways.append(ed._dir)
+		_check("R turns a mover six ways, up and down included", ways == [1, 2, 3, 4, 5, 0], str(ways))
+		for i in 4:
+			ed._key(r)
+		_check("...and it can face up", ed._dir == 4)
+		ed._place_item(Vector3(4, 0, -12))
+		ed._select("spikes")
+		_check("up is only for movers", ed._dir == 0)
+
+		# --- The Edit tab ---
+		ed._set_mode("edit")
+		_check("the Edit tab shows the settings panel", ed._inspector.visible and not ed._palette_grid.visible)
+		# Click the long floor (on screen) to select it, then drag it 2 m right.
+		var top := Vector3(-0.5, 0.0, -13.0)
+		ed._click_select(ed._cam.unproject_position(top))
+		_check("clicking a block selects it", ed._sel.get("list", "") == "blocks" and ed._sel.get("index", -1) == 1, str(ed._sel))
+		_check("...and shows its size", ed._inspector.get_child_count() >= 5)
+		var before := CustomLevels.vec(data.blocks[1].pos)
+		ed._drag_selected(ed._cam.unproject_position(top + Vector3(2.2, 0, 0)))
+		ed._end_move()
+		_check("dragging moves it, in whole metres", CustomLevels.vec(data.blocks[1].pos).is_equal_approx(before + Vector3(2, 0, 0)),
+				str(CustomLevels.vec(data.blocks[1].pos)))
+		ed._undo()
+		_check("one undo puts the whole drag back", CustomLevels.vec(data.blocks[1].pos).is_equal_approx(before))
+		# Hold it and scroll: three notches up, one down = 1 m higher, then drag it on.
+		var plane_h: float = ed._height
+		ed._click_select(ed._cam.unproject_position(top))
+		var wheel := InputEventMouseButton.new()
+		wheel.pressed = true
+		for notch in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			wheel.button_index = notch
+			ed._mouse_button(wheel)
+		_check("holding it and scrolling lifts it (1 m)", is_equal_approx(data.blocks[1].pos[1], before.y + 1.0),
+				str(data.blocks[1].pos))
+		_check("...not the work plane", is_equal_approx(ed._height, plane_h))
+		ed._drag_selected(ed._cam.unproject_position(top + Vector3(2.2, 1.0, 0)))
+		ed._end_move()
+		_check("...and it stays at that height while dragged on",
+				CustomLevels.vec(data.blocks[1].pos).is_equal_approx(before + Vector3(2, 1, 0)), str(data.blocks[1].pos))
+		ed._undo()
+		_check("one undo puts the lift and the drag back", CustomLevels.vec(data.blocks[1].pos).is_equal_approx(before))
+		ed._set_sel({"list": "blocks", "index": 1})
+		ed._nudge(Vector3(0, 0.5, 0))
+		_check("PgUp raises it half a metre", is_equal_approx(data.blocks[1].pos[1], before.y + 0.5))
+		ed._undo()
+		ed._set_sel({"list": "blocks", "index": 1})
+		ed._turn_selected()
+		_check("turning a block swaps width and depth", CustomLevels.vec(data.blocks[1].size).is_equal_approx(Vector3(15, 1, 6)))
+		ed._undo()
+		ed._set_sel({"list": "blocks", "index": 1})
+		ed._resize_block(1, 3.0)
+		var box: AABB = ed._sel_aabb()
+		_check("making it taller keeps its top where it was", is_equal_approx(box.end.y, 0.0) and is_equal_approx(box.size.y, 3.0))
+		ed._undo()
+		_check("...and undo puts it all back", CustomLevels.vec(data.blocks[1].size).is_equal_approx(Vector3(6, 1, 15))
+				and CustomLevels.vec(data.blocks[1].pos).is_equal_approx(before))
+		# A mover's settings.
+		var mover_i := -1
+		for i in data.items.size():
+			if data.items[i].type == "mover":
+				mover_i = i
+		ed._set_sel({"list": "items", "index": mover_i})
+		ed._set_setting("travel", 4.0)
+		ed._set_setting("period", 2.0)
+		_check("settings are saved with the level", CustomLevels.load_level(data.id).items[mover_i].set.period == 2.0)
+		var count: int = data.items.size()
+		ed._copy_selected()
+		_check("Ctrl+D copies it, and the copy is selected", data.items.size() == count + 1 and ed._sel.index == count)
+		ed._delete_selected()
+		_check("X deletes it", data.items.size() == count and ed._sel.is_empty())
+		# Ctrl+Z on a French (AZERTY) keyboard: the key says Z but sits where a
+		# US keyboard has W.
+		var z := InputEventKey.new()
+		z.keycode = KEY_Z
+		z.physical_keycode = KEY_W
+		z.ctrl_pressed = true
+		z.pressed = true
+		ed._key(z)
+		_check("Ctrl+Z brings a deleted thing back (on an AZERTY keyboard too)", data.items.size() == count + 1)
+		ed._undo()                                       # and the copy goes too
+		_check("...and the next undo takes the copy away", data.items.size() == count)
+		for i in data.items.size():
+			if data.items[i].type == "exit":
+				ed._set_sel({"list": "items", "index": i})
+		ed._copy_selected()
+		_check("the exit can't be copied (only one)", data.items.size() == count)
+		ed._set_mode("place")
+
+	# --- Playing it, then back to the editor ---
+	CustomLevels.play(data, "editor")
+	await _frames(10)
+	var level := tree.current_scene
+	var player := level.get("player") as Player if level else null
+	_check("the custom level starts", player != null)
+	if player:
+		await _frames(40)
+		_check("Tick stands on its first block", player.is_on_floor() and not player.dead)
+		var lift: Node3D = null
+		for m in level.find_children("*", "MovingPlatform", true, false):
+			if (m.get("move_offset") as Vector3).is_equal_approx(Vector3(0, 4, 0)):
+				lift = m
+		_check("the mover facing up became a lift, with its settings (4 m up, 2 s)",
+				lift != null and is_equal_approx(lift.get("period"), 2.0))
+		if lift:
+			var y0 := lift.global_position.y
+			await _frames(90)
+			_check("...and it rises", lift.global_position.y > y0 + 0.5, "%.2f -> %.2f" % [y0, lift.global_position.y])
+		var done := [false]
+		GameState.level_completed.connect(func(_t, _b, _n): done[0] = true, CONNECT_ONE_SHOT)
+		var goal := level.find_children("*", "GoalPortal", true, false)[0] as Node3D
+		player.teleport(goal.global_transform)
+		await _frames(10)
+		_check("its exit finishes it", done[0])
+		_check("finishing your own level marks this version cleared", CustomLevels.is_cleared(data)
+				and CustomLevels.clear_time(data) > 0.0)
+		var reloaded := CustomLevels.load_level(data.id)
+		_check("...saved, and still cleared after a trip through the file (3 == 3.0)", CustomLevels.is_cleared(reloaded))
+		var changed: Dictionary = reloaded.duplicate(true)
+		changed.items[0].pos[0] += 0.5
+		_check("moving anything means it has to be cleared again", not CustomLevels.is_cleared(changed))
+		var renamed: Dictionary = reloaded.duplicate(true)
+		renamed.name = "Another name"
+		_check("...but renaming it doesn't", CustomLevels.is_cleared(renamed))
+		_check("the quit button says it goes back to the editor", GameState.quit_label() == "Back to editor")
+		await _frames(120)
+		GameState.goto_title()
+		await _frames(5)
+		_check("quitting goes back into the editor", tree.current_scene is LevelEditor)
+		_check("...with the same level", GameState.editor_level.get("id", "") == data.id)
+	CustomLevels.delete(data.id)
+	GameState.editor_level = {}
+
+	# --- A downloaded level is checked before it's built (CustomLevels.sanitize) ---
+	var raw := {"name": "x".repeat(500), "world": 99, "blocks": [
+			{"pos": [0, -0.5, 0], "size": [1e9, 1, 4], "mat": "res://evil.tres"},
+			{"pos": [0, "nope", 0], "size": [1, 1, 1]},
+			"not a block"],
+		"items": [
+			{"type": "start", "pos": [0, 0, 0], "dir": 0},
+			{"type": "start", "pos": [5, 0, 0], "dir": 0},
+			{"type": "exit", "pos": [0, 0, -10], "dir": 77},
+			{"type": "res://scenes/player/player.tscn", "pos": [0, 0, 0]},
+			{"type": "mover", "pos": [0, 0, -5], "dir": 4, "set": {"period": -5, "travel": 1e6, "script": "evil"}},
+		]}
+	var clean := CustomLevels.sanitize(raw)
+	_check("a bad download is cleaned, not refused, when it's still playable", not clean.is_empty())
+	if not clean.is_empty():
+		_check("...name cut to 40, world kept in range", clean.name.length() == 40 and clean.world == 5)
+		_check("...broken blocks dropped, huge ones shrunk, unknown materials replaced",
+				clean.blocks.size() == 1 and clean.blocks[0].size[0] <= 200.0 and clean.blocks[0].mat == "ground")
+		var types := []
+		for it in clean.items:
+			types.append(it.type)
+		_check("...one start, unknown things dropped", types == ["start", "exit", "mover"], str(types))
+		var mover: Dictionary = clean.items[2]
+		_check("...settings kept in their ranges, unknown ones dropped", mover.set.period == 1.0
+				and mover.set.travel == 30.0 and not mover.set.has("script") and mover.dir == 4)
+		_check("...a facing out of range is fixed", clean.items[1].dir == 3)
+	_check("a download with no exit can't be played", CustomLevels.sanitize({"blocks": [], "items": [
+			{"type": "start", "pos": [0, 0, 0]}]}).is_empty())
+	_check("nor one that isn't a level at all", CustomLevels.sanitize("hello").is_empty()
+			and CustomLevels.sanitize({"blocks": 5, "items": []}).is_empty())
+
+	print("EDITOR TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
+	tree.quit(_fails)
+
+
+func _named(parent: Node, prefix: String) -> Array:
+	var out := []
+	for c in parent.get_children():
+		if String(c.name).begins_with(prefix):
+			out.append(c)
+	return out
+
+
+func _editor_button(title: Node) -> Button:
+	for b in title.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("LEVEL EDITOR"):
+			return b
+	return null
+
+
+func _swap(scene: Node) -> void:
+	var tree := get_tree()
+	var old := tree.current_scene
+	tree.root.add_child(scene)
+	tree.current_scene = scene
+	if old and old != self:
+		old.queue_free()
+
+
+func _check(what: String, ok: bool, detail := "") -> void:
+	if not ok:
+		_fails += 1
+	print("%s  %s  %s" % ["PASS" if ok else "FAIL", what, detail])
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame

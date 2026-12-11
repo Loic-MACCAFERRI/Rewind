@@ -1,0 +1,184 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_4_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pushable_box.tscn" id="scn_box"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/conveyor.tscn" id="scn_conveyor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="scn_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pressure_plate.tscn" id="scn_plate"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Assembly Line"
+kill_y = -15
+intro_hint = "Belts carry boxes too.\nLet them do the pushing."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.2868, 0.4967, 0, 0.866, 0.5, -0.5736, -0.4096, 0.7094, 0, 20, 0)
+light_color = Color(1, 0.72, 0.48, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(12, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -6)
+use_collision = true
+size = Vector3(12, 1, 4)
+material = ExtResource("mat_ground")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, -0.5, -11.5)
+use_collision = true
+size = Vector3(1.8, 1, 7)
+material = ExtResource("mat_ground")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.5, -11.5)
+use_collision = true
+size = Vector3(7.8, 1, 7)
+material = ExtResource("mat_ground")
+
+[node name="Floor5" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -17.5)
+use_collision = true
+size = Vector3(12, 1, 5)
+material = ExtResource("mat_ground")
+
+[node name="Wall1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2, -20.5)
+use_collision = true
+size = Vector3(3, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Wall2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2, -20.5)
+use_collision = true
+size = Vector3(3, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Floor6" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -24.9)
+use_collision = true
+size = Vector3(12, 1, 9.8)
+material = ExtResource("mat_ground")
+
+[node name="Floor7" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, -0.5, -31)
+use_collision = true
+size = Vector3(4.5, 1, 2.4)
+material = ExtResource("mat_ground")
+
+[node name="Floor8" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, -0.5, -31)
+use_collision = true
+size = Vector3(2.5, 1, 2.4)
+material = ExtResource("mat_ground")
+
+[node name="Floor9" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -36.1)
+use_collision = true
+size = Vector3(12, 1, 7.8)
+material = ExtResource("mat_ground")
+
+[node name="Wall3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2, -40.5)
+use_collision = true
+size = Vector3(3, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Wall4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2, -40.5)
+use_collision = true
+size = Vector3(3, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Floor10" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -45)
+use_collision = true
+size = Vector3(12, 1, 10)
+material = ExtResource("mat_ground")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+size = Vector3(12, 3, 2)
+text = "Push the box onto the belt"
+
+[node name="Box1" parent="Objects" instance=ExtResource("scn_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -6)
+
+[node name="Conveyor1" parent="Objects" instance=ExtResource("scn_conveyor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.25, -11.5)
+size = Vector3(2.4, 0.5, 7)
+speed = 2.5
+
+[node name="Plate1" parent="Objects" instance=ExtResource("scn_plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -15.3)
+
+[node name="Door1" parent="Objects" instance=ExtResource("scn_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.5)
+size = Vector3(6, 4, 0.6)
+plates = Array[NodePath]([NodePath("../Plate1")])
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23)
+index = 1
+
+[node name="Box2" parent="Objects" instance=ExtResource("scn_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+
+[node name="Conveyor2" parent="Objects" instance=ExtResource("scn_conveyor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1, -0.25, -31)
+size = Vector3(2.4, 0.5, 5)
+speed = 2.5
+
+[node name="Plate2" parent="Objects" instance=ExtResource("scn_plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -31)
+
+[node name="Hint2" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -25)
+size = Vector3(12, 3, 1.5)
+text = "Box to the right, you on the left plate, then run"
+
+[node name="Plate3" parent="Objects" instance=ExtResource("scn_plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -37.5)
+
+[node name="Door2" parent="Objects" instance=ExtResource("scn_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40.5)
+size = Vector3(6, 4, 0.6)
+plates = Array[NodePath]([NodePath("../Plate2"), NodePath("../Plate3")])
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -46)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 18
+theme = "machine"

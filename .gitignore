@@ -1,0 +1,34 @@
+# Godot 4 cache / import data (regenerated automatically when the project opens)
+.godot/
+*.tmp
+
+# Exported builds and export settings (export settings can hold local paths
+# and signing keys)
+export/
+builds/
+export_presets.cfg
+*.pck
+*.exe
+
+# Logs (the Firebase emulator writes these when the tests run)
+*.log
+
+# Firebase command-line tool: your login/project choice and emulator data
+firebase/.firebaserc
+firebase/.firebase/
+firebase/emulator-data/
+
+# Editor, OS and AI-assistant settings that belong to one computer
+.claude/
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets, should any ever be added
+.env
+*.env
+*.keystore
+*.jks

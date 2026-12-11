@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/timed_switch.gd" id="1"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="2"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="3"]
+[ext_resource type="Material" path="res://materials/interactive_light.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/time/rewindable.gd" id="rew"]
+
+[sub_resource type="CylinderMesh" id="base"]
+top_radius = 1.0
+bottom_radius = 1.1
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="top"]
+top_radius = 0.85
+bottom_radius = 0.85
+height = 0.1
+
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 1.12
+outer_radius = 1.3
+rings = 48
+ring_segments = 6
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.9
+height = 0.5
+
+[node name="TimedSwitch" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("base")
+surface_material_override/0 = ExtResource("3")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("top")
+material_override = ExtResource("2")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("ring")
+material_override = ExtResource("4")
+
+[node name="Countdown" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+billboard = 1
+no_depth_test = true
+font_size = 96
+outline_size = 18
+modulate = Color(0.85, 0.94, 1, 1)
+outline_modulate = Color(0.03, 0.06, 0.12, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("shape")
+
+[node name="Rewindable" type="Node" parent="."]
+script = ExtResource("rew")
+record_transform = false

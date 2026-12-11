@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_2_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crumbling_platform.tscn" id="scn_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spikes.tscn" id="scn_spikes"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Regrowth"
+kill_y = -15
+intro_hint = "Orange tiles here grow back by themselves after a few seconds."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.5455, 0.1772, 0, 0.309, 0.9511, -0.5736, -0.7791, 0.2531, 0, 20, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+light_energy = 1.6
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(7, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -17.75)
+use_collision = true
+size = Vector3(5, 1, 4.5)
+material = ExtResource("mat_ground")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -36.5)
+use_collision = true
+size = Vector3(6, 1, 7)
+material = ExtResource("mat_ground_alt")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -51)
+use_collision = true
+size = Vector3(6, 1, 22)
+material = ExtResource("mat_ground")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Crumble1" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -6)
+size = Vector3(2.5, 0.5, 2.5)
+shake_time = 0.5
+respawn_time = 3
+
+[node name="Crumble2" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+shake_time = 0.5
+respawn_time = 3
+
+[node name="Crumble3" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -13)
+size = Vector3(2.5, 0.5, 2.5)
+shake_time = 0.5
+respawn_time = 3
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17)
+size = Vector3(5, 3, 2)
+text = "Too slow? Wait for the tiles to grow back, or rewind"
+
+[node name="Crumble4" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.25, -23)
+size = Vector3(2.5, 0.5, 2.5)
+shake_time = 0.5
+respawn_time = 3
+
+[node name="Crumble5" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.75, -26.5)
+size = Vector3(2.5, 0.5, 2.5)
+shake_time = 0.5
+respawn_time = 3
+
+[node name="Crumble6" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.25, -30)
+size = Vector3(2.5, 0.5, 2.5)
+shake_time = 0.5
+respawn_time = 3
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -36)
+index = 1
+
+[node name="Spikes1" parent="Objects" instance=ExtResource("scn_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -47.5)
+size = Vector2(6, 12)
+
+[node name="Crumble7" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -43)
+size = Vector3(2.2, 0.5, 2.2)
+shake_time = 0.45
+respawn_time = 2.5
+
+[node name="Crumble8" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -46.5)
+size = Vector3(2.2, 0.5, 2.2)
+shake_time = 0.45
+respawn_time = 2.5
+
+[node name="Crumble9" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -50)
+size = Vector3(2.2, 0.5, 2.2)
+shake_time = 0.45
+respawn_time = 2.5
+
+[node name="Hint2" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -39)
+size = Vector3(6, 3, 1.5)
+text = "Stepping stones over spikes. Don't stop"
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -59)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 7
+theme = "desert"
+landmark_distance = 105

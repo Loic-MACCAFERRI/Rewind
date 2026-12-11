@@ -1,0 +1,595 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/default_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pushable_box.tscn" id="scn_box"]
+[ext_resource type="PackedScene" path="res://scenes/objects/crumbling_platform.tscn" id="scn_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pressure_plate.tscn" id="scn_plate"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/regulator.tscn" id="scn_regulator"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "The Regulator"
+kill_y = -15
+intro_hint = "Push a box onto each glowing plate to jam the clock.\nThe gold pendulum ignores your rewind, but the floor doesn't."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4698, 0.329, 0, 0.5736, 0.8192, -0.5736, -0.671, 0.4698, 0, 20, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 4.125)
+use_collision = true
+size = Vector3(10, 1, 9.75)
+material = ExtResource("mat_ground")
+
+[node name="Pedestal1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.5, -12)
+use_collision = true
+size = Vector3(2.5, 1, 2.5)
+material = ExtResource("mat_ground_alt")
+
+[node name="Pedestal2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -19.5)
+use_collision = true
+size = Vector3(2.5, 1, 2.5)
+material = ExtResource("mat_ground_alt")
+
+[node name="Pedestal3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -12)
+use_collision = true
+size = Vector3(2.5, 1, 2.5)
+material = ExtResource("mat_ground_alt")
+
+[node name="Pedestal4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.5, -12)
+use_collision = true
+size = Vector3(2.5, 1, 2.5)
+material = ExtResource("mat_ground_alt")
+
+[node name="Rim1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.45, -0.2, -12)
+use_collision = true
+size = Vector3(2.4, 1.6, 27.3)
+material = ExtResource("mat_wall")
+
+[node name="Rim2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.45, -0.2, -12)
+use_collision = true
+size = Vector3(2.4, 1.6, 27.3)
+material = ExtResource("mat_wall")
+
+[node name="Rim3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -24.45)
+use_collision = true
+size = Vector3(22.5, 1.6, 2.4)
+material = ExtResource("mat_wall")
+
+[node name="Rim4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.125, -0.2, 0.45)
+use_collision = true
+size = Vector3(6.25, 1.6, 2.4)
+material = ExtResource("mat_wall")
+
+[node name="Rim5" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.125, -0.2, 0.45)
+use_collision = true
+size = Vector3(6.25, 1.6, 2.4)
+material = ExtResource("mat_wall")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+
+[node name="Box1" parent="Objects" instance=ExtResource("scn_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.5)
+
+[node name="Box2" parent="Objects" instance=ExtResource("scn_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.5)
+
+[node name="Box3" parent="Objects" instance=ExtResource("scn_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.5)
+
+[node name="Crumble1" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble2" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble3" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble4" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble5" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -12)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble6" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble7" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble8" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble9" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble10" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble11" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble12" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble13" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble14" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble15" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble16" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble17" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble18" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble19" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble20" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble21" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble22" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -12)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble23" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble24" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble25" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble26" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble27" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble28" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble29" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble30" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble31" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -12)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble32" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble33" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble34" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble35" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble36" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble37" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble38" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble39" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble40" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble41" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble42" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble43" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble44" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble45" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble46" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble47" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -12)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble48" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble49" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble50" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble51" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble52" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble53" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble54" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble55" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble56" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -12)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble57" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble58" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble59" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble60" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble61" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble62" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble63" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble64" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble65" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble66" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble67" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble68" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble69" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -22)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble70" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -19.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble71" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -17)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble72" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -14.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble73" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -12)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble74" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -9.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble75" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -7)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble76" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -4.5)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Crumble77" parent="Objects" instance=ExtResource("scn_crumble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.25, -2)
+size = Vector3(2.5, 0.5, 2.5)
+crumble_on_touch = false
+respawn_time = 4
+
+[node name="Plate1" parent="Objects" instance=ExtResource("scn_plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -12)
+
+[node name="Plate2" parent="Objects" instance=ExtResource("scn_plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -12)
+
+[node name="Plate3" parent="Objects" instance=ExtResource("scn_plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19.5)
+
+[node name="Goal" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+
+[node name="Regulator" parent="Objects" instance=ExtResource("scn_regulator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+plates = Array[NodePath]([NodePath("../Plate1"), NodePath("../Plate2"), NodePath("../Plate3")])
+goal = NodePath("../Goal")
+open_air = true
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 31
+distant_tower = false

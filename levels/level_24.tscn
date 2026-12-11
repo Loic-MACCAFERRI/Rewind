@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_5_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bounce_pad.tscn" id="scn_bounce"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/gold_phase_block.tscn" id="scn_gold_phase"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/phase_block.tscn" id="scn_phase"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Flicker Bridge"
+kill_y = -10
+intro_hint = "Gold blocks keep their rhythm when you rewind.\nTeal ones rewind with you."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4967, 0.2868, 0, 0.5, 0.866, -0.5736, -0.7094, 0.4096, 0, 20, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(7, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -23.25)
+use_collision = true
+size = Vector3(6, 1, 5.5)
+material = ExtResource("mat_ground")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -45.75)
+use_collision = true
+size = Vector3(6, 1, 6.5)
+material = ExtResource("mat_ground")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -57)
+use_collision = true
+size = Vector3(6, 5, 6)
+material = ExtResource("mat_ground_alt")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="GoldPhase1" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -6.5)
+size = Vector3(3, 0.5, 3)
+on_time = 1.8
+off_time = 1.2
+phase = 0
+
+[node name="GoldPhase2" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -10.5)
+size = Vector3(3, 0.5, 3)
+on_time = 1.8
+off_time = 1.2
+phase = 0.8
+
+[node name="GoldPhase3" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -14.5)
+size = Vector3(3, 0.5, 3)
+on_time = 1.8
+off_time = 1.2
+phase = 0.6
+
+[node name="GoldPhase4" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -18.5)
+size = Vector3(3, 0.5, 3)
+on_time = 1.8
+off_time = 1.2
+phase = 0.4
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+index = 1
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -25)
+size = Vector3(6, 3, 1.5)
+text = "Teal blocks come back when you rewind. Gold ones don't wait"
+
+[node name="Phase1" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -28.5)
+size = Vector3(3, 0.5, 3)
+on_time = 1.2
+off_time = 2
+phase = 0
+
+[node name="GoldPhase5" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -32.5)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 1.3
+phase = 0.4
+
+[node name="Phase2" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -36.5)
+size = Vector3(3, 0.5, 3)
+on_time = 1.2
+off_time = 2
+phase = 0.7
+
+[node name="GoldPhase6" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -40.5)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 1.3
+phase = 0.2
+
+[node name="Checkpoint2" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -44)
+index = 2
+
+[node name="Bounce1" parent="Objects" instance=ExtResource("scn_bounce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -47)
+
+[node name="GoldPhase7" parent="Objects" instance=ExtResource("scn_gold_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, -51.5)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 1.5
+phase = 0
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -57)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 24
+theme = "sky"

@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/time/rewindable.gd" id="2_rew"]
+[ext_resource type="PackedScene" path="res://assets/characters/Tick.glb" id="3_tick"]
+[ext_resource type="Script" path="res://scripts/player/tick_animator.gd" id="4_anim"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="5_red"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="SphereShape3D" id="cam_shape"]
+radius = 0.25
+
+[sub_resource type="BoxMesh" id="shard_mesh"]
+size = Vector3(0.14, 0.14, 0.14)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 21
+floor_snap_length = 0.3
+floor_max_angle = 0.872665
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="BodyPivot" type="Node3D" parent="."]
+
+[node name="Model" parent="BodyPivot" instance=ExtResource("3_tick")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="CameraYaw" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+
+[node name="CameraPitch" type="Node3D" parent="CameraYaw"]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraYaw/CameraPitch"]
+collision_mask = 5
+shape = SubResource("cam_shape")
+spring_length = 4.5
+margin = 0.1
+
+[node name="Camera3D" type="Camera3D" parent="CameraYaw/CameraPitch/SpringArm3D"]
+current = true
+fov = 75.0
+near = 0.05
+far = 400.0
+
+[node name="GroundMarker" type="Decal" parent="."]
+top_level = true
+size = Vector3(0.8, 1, 0.8)
+cull_mask = 1048573
+upper_fade = 0.1
+lower_fade = 0.1
+
+[node name="DeathBurst" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+emitting = false
+amount = 16
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("shard_mesh")
+material_override = ExtResource("5_red")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+gravity = Vector3(0, -14, 0)
+scale_amount_min = 0.5
+scale_amount_max = 1.2
+
+[node name="Rewindable" type="Node" parent="."]
+script = ExtResource("2_rew")
+
+[node name="TickAnimator" type="Node" parent="."]
+script = ExtResource("4_anim")

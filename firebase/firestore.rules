@@ -1,0 +1,204 @@
+rules_version = '2';
+
+// Security rules for the community levels (Cloud Firestore).
+//
+// These run on Google's servers for EVERY request, whatever program sends it,
+// so they're the real protection: the game can be modified, these can't.
+// Anything not allowed here is refused.
+//
+// Collections:
+//   levels/{id}      an uploaded level: anyone can read, a confirmed account
+//                    can upload (3 an hour), only its uploader can delete it
+//   uploads/{uid}    when an account last uploaded (the 3-an-hour limit)
+//   reports/{id}     "this level is broken": one per account per level
+//   rooms/{code}     building a level together: who's in, and the level
+//   rooms/{code}/ops/{id}   one change to that level each
+//
+// Deploy with:  firebase deploy --only firestore:rules   (see FIREBASE_SETUP.md)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Signed in, and the email address was confirmed (the link in the email).
+    // This keeps throwaway fake addresses from uploading.
+    function confirmed() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ------------------------------------------------------------ levels
+
+    match /levels/{levelId} {
+      allow get, list: if true;
+
+      // An upload must come in the same write as a new entry in the
+      // uploader's uploads/ record (its `c` is the time of THIS request), and
+      // that record only accepts a new entry if it's under 3 in the last hour.
+      allow create: if confirmed()
+        && validLevel(request.resource.data)
+        && getAfter(/databases/$(database)/documents/uploads/$(request.auth.uid)).data.c == request.time;
+
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      allow update: if false;          // to change a level: delete it and upload again
+    }
+
+    function validLevel(d) {
+      return d.keys().hasOnly(['owner', 'author', 'name', 'world', 'data', 'clear_time', 'created'])
+        && d.keys().hasAll(['owner', 'author', 'name', 'world', 'data', 'clear_time', 'created'])
+        // It's yours, under your own account name (no uploading as someone else).
+        && d.owner == request.auth.uid
+        && request.auth.token.name is string
+        && d.author == request.auth.token.name
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.world is int && d.world >= 0 && d.world <= 5
+        // The level itself, as JSON text: at most about 300 KB.
+        && d.data is string && d.data.size() <= 300000
+        // The uploader's time when they finished it (they had to, to upload).
+        && d.clear_time is number && d.clear_time > 0 && d.clear_time < 36000
+        && d.created == request.time;
+    }
+
+    // ------------------------------------------------------------ the limit
+
+    // An account's last three uploads: a (oldest), b, c (newest). A new one
+    // shifts them along (a <- b, b <- c, c <- now), and is only allowed if the
+    // oldest of the three is more than an hour old: so never more than 3 in
+    // any hour. A new account starts with a and b at 1970 (long ago).
+    match /uploads/{uid} {
+      allow get: if isMe(uid);
+
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['a', 'b', 'c'])
+        && request.resource.data.a == timestamp.value(0)
+        && request.resource.data.b == timestamp.value(0)
+        && request.resource.data.c == request.time;
+
+      allow update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['a', 'b', 'c'])
+        && request.time > resource.data.a + duration.value(1, 'h')
+        && request.resource.data.a == resource.data.b
+        && request.resource.data.b == resource.data.c
+        && request.resource.data.c == request.time;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------ reports
+
+    // The report's id is "<level>_<account>", so each account can report a
+    // level once. Only you (in the Firebase console) can read them.
+    match /reports/{reportId} {
+      allow create: if confirmed()
+        && request.resource.data.keys().hasOnly(['level', 'by', 'at'])
+        && request.resource.data.level is string
+        && request.resource.data.by == request.auth.uid
+        && reportId == request.resource.data.level + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/levels/$(request.resource.data.level))
+        && request.resource.data.at == request.time;
+    }
+
+    // ------------------------------------------------------------ rooms
+
+    // Building a level together (scripts/online/room.gd). A room's id is its
+    // 6-character code. Nobody can LIST rooms: you can only open one whose
+    // code you were given. Only its members can read it or its changes.
+    match /rooms/{code} {
+      function members() {
+        return resource.data.members;
+      }
+      function isMember() {
+        return signedIn() && request.auth.uid in resource.data.members;
+      }
+      function onlyMembersChange() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']);
+      }
+      function membersDiff() {
+        return request.resource.data.members.diff(resource.data.members);
+      }
+      function soon(t) {      // "forget me after a day": within the next 2 days
+        return t is timestamp && t > request.time && t < request.time + duration.value(2, 'd');
+      }
+
+      allow get: if isMember();
+      allow list: if false;
+
+      // Open a room: you're its host and only member, with a confirmed email.
+      allow create: if confirmed()
+        && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['host', 'members', 'level', 'snap_at', 'expires', 'created'])
+        && request.resource.data.keys().hasAll(['host', 'members', 'level', 'snap_at', 'expires', 'created'])
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && request.resource.data.members[request.auth.uid] == request.auth.token.name
+        && request.resource.data.level is string && request.resource.data.level.size() <= 900000
+        && request.resource.data.snap_at == request.time
+        && request.resource.data.created == request.time
+        && soon(request.resource.data.expires);
+
+      allow update: if signedIn() && (joining() || leaving() || hostUpdate());
+
+      // Join: add yourself (under your own name), if there are fewer than 4.
+      function joining() {
+        return confirmed()
+          && onlyMembersChange()
+          && membersDiff().addedKeys().hasOnly([request.auth.uid])
+          && membersDiff().addedKeys().size() == 1
+          && membersDiff().changedKeys().size() == 0
+          && membersDiff().removedKeys().size() == 0
+          && request.resource.data.members[request.auth.uid] == request.auth.token.name
+          && request.resource.data.members.size() <= 4;
+      }
+
+      // Leave: take yourself out (the host closes the room instead).
+      function leaving() {
+        return onlyMembersChange()
+          && request.auth.uid != resource.data.host
+          && membersDiff().removedKeys().hasOnly([request.auth.uid])
+          && membersDiff().removedKeys().size() == 1
+          && membersDiff().addedKeys().size() == 0
+          && membersDiff().changedKeys().size() == 0;
+      }
+
+      // The host: save the level's snapshot, and remove players (not add them).
+      function hostUpdate() {
+        return request.auth.uid == resource.data.host
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['level', 'snap_at', 'expires', 'members'])
+          && membersDiff().addedKeys().size() == 0
+          && membersDiff().changedKeys().size() == 0
+          && resource.data.host in request.resource.data.members
+          && request.resource.data.level is string && request.resource.data.level.size() <= 900000
+          && request.resource.data.snap_at is timestamp && request.resource.data.snap_at <= request.time
+          && soon(request.resource.data.expires);
+      }
+
+      // Close the room: the host only.
+      allow delete: if signedIn() && request.auth.uid == resource.data.host;
+
+      // One change to the level: by a member, signed with their own id,
+      // stamped with the server's time, and small. Never changed afterwards.
+      match /ops/{op} {
+        function inRoom() {
+          return signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.members;
+        }
+        allow get, list: if inRoom();
+        allow create: if inRoom()
+          && request.resource.data.keys().hasOnly(['o', 'v', 'by', 'at', 'expires'])
+          && request.resource.data.keys().hasAll(['o', 'v', 'by', 'at', 'expires'])
+          && request.resource.data.o is string && request.resource.data.o.size() >= 1 && request.resource.data.o.size() <= 24
+          && request.resource.data.v is string && request.resource.data.v.size() <= 4000
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && soon(request.resource.data.expires);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

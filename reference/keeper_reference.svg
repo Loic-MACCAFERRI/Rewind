@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2260" height="1270" viewBox="0 0 2260 1270">
+<rect width="2260" height="1270" fill="#1B1A1D"/>
+<text x="60.0" y="62.0" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#E8E2D8" text-anchor="start" font-weight="600">The Keeper of Dawn</text>
+<text x="60.0" y="94.0" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#9A948C" text-anchor="start" font-weight="400">Model reference sheet. Orthographic views, 1 square = 0.5 m. Rewind Runner, built from the cutscene Keeper (scripts/ui/clock_hall.gd).</text>
+<line x1="60" y1="990.0" x2="2200" y2="990.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="996.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">0.0 m</text>
+<line x1="60" y1="890.0" x2="2200" y2="890.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="896.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">0.5 m</text>
+<line x1="60" y1="790.0" x2="2200" y2="790.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="796.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">1.0 m</text>
+<line x1="60" y1="690.0" x2="2200" y2="690.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="696.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">1.5 m</text>
+<line x1="60" y1="590.0" x2="2200" y2="590.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="596.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">2.0 m</text>
+<line x1="60" y1="490.0" x2="2200" y2="490.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="496.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">2.5 m</text>
+<line x1="60" y1="390.0" x2="2200" y2="390.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="396.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">3.0 m</text>
+<line x1="60" y1="290.0" x2="2200" y2="290.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="296.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">3.5 m</text>
+<line x1="60" y1="190.0" x2="2200" y2="190.0" stroke="#2C2B30" stroke-width="1"/>
+<text x="52.0" y="196.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="end" font-weight="400">4.0 m</text>
+<line x1="60" y1="990.0" x2="2200" y2="990.0" stroke="#55525A" stroke-width="2"/>
+<polygon points="713.6,316.4 771.4,295.8 710.0,296.2" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="703.5,278.1 750.7,239.0 693.2,260.4" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="680.8,245.6 711.8,192.7 665.1,232.4" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="648.5,222.8 659.5,162.5 629.2,215.8" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="610.2,212.5 600.0,152.0 589.8,212.5" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="570.8,215.8 540.5,162.5 551.5,222.8" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="534.9,232.4 488.2,192.7 519.2,245.6" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="506.8,260.4 449.3,239.0 496.5,278.1" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="490.0,296.2 428.6,295.8 486.4,316.4" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="720.0,326.0 719.0,310.3 715.9,294.9 710.9,280.1 703.9,266.0 695.2,252.9 684.9,241.1 673.1,230.8 660.0,222.1 645.9,215.1 631.1,210.1 615.7,207.0 600.0,206.0 584.3,207.0 568.9,210.1 554.1,215.1 540.0,222.1 526.9,230.8 515.1,241.1 504.8,252.9 496.1,266.0 489.1,280.1 484.1,294.9 481.0,310.3 480.0,326.0" fill="#FFCC8C" stroke="#8E6A39" stroke-width="2" stroke-linejoin="round" />
+<polygon points="410.0,990.0 790.0,990.0 676.0,530.0 524.0,530.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="410.0,990.0 521.3,990.0 568.5,530.0 524.0,530.0" fill="#5C4434" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="678.7,990.0 790.0,990.0 676.0,530.0 631.5,530.0" fill="#9C7759" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="410.0,990.0 790.0,990.0 676.0,530.0 524.0,530.0" fill="none" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="410.0,990.0 790.0,990.0 780.1,950.0 419.9,950.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="471.0,984.0 481.0,984.0 481.0,966.0 471.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="533.0,984.0 543.0,984.0 543.0,966.0 533.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="595.0,984.0 605.0,984.0 605.0,954.0 595.0,954.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="657.0,984.0 667.0,984.0 667.0,966.0 657.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="719.0,984.0 729.0,984.0 729.0,966.0 719.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="474.4,730.0 725.6,730.0 721.6,714.0 478.4,714.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="600.0" cy="620.0" r="48.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="600.0" cy="620.0" r="38.0" fill="#3A2A1C" stroke="#2A1F18" stroke-width="2" />
+<polygon points="630.0,620.0 622.3,612.8 624.3,602.4 613.8,601.1 609.3,591.5 600.0,596.6 590.7,591.5 586.2,601.1 575.7,602.4 577.7,612.8 570.0,620.0 577.7,627.2 575.7,637.6 586.2,638.9 590.7,648.5 600.0,643.4 609.3,648.5 613.8,638.9 624.3,637.6 622.3,627.2" fill="#FFCC8C" stroke="#2A1F18" stroke-width="1.5" stroke-linejoin="round" />
+<circle cx="600.0" cy="620.0" r="9.0" fill="#8E6A39" stroke="#2A1F18" stroke-width="1.5" />
+<polygon points="470.0,540.0 730.0,540.0 724.0,466.0 660.0,446.0 540.0,446.0 476.0,466.0" fill="#9C7759" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<line x1="474.0" y1="532.0" x2="726.0" y2="532.0" stroke="#BF8F4D" stroke-width="5" />
+<polygon points="489.6,504.0 455.6,670.0 416.4,662.0 450.4,496.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="452.9,667.6 445.9,743.6 412.1,740.4 419.1,664.4" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="441.9,743.2 434.9,819.2 409.1,816.8 416.1,740.8" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="436.0" cy="666.0" r="22.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<line x1="410.0" y1="818.0" x2="402.8" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="422.0" y1="818.0" x2="422.0" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="434.0" y1="818.0" x2="441.2" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<circle cx="422.0" cy="818.0" r="17.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="470.0" cy="500.0" r="28.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<polygon points="749.6,496.0 783.6,662.0 744.4,670.0 710.4,504.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="780.9,664.4 787.9,740.4 754.1,743.6 747.1,667.6" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="783.9,740.8 790.9,816.8 765.1,819.2 758.1,743.2" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="764.0" cy="666.0" r="22.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<line x1="766.0" y1="818.0" x2="758.8" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="778.0" y1="818.0" x2="778.0" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="790.0" y1="818.0" x2="797.2" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<circle cx="778.0" cy="818.0" r="17.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="730.0" cy="500.0" r="28.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<polygon points="576.0,450.0 624.0,450.0 624.0,422.0 576.0,422.0" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="600.0" cy="386.0" r="84.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" />
+<ellipse cx="600.0" cy="394.0" rx="58.0" ry="50.0" fill="#3A2A1C" stroke="#2A1F18" stroke-width="2" />
+<circle cx="600.0" cy="390.0" r="34.0" fill="none" stroke="#FFCC59" stroke-width="3" opacity="0.35"/>
+<circle cx="600.0" cy="390.0" r="22.0" fill="#FFCC59" stroke="#8E6A39" stroke-width="2" />
+<polygon points="480.0,358.0 720.0,358.0 600.0,186.0" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="480.0,358.0 600.0,358.0 600.0,186.0" fill="#85634A" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="480.0,358.0 720.0,358.0 600.0,186.0" fill="none" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<line x1="480.0" y1="358.0" x2="720.0" y2="358.0" stroke="#BF8F4D" stroke-width="5" />
+<text x="600.0" y="1030.0" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#E8E2D8" text-anchor="middle" font-weight="600">FRONT</text>
+<line x1="616.0" y1="386.0" x2="310.0" y2="300.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="616.0" cy="386.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="304.0" y="306.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="end" font-weight="400">one gold eye (emissive)</text>
+<line x1="560.0" y1="270.0" x2="310.0" y2="220.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="560.0" cy="270.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="304.0" y="226.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="end" font-weight="400">hood: 8-sided cone, brass brim</text>
+<line x1="700.0" y1="270.0" x2="810.0" y2="220.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="700.0" cy="270.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="816.0" y="226.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="start" font-weight="400">dawn crest: half-sun, emissive</text>
+<line x1="634.0" y1="620.0" x2="810.0" y2="570.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="634.0" cy="620.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="816.0" y="576.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="start" font-weight="400">chest window: turning gear</text>
+<line x1="690.0" y1="722.0" x2="810.0" y2="680.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="690.0" cy="722.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="816.0" y="686.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="start" font-weight="400">brass belt</text>
+<line x1="662.0" y1="966.0" x2="810.0" y2="900.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="662.0" cy="966.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="816.0" y="906.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="start" font-weight="400">brass hem: 12 hour notches</text>
+<line x1="428.0" y1="750.0" x2="310.0" y2="710.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="428.0" cy="750.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="304.0" y="716.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="end" font-weight="400">forearms telescope</text>
+<line x1="470.0" y1="500.0" x2="310.0" y2="470.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="470.0" cy="500.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="304.0" y="476.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="end" font-weight="400">brass ball joints</text>
+<polygon points="1200.0,334.0 1214.0,334.0 1214.0,150.0 1200.0,150.0" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1110.0,990.0 1490.0,990.0 1376.0,530.0 1224.0,530.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1110.0,990.0 1221.3,990.0 1268.5,530.0 1224.0,530.0" fill="#5C4434" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1378.7,990.0 1490.0,990.0 1376.0,530.0 1331.5,530.0" fill="#9C7759" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1110.0,990.0 1490.0,990.0 1376.0,530.0 1224.0,530.0" fill="none" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1110.0,990.0 1490.0,990.0 1480.1,950.0 1119.9,950.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1171.0,984.0 1181.0,984.0 1181.0,966.0 1171.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1233.0,984.0 1243.0,984.0 1243.0,966.0 1233.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1295.0,984.0 1305.0,984.0 1305.0,954.0 1295.0,954.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1357.0,984.0 1367.0,984.0 1367.0,966.0 1357.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1419.0,984.0 1429.0,984.0 1429.0,966.0 1419.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1174.4,730.0 1425.6,730.0 1421.6,714.0 1178.4,714.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1396.3,670.0 1410.3,666.0 1410.3,574.0 1396.3,570.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1236.0,540.0 1368.0,540.0 1362.0,446.0 1240.0,446.0" fill="#9C7759" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<line x1="1240.0" y1="532.0" x2="1364.0" y2="532.0" stroke="#BF8F4D" stroke-width="5" />
+<polygon points="1276.0,450.0 1324.0,450.0 1324.0,422.0 1276.0,422.0" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="1300.0" cy="386.0" r="84.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" />
+<ellipse cx="1372.0" cy="390.0" rx="9.0" ry="24.0" fill="#FFCC59" stroke="#8E6A39" stroke-width="2" />
+<polygon points="1176.0,358.0 1396.0,358.0 1260.0,186.0" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<line x1="1176.0" y1="358.0" x2="1396.0" y2="358.0" stroke="#BF8F4D" stroke-width="5" />
+<polygon points="1319.4,495.3 1359.4,661.3 1320.6,670.7 1280.6,504.7" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1355.4,658.9 1390.4,734.9 1359.6,749.1 1324.6,673.1" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1386.8,736.6 1421.8,812.6 1398.2,823.4 1363.2,747.4" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="1340.0" cy="666.0" r="22.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<line x1="1398.0" y1="818.0" x2="1390.8" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="1410.0" y1="818.0" x2="1410.0" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="1422.0" y1="818.0" x2="1429.2" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<circle cx="1410.0" cy="818.0" r="17.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="1300.0" cy="500.0" r="28.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<text x="1300.0" y="1030.0" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#E8E2D8" text-anchor="middle" font-weight="600">SIDE</text>
+<text x="1300.0" y="1054.0" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#9A948C" text-anchor="middle" font-weight="400">faces right; the hood tips back a little</text>
+<polygon points="1546.0,990.0 1580.0,990.0 1580.0,930.0 1546.0,930.0" fill="#C9CCD2" stroke="#6B6F78" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1600.0,990.0 1634.0,990.0 1634.0,930.0 1600.0,930.0" fill="#C9CCD2" stroke="#6B6F78" stroke-width="2" stroke-linejoin="round" />
+<rect x="1530.0" y="834.0" width="120.0" height="100.0" rx="14" fill="#E4E6EA" stroke="#6B6F78" stroke-width="2"/>
+<rect x="1540.0" y="754.0" width="100.0" height="76.0" rx="12" fill="#E4E6EA" stroke="#6B6F78" stroke-width="2"/>
+<circle cx="1590.0" cy="884.0" r="20.0" fill="#7FD8FF" stroke="#3F7FA0" stroke-width="2" />
+<text x="1590.0" y="1030.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#9A948C" text-anchor="middle" font-weight="400">Tick, 1.2 m</text>
+<polygon points="1740.0,990.0 2120.0,990.0 2006.0,530.0 1854.0,530.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1740.0,990.0 1851.3,990.0 1898.5,530.0 1854.0,530.0" fill="#5C4434" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="2008.7,990.0 2120.0,990.0 2006.0,530.0 1961.5,530.0" fill="#9C7759" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1740.0,990.0 2120.0,990.0 2006.0,530.0 1854.0,530.0" fill="none" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1740.0,990.0 2120.0,990.0 2110.1,950.0 1749.9,950.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1801.0,984.0 1811.0,984.0 1811.0,966.0 1801.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1863.0,984.0 1873.0,984.0 1873.0,966.0 1863.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1925.0,984.0 1935.0,984.0 1935.0,954.0 1925.0,954.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1987.0,984.0 1997.0,984.0 1997.0,966.0 1987.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="2049.0,984.0 2059.0,984.0 2059.0,966.0 2049.0,966.0" fill="#2A1F18" stroke="none" stroke-width="0" stroke-linejoin="round" />
+<polygon points="1804.4,730.0 2055.6,730.0 2051.6,714.0 1808.4,714.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1900.0,906.0 1960.0,906.0 1960.0,594.0 1900.0,594.0" fill="#3A2A1C" stroke="#BF8F4D" stroke-width="3" stroke-linejoin="round" />
+<line x1="1930.0" y1="606.0" x2="1930.0" y2="826.0" stroke="#8E6A39" stroke-width="4" />
+<circle cx="1930.0" cy="846.0" r="24.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<polygon points="1800.0,540.0 2060.0,540.0 2054.0,466.0 1990.0,446.0 1870.0,446.0 1806.0,466.0" fill="#9C7759" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<line x1="1804.0" y1="532.0" x2="2056.0" y2="532.0" stroke="#BF8F4D" stroke-width="5" />
+<polygon points="1819.6,504.0 1785.6,670.0 1746.4,662.0 1780.4,496.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1782.9,667.6 1775.9,743.6 1742.1,740.4 1749.1,664.4" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="1771.9,743.2 1764.9,819.2 1739.1,816.8 1746.1,740.8" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="1766.0" cy="666.0" r="22.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<line x1="1740.0" y1="818.0" x2="1732.8" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="1752.0" y1="818.0" x2="1752.0" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="1764.0" y1="818.0" x2="1771.2" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<circle cx="1752.0" cy="818.0" r="17.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="1800.0" cy="500.0" r="28.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<polygon points="2079.6,496.0 2113.6,662.0 2074.4,670.0 2040.4,504.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="2110.9,664.4 2117.9,740.4 2084.1,743.6 2077.1,667.6" fill="#85634A" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<polygon points="2113.9,740.8 2120.9,816.8 2095.1,819.2 2088.1,743.2" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<circle cx="2094.0" cy="666.0" r="22.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<line x1="2096.0" y1="818.0" x2="2088.8" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="2108.0" y1="818.0" x2="2108.0" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<line x1="2120.0" y1="818.0" x2="2127.2" y2="858.0" stroke="#8E6A39" stroke-width="6" stroke-linecap="round"/>
+<circle cx="2108.0" cy="818.0" r="17.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="2060.0" cy="500.0" r="28.0" fill="#BF8F4D" stroke="#2A1F18" stroke-width="2" />
+<circle cx="1930.0" cy="386.0" r="84.0" fill="#85634A" stroke="#2A1F18" stroke-width="2" />
+<polygon points="1830.0,430.0 2030.0,430.0 2050.0,358.0 1930.0,186.0 1810.0,358.0" fill="#5C4434" stroke="#2A1F18" stroke-width="2" stroke-linejoin="round" />
+<line x1="1810.0" y1="358.0" x2="2050.0" y2="358.0" stroke="#BF8F4D" stroke-width="5" />
+<polygon points="2043.6,316.4 2101.4,295.8 2040.0,296.2" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="2033.5,278.1 2080.7,239.0 2023.2,260.4" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="2010.8,245.6 2041.8,192.7 1995.1,232.4" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1978.5,222.8 1989.5,162.5 1959.2,215.8" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1940.2,212.5 1930.0,152.0 1919.8,212.5" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1900.8,215.8 1870.5,162.5 1881.5,222.8" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1864.9,232.4 1818.2,192.7 1849.2,245.6" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1836.8,260.4 1779.3,239.0 1826.5,278.1" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="1820.0,296.2 1758.6,295.8 1816.4,316.4" fill="#FFCC8C" stroke="#8E6A39" stroke-width="1.5" stroke-linejoin="round" />
+<polygon points="2050.0,326.0 2049.0,310.3 2045.9,294.9 2040.9,280.1 2033.9,266.0 2025.2,252.9 2014.9,241.1 2003.1,230.8 1990.0,222.1 1975.9,215.1 1961.1,210.1 1945.7,207.0 1930.0,206.0 1914.3,207.0 1898.9,210.1 1884.1,215.1 1870.0,222.1 1856.9,230.8 1845.1,241.1 1834.8,252.9 1826.1,266.0 1819.1,280.1 1814.1,294.9 1811.0,310.3 1810.0,326.0" fill="#FFCC8C" stroke="#8E6A39" stroke-width="2" stroke-linejoin="round" />
+<text x="1930.0" y="1030.0" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#E8E2D8" text-anchor="middle" font-weight="600">BACK</text>
+<line x1="1960.0" y1="730.0" x2="2080.0" y2="780.0" stroke="#9A948C" stroke-width="1.2" />
+<circle cx="1960.0" cy="730.0" r="3.6" fill="#9A948C" stroke="none" stroke-width="0" />
+<text x="2086.0" y="786.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="start" font-weight="400">pendulum slot:</text>
+<text x="2086.0" y="806.0" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#E8E2D8" text-anchor="start" font-weight="400">the bob swings</text>
+<rect x="60" y="1095" width="44" height="44" rx="6" fill="#85634A" stroke="#55525A"/>
+<text x="116.0" y="1113.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#E8E2D8" text-anchor="start" font-weight="600">Bronze</text>
+<text x="116.0" y="1135.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="start" font-weight="400">#85634A  (0.52, 0.39, 0.28)</text>
+<rect x="360" y="1095" width="44" height="44" rx="6" fill="#5C4434" stroke="#55525A"/>
+<text x="416.0" y="1113.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#E8E2D8" text-anchor="start" font-weight="600">Dark bronze</text>
+<text x="416.0" y="1135.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="start" font-weight="400">#5C4434</text>
+<rect x="660" y="1095" width="44" height="44" rx="6" fill="#BF8F4D" stroke="#55525A"/>
+<text x="716.0" y="1113.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#E8E2D8" text-anchor="start" font-weight="600">Brass</text>
+<text x="716.0" y="1135.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="start" font-weight="400">#BF8F4D  (0.75, 0.56, 0.30)</text>
+<rect x="960" y="1095" width="44" height="44" rx="6" fill="#FFCC59" stroke="#55525A"/>
+<text x="1016.0" y="1113.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#E8E2D8" text-anchor="start" font-weight="600">Gold eye</text>
+<text x="1016.0" y="1135.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="start" font-weight="400">#FFCC59  emissive x4</text>
+<rect x="1260" y="1095" width="44" height="44" rx="6" fill="#FFCC8C" stroke="#55525A"/>
+<text x="1316.0" y="1113.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#E8E2D8" text-anchor="start" font-weight="600">Dawn glow</text>
+<text x="1316.0" y="1135.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="start" font-weight="400">#FFCC8C  emissive</text>
+<rect x="1560" y="1095" width="44" height="44" rx="6" fill="#3A2A1C" stroke="#55525A"/>
+<text x="1616.0" y="1113.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#E8E2D8" text-anchor="start" font-weight="600">Shadow / inside</text>
+<text x="1616.0" y="1135.0" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9A948C" text-anchor="start" font-weight="400">#3A2A1C</text>
+<text x="60.0" y="1179.0" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#9A948C" text-anchor="start" font-weight="400">Style: low-poly and flat-shaded like the rest of the game; no textures, colours only (metallic 0.5, roughness 0.45 on bronze; 0.6 / 0.35 on brass).</text>
+<text x="60.0" y="1205.0" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#9A948C" text-anchor="start" font-weight="400">Robe, hood and joints use 8 sides (8 radial segments). Separate objects for Head, Hood, Crest, ArmL/ArmR (upper, forearm, hand) and the Pendulum bob, pivots at the joints, so they can be animated from code like Tick.</text>
+<text x="60.0" y="1231.0" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#9A948C" text-anchor="start" font-weight="400">In the cutscenes it faces the gears, both hands on the crank: the forearms stretch to reach the handle. Height 3.5 m to the hood tip, 4.2 m with the crest.</text>
+</svg>

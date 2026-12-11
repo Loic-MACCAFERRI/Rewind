@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_2_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/moving_platform.tscn" id="scn_mover"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Rush Hour"
+kill_y = -15
+intro_hint = "Blue platforms never wait for you.\nMistimed a hop? Rewind and try again."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.5455, 0.1772, 0, 0.309, 0.9511, -0.5736, -0.7791, 0.2531, 0, 20, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+light_energy = 1.6
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(7, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -7)
+use_collision = true
+size = Vector3(4, 1, 6)
+material = ExtResource("mat_ground")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -28)
+use_collision = true
+size = Vector3(6, 1, 6)
+material = ExtResource("mat_ground")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -39)
+use_collision = true
+size = Vector3(6, 1, 6)
+material = ExtResource("mat_ground_alt")
+
+[node name="Floor5" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -50.5)
+use_collision = true
+size = Vector3(6, 1, 7)
+material = ExtResource("mat_ground_alt")
+
+[node name="Floor6" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -71.5)
+use_collision = true
+size = Vector3(7, 1, 7)
+material = ExtResource("mat_ground")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+size = Vector3(4, 3, 2)
+text = "Ferries slide side to side. Jump when one lines up"
+
+[node name="Mover1" parent="Objects" instance=ExtResource("scn_mover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.25, -13)
+size = Vector3(3, 0.5, 3)
+move_offset = Vector3(8, 0, 0)
+period = 4
+
+[node name="Mover2" parent="Objects" instance=ExtResource("scn_mover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.25, -17.5)
+size = Vector3(3, 0.5, 3)
+move_offset = Vector3(-8, 0, 0)
+period = 4
+phase = 0.5
+
+[node name="Mover3" parent="Objects" instance=ExtResource("scn_mover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.25, -22)
+size = Vector3(3, 0.5, 3)
+move_offset = Vector3(8, 0, 0)
+period = 4
+phase = 0.25
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+index = 1
+
+[node name="Hint2" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+size = Vector3(6, 3, 1.5)
+text = "Lifts go up and down. Step on at the bottom"
+
+[node name="Mover4" parent="Objects" instance=ExtResource("scn_mover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -33.5)
+size = Vector3(3, 0.5, 3)
+move_offset = Vector3(0, 3, 0)
+period = 5
+
+[node name="Mover5" parent="Objects" instance=ExtResource("scn_mover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -44.5)
+size = Vector3(3, 0.5, 3)
+move_offset = Vector3(0, 3, 0)
+period = 5
+phase = 0.5
+
+[node name="Checkpoint2" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -50)
+index = 2
+
+[node name="Mover6" parent="Objects" instance=ExtResource("scn_mover")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.75, -57)
+size = Vector3(3, 0.5, 3)
+move_offset = Vector3(0, 0, -8)
+period = 5
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -72)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 6
+theme = "desert"
+landmark_distance = 150

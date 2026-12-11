@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/grid.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.42, 0.40, 0.50, 1)
+shader_parameter/line_color = Color(0.53, 0.50, 0.62, 1)
+shader_parameter/grid_size = 1.0
+shader_parameter/line_width = 0.025
+shader_parameter/roughness_value = 0.85
+shader_parameter/emission_color = Color(0, 0, 0, 1)

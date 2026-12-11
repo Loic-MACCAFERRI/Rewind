@@ -1,0 +1,190 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_5_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/phase_block.tscn" id="scn_phase"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Blink"
+kill_y = -15
+intro_hint = "Teal blocks blink in and out. They flicker just before they go.\nFell? Rewind, and the block comes back with you."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4967, 0.2868, 0, 0.5, 0.866, -0.5736, -0.7094, 0.4096, 0, 20, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(7, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -19.25)
+use_collision = true
+size = Vector3(6, 1, 5.5)
+material = ExtResource("mat_ground")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -42.25)
+use_collision = true
+size = Vector3(6, 1, 5.5)
+material = ExtResource("mat_ground")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -63)
+use_collision = true
+size = Vector3(6, 1, 6)
+material = ExtResource("mat_ground_alt")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Phase1" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -6.5)
+size = Vector3(3, 0.5, 3)
+on_time = 2.5
+off_time = 1.5
+phase = 0
+
+[node name="Phase2" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -10.5)
+size = Vector3(3, 0.5, 3)
+on_time = 2.5
+off_time = 1.5
+phase = 0.75
+
+[node name="Phase3" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -14.5)
+size = Vector3(3, 0.5, 3)
+on_time = 2.5
+off_time = 1.5
+phase = 0.5
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+index = 1
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
+size = Vector3(6, 3, 1.5)
+text = "Two lanes: hop across when yours fades"
+
+[node name="Phase4" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.25, -25)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0
+
+[node name="Phase5" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.25, -25)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0.5
+
+[node name="Phase6" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.25, -29)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0.75
+
+[node name="Phase7" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.25, -29)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0.25
+
+[node name="Phase8" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.25, -33)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0.5
+
+[node name="Phase9" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.25, -33)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0
+
+[node name="Phase10" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.25, -37)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0.25
+
+[node name="Phase11" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -0.25, -37)
+size = Vector3(3, 0.5, 3)
+on_time = 2
+off_time = 2
+phase = 0.75
+
+[node name="Checkpoint2" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -43)
+index = 2
+
+[node name="Phase12" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -47.5)
+size = Vector3(2.5, 0.5, 2.5)
+on_time = 2.2
+off_time = 1.3
+phase = 0
+
+[node name="Phase13" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -51)
+size = Vector3(2.5, 0.5, 2.5)
+on_time = 2.2
+off_time = 1.3
+phase = 0.8
+
+[node name="Phase14" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -54.5)
+size = Vector3(2.5, 0.5, 2.5)
+on_time = 2.2
+off_time = 1.3
+phase = 0.6
+
+[node name="Phase15" parent="Objects" instance=ExtResource("scn_phase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, -58)
+size = Vector3(2.5, 0.5, 2.5)
+on_time = 2.2
+off_time = 1.3
+phase = 0.4
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -63)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 22
+theme = "sky"

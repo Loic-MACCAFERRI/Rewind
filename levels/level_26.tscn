@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_6_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="Material" path="res://materials/ground_alt.tres" id="mat_ground_alt"]
+[ext_resource type="Material" path="res://materials/wall.tres" id="mat_wall"]
+[ext_resource type="Material" path="res://materials/hazard.tres" id="mat_hazard"]
+[ext_resource type="Material" path="res://materials/interactive.tres" id="mat_interactive"]
+[ext_resource type="Material" path="res://materials/crumble.tres" id="mat_crumble"]
+[ext_resource type="Material" path="res://materials/metal.tres" id="mat_metal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="scn_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="scn_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spikes.tscn" id="scn_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/objects/timed_switch.tscn" id="scn_switch"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "Countdown"
+kill_y = -15
+intro_hint = "Clock switches hold their door open for a few seconds after you step off.\nThe number above shows how long."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.329, 0.4698, 0, 0.8192, 0.5736, -0.5736, -0.4698, 0.671, 0, 20, 0)
+light_color = Color(1, 0.55, 0.5, 1)
+light_energy = 0.7
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(10, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Floor2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -14)
+use_collision = true
+size = Vector3(10, 1, 20)
+material = ExtResource("mat_ground")
+
+[node name="Wall1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, -24.5)
+use_collision = true
+size = Vector3(2, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Wall2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -24.5)
+use_collision = true
+size = Vector3(2, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Floor3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -34)
+use_collision = true
+size = Vector3(10, 1, 20)
+material = ExtResource("mat_ground")
+
+[node name="Wall3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, -44.5)
+use_collision = true
+size = Vector3(2, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Wall4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -44.5)
+use_collision = true
+size = Vector3(2, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Floor4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -50)
+use_collision = true
+size = Vector3(10, 1, 12)
+material = ExtResource("mat_ground")
+
+[node name="Step1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.5, -51)
+use_collision = true
+size = Vector3(3, 1, 3)
+material = ExtResource("mat_ground_alt")
+
+[node name="Wall5" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, -56.5)
+use_collision = true
+size = Vector3(2, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Wall6" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, -56.5)
+use_collision = true
+size = Vector3(2, 4, 1)
+material = ExtResource("mat_wall")
+
+[node name="Floor5" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -60)
+use_collision = true
+size = Vector3(8, 1, 8)
+material = ExtResource("mat_ground")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Switch1" parent="Objects" instance=ExtResource("scn_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -8)
+duration = 4
+
+[node name="Door1" parent="Objects" instance=ExtResource("scn_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.5)
+size = Vector3(6, 4, 0.6)
+plates = Array[NodePath]([NodePath("../Switch1")])
+open_speed = 3
+close_speed = 2
+
+[node name="Checkpoint1" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+index = 1
+
+[node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28.5)
+size = Vector3(10, 3, 1.5)
+text = "Too slow? Rewind: the clock winds back with you"
+
+[node name="Switch2" parent="Objects" instance=ExtResource("scn_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -31)
+duration = 4.5
+
+[node name="Spikes1" parent="Objects" instance=ExtResource("scn_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -35)
+size = Vector2(6, 1.5)
+
+[node name="Spikes2" parent="Objects" instance=ExtResource("scn_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -39)
+size = Vector2(6, 1.5)
+
+[node name="Door2" parent="Objects" instance=ExtResource("scn_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -44.5)
+size = Vector3(6, 4, 0.6)
+plates = Array[NodePath]([NodePath("../Switch2")])
+open_speed = 3
+close_speed = 2
+
+[node name="Checkpoint2" parent="Objects" instance=ExtResource("scn_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -47)
+index = 2
+
+[node name="Switch3" parent="Objects" instance=ExtResource("scn_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1, -51)
+duration = 2.5
+
+[node name="Door3" parent="Objects" instance=ExtResource("scn_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56.5)
+size = Vector3(6, 4, 0.6)
+plates = Array[NodePath]([NodePath("../Switch3")])
+open_speed = 3
+close_speed = 2
+
+[node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -61)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 26
+theme = "eclipse"

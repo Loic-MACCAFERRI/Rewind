@@ -1,0 +1,1434 @@
+class_name LevelEditor
+extends Node3D
+## The level editor (scenes/menus/level_editor.tscn): build a level in 3D,
+## then test it. It edits GameState.editor_level (a CustomLevels Dictionary)
+## and saves it after every change, so nothing is ever lost.
+##
+## How you build:
+##   - You work on a flat, see-through grid: the WORK PLANE. Everything you
+##     place stands on it (blocks have their top on it). The mouse wheel moves
+##     it up and down by half a metre; G puts it on top of the block under the
+##     mouse, so you can build on what's there.
+##   - Pick something in the palette (or 1 to 0, Tab for the next one). Blocks
+##     are drawn: press the left button on one corner, drag to the other and
+##     let go. Everything else is placed with a click. R turns what you place
+##     (movers and patrols travel the way it faces, conveyors run that way).
+##   - Right-click erases what's under the mouse (or X). Hold the right button
+##     and drag to look around; WASD moves, Q and E go down and up, Shift is
+##     faster. F flies back to the start.
+##   - Ctrl+Z undoes. T (or Test) plays the level; quitting it comes back here.
+##
+## Two tabs (Tab switches): PLACE, above, and EDIT. In Edit, click something
+## to select it (it gets a gold box), then:
+##   - drag it to move it, or nudge it with the arrow keys (and PgUp / PgDn
+##     for up and down)
+##   - R turns it, Ctrl+D copies it, X (or Delete) removes it, Esc lets go
+##   - the panel on the left shows its settings: size for blocks; distance,
+##     speed, timings and size for the things that have them (see
+##     CustomLevels.SETTINGS)
+##
+## Building together (BuildRoom, in Online.room): when you're in a room, the
+## level is the room's. Every change still goes through _changed(), which also
+## tells the room (room.local_changed() works out what's different and sends
+## it). Others' changes arrive through the room's `changed` signal: the view
+## is rebuilt, and what they touched flashes in their colour, with their name.
+## Undo then only takes back your own changes.
+##
+## What you see are the game's real objects (CustomLevels.make_item), with
+## their processing switched off so they hold still. The whole view is rebuilt
+## after each change: simple, and fast enough for levels of a few hundred pieces.
+
+const LOOK_SPEED := 0.004        ## radians per pixel of mouse movement
+const FLY_SPEED := 14.0          ## metres per second (x3 with Shift)
+const CLICK_SLOP := 6.0          ## a right "click" moves the mouse less than this (pixels)
+const HEIGHTS := [1.0, 2.0, 4.0, 8.0]   ## block heights H cycles through
+
+var _data: Dictionary
+var _tool := "block"
+var _dir := 0                     ## which way new things face (CustomLevels.facing)
+var _height := 0.0                ## the work plane's height
+var _block_h := 0                 ## index into HEIGHTS
+var _history: Array[Dictionary] = []
+
+var _cam: Camera3D
+var _yaw := 0.0
+var _pitch := -0.7
+var _env: WorldEnvironment
+var _sun: DirectionalLight3D
+var _content: Node3D              ## the level as it is now (rebuilt on every change)
+var _plane: MeshInstance3D
+var _ghost: MeshInstance3D
+var _ghost_mat: StandardMaterial3D
+
+var _looking := false             ## right button held: turning the camera
+var _right_moved := 0.0           ## how far the mouse went while the right button was held
+var _drag_from := Vector3.INF     ## a block being drawn: the corner it started at
+var _cursor := Vector3.INF        ## where the mouse meets the work plane (INF = it doesn't)
+
+# The Edit tab
+var _mode := "place"              ## "place" or "edit"
+var _sel := {}                    ## what's selected: {"list": "blocks" or "items", "index": i}, or {}
+var _sel_box: MeshInstance3D      ## the gold box around it
+var _moving := false              ## the left button is held on the selected thing
+var _moved := false               ## ...and it has actually moved (so there's something to undo)
+var _move_y := 0.0                ## the height of the flat plane it slides on
+var _move_grab := Vector3.ZERO    ## where the mouse first met that plane
+var _move_from := Vector3.ZERO    ## where the thing was when the drag began
+
+# The interface
+var _ui: Control
+var _palette: Array[Button] = []
+var _tabs: Array[Button] = []     ## Place, Edit
+var _palette_grid: GridContainer
+var _inspector: VBoxContainer     ## the Edit tab's panel: what's selected and its settings
+var _sel_info: Label
+var _hints: Control
+var _status: Label
+var _toast: Label
+var _name: LineEdit
+var _world: OptionButton
+
+# Building together
+var _room: BuildRoom              ## the room you're in, or null
+var _sel_pid := ""                ## the selected piece's id (indexes change when others edit)
+var _room_panel: PanelContainer
+var _players: VBoxContainer
+var _room_message: Label
+var _armed := ""                  ## "leave" or "close": pressed once, press again to do it
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_data = GameState.editor_level
+	if Online.room != null and Online.room.active:
+		_room = Online.room
+		_data = _room.level
+		GameState.editor_level = _data
+	var ended_while_away := Online.room != null and not Online.room.active
+	if ended_while_away:
+		Online.room.queue_free()         # it ended while you were testing the level
+		Online.room = null
+	if _data.is_empty():
+		_data = CustomLevels.new_level()
+		GameState.editor_level = _data
+	_keep_clear()
+	_build_world()
+	_build_ui()
+	_rebuild()
+	_frame_start()
+	if _room != null:
+		_build_room_panel()
+		_room.changed.connect(_on_room_changed)
+		_room.members_changed.connect(_fill_players)
+		_room.ended.connect(_on_room_ended)
+		_room.trouble.connect(_on_room_trouble)
+	elif ended_while_away:
+		_show_toast.call_deferred("The room ended while you were testing. Your copy is in your levels")
+
+
+## Back from a test run in a room: the run played a COPY of the level (others
+## may change it meanwhile), so a clear is copied over, if it was of exactly
+## the level as it is now (CustomLevels.is_cleared checks that).
+func _keep_clear() -> void:
+	var played: Dictionary = GameState.custom_playing
+	if played.is_empty() or is_same(played, _data) or played.get("id") != _data.get("id"):
+		return
+	var clear: Dictionary = played.get("cleared", {})
+	if clear.get("hash", "") == CustomLevels.fingerprint(_data):
+		_data["cleared"] = clear.duplicate()
+		CustomLevels.save(_data)
+
+
+# ================================================================= the 3D view
+
+func _build_world() -> void:
+	_env = WorldEnvironment.new()
+	add_child(_env)
+	_sun = DirectionalLight3D.new()
+	_sun.shadow_enabled = true
+	add_child(_sun)
+	_apply_world()
+
+	_cam = Camera3D.new()
+	_cam.fov = 60
+	_cam.far = 800
+	add_child(_cam)
+	_cam.current = true
+
+	_content = Node3D.new()
+	add_child(_content)
+
+	# The work plane: a big see-through grid, lines every metre (drawn by a
+	# small shader, so it costs nothing however big it is).
+	_plane = MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(240, 240)
+	_plane.mesh = pm
+	var grid := ShaderMaterial.new()
+	grid.shader = _grid_shader()
+	_plane.material_override = grid
+	_plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_plane)
+
+	# The ghost: what you're about to place, see-through.
+	_ghost = MeshInstance3D.new()
+	_ghost.mesh = BoxMesh.new()
+	_ghost_mat = StandardMaterial3D.new()
+	_ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ghost_mat.albedo_color = Color(UIStyle.ACCENT, 0.35)
+	_ghost_mat.no_depth_test = true
+	_ghost.material_override = _ghost_mat
+	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_ghost)
+
+	# The selection: the same kind of see-through box, in gold.
+	_sel_box = MeshInstance3D.new()
+	_sel_box.mesh = BoxMesh.new()
+	var sel_mat := _ghost_mat.duplicate() as StandardMaterial3D
+	sel_mat.albedo_color = Color(UIStyle.GOLD, 0.3)
+	_sel_box.material_override = sel_mat
+	_sel_box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sel_box.visible = false
+	add_child(_sel_box)
+
+
+## The chosen world's sky and sun (the same as its levels).
+func _apply_world() -> void:
+	var theme: Dictionary = MapWorld.THEMES[clampi(int(_data.get("world", 0)), 0, 5)]
+	_env.environment = load(theme.env)
+	_sun.light_color = theme.sun
+	_sun.light_energy = theme.energy
+	_sun.rotation = Vector3(deg_to_rad(theme.pitch), deg_to_rad(35.0), 0.0)
+
+
+static func _grid_shader() -> Shader:
+	var s := Shader.new()
+	s.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+void fragment() {
+	vec3 w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 g = abs(fract(w.xz - 0.5) - 0.5) / fwidth(w.xz);
+	float line = 1.0 - min(min(g.x, g.y), 1.0);
+	vec2 g5 = abs(fract(w.xz / 5.0 - 0.5) - 0.5) / fwidth(w.xz / 5.0);
+	float major = 1.0 - min(min(g5.x, g5.y), 1.0);
+	// Fade out with distance: far away the lines crowd into a blur.
+	float fade = 1.0 - smoothstep(25.0, 70.0, length(VERTEX));
+	ALBEDO = vec3(0.36, 0.78, 1.0);
+	ALPHA = (0.02 + 0.25 * line + 0.3 * major) * fade;
+}
+"""
+	return s
+
+
+## Show the level as it is now: blocks as boxes, the rest as the game's own
+## objects held still, the start as a little Tick.
+func _rebuild() -> void:
+	for c in _content.get_children():
+		c.queue_free()
+	for b in _data.blocks:
+		var mi := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = CustomLevels.vec(b.size)
+		mi.mesh = mesh
+		mi.material_override = CustomLevels.MATERIALS.get(b.get("mat", "ground"), CustomLevels.MATERIALS.ground)
+		mi.position = CustomLevels.vec(b.pos)
+		_content.add_child(mi)
+	for it in _data.items:
+		var node: Node3D
+		if it.type == "start":
+			node = MapTick.new()
+			node.position = CustomLevels.vec(it.pos)
+			node.rotation.y = -PI / 2.0 * int(it.get("dir", 0))
+		else:
+			node = CustomLevels.make_item(it)
+		if node == null:
+			continue
+		node.process_mode = Node.PROCESS_MODE_DISABLED     # hold still: it's a picture
+		_content.add_child(node)
+		var travel := CustomLevels.travel_of(it)
+		if travel > 0.0:
+			_content.add_child(_path_line(CustomLevels.vec(it.pos), CustomLevels.facing(int(it.get("dir", 0))) * travel))
+	_update_status()
+	_update_sel_box()
+
+
+## A thin bright line from a mover or patrol to where it travels.
+func _path_line(from: Vector3, travel: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.08, 0.08, travel.length())
+	mi.mesh = mesh
+	mi.material_override = _ghost_mat
+	mi.position = from + travel / 2.0 + Vector3.UP * 0.6
+	mi.basis = Basis.looking_at(travel.normalized(), Vector3.UP if absf(travel.normalized().y) < 0.99 else Vector3.BACK)
+	return mi
+
+
+# ================================================================= every frame
+
+func _process(delta: float) -> void:
+	_fly(delta)
+	_cam.rotation = Vector3(_pitch, _yaw, 0.0)
+	_cursor = _plane_point(get_viewport().get_mouse_position())
+	_plane.position = Vector3(snappedf(_cam.position.x, 1.0), _height + 0.005, snappedf(_cam.position.z, 1.0))
+	if _moving:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_drag_selected(get_viewport().get_mouse_position())
+		else:
+			_end_move()                  # let go somewhere we didn't hear about (over the panel)
+	_update_ghost()
+
+
+## WASD (along the ground, the way you look), Q and E (down and up).
+func _fly(delta: float) -> void:
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return                            # typing a name: those are letters
+	var move := Vector3.ZERO
+	if Input.is_physical_key_pressed(KEY_W): move.z -= 1
+	if Input.is_physical_key_pressed(KEY_S): move.z += 1
+	if Input.is_physical_key_pressed(KEY_A): move.x -= 1
+	if Input.is_physical_key_pressed(KEY_D): move.x += 1
+	if Input.is_physical_key_pressed(KEY_E): move.y += 1
+	if Input.is_physical_key_pressed(KEY_Q): move.y -= 1
+	if move == Vector3.ZERO or Input.is_key_pressed(KEY_CTRL):
+		return
+	var speed := FLY_SPEED * (3.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	var flat := Basis(Vector3.UP, _yaw) * Vector3(move.x, 0.0, move.z)
+	_cam.position += (flat.normalized() * Vector2(move.x, move.z).length() + Vector3.UP * move.y) * speed * delta
+
+
+## Where the mouse ray meets the work plane, or INF.
+func _plane_point(mouse: Vector2) -> Vector3:
+	var from := _cam.project_ray_origin(mouse)
+	var dir := _cam.project_ray_normal(mouse)
+	var hit = Plane(Vector3.UP, _height).intersects_ray(from, dir)
+	return hit if hit != null and from.distance_to(hit) < 400.0 else Vector3.INF
+
+
+func _update_ghost() -> void:
+	_ghost.visible = _mode == "place" and _cursor != Vector3.INF and not _looking and not _mouse_on_ui()
+	if not _ghost.visible:
+		return
+	var box: AABB
+	if _is_block(_tool):
+		box = _block_box(_drag_from if _drag_from != Vector3.INF else _cursor, _cursor)
+	else:
+		var it := {"type": _tool, "pos": CustomLevels.arr(_snap_item(_cursor)), "dir": _dir}
+		box = _item_box(it)
+	(_ghost.mesh as BoxMesh).size = box.size + Vector3.ONE * 0.04
+	_ghost.position = box.get_center()
+
+
+# ================================================================= input
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		_mouse_button(event)
+	elif event is InputEventMouseMotion and _looking:
+		_yaw -= event.relative.x * LOOK_SPEED
+		_pitch = clampf(_pitch - event.relative.y * LOOK_SPEED, -1.5, 1.2)
+		_right_moved += event.relative.length()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		_key(event)
+
+
+func _mouse_button(e: InputEventMouseButton) -> void:
+	match e.button_index:
+		MOUSE_BUTTON_LEFT:
+			if _mode == "edit":
+				if e.pressed:
+					get_viewport().gui_release_focus()
+					_click_select(e.position)
+				else:
+					_end_move()
+				return
+			if e.pressed:
+				get_viewport().gui_release_focus()   # clicking the level stops typing the name
+				if _cursor == Vector3.INF:
+					return
+				if _is_block(_tool):
+					_drag_from = _cursor           # drawn: placed when the button is let go
+				else:
+					_place_item(_cursor)
+			elif _drag_from != Vector3.INF:
+				if _cursor != Vector3.INF:
+					_place_block(_drag_from, _cursor)
+				_drag_from = Vector3.INF
+		MOUSE_BUTTON_RIGHT:
+			if e.pressed:
+				_looking = true
+				_right_moved = 0.0
+			else:
+				_looking = false
+				if _right_moved < CLICK_SLOP and _mode == "place":
+					_erase(e.position)             # a click, not a look: erase
+		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+			var up := e.button_index == MOUSE_BUTTON_WHEEL_UP
+			if e.pressed and _moving:
+				# Holding something in the Edit tab: the wheel lifts IT (not the work plane).
+				_lift_selected(CustomLevels.STEP if up else -CustomLevels.STEP)
+			elif e.pressed:
+				_set_height(_height + (CustomLevels.STEP if e.button_index == MOUSE_BUTTON_WHEEL_UP else -CustomLevels.STEP))
+
+
+func _key(e: InputEventKey) -> void:
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	# Ctrl+Z goes by the LETTER on the key (keycode), not its place on the
+	# keyboard (physical_keycode, which the rest of the keys use so WASD stays
+	# under your hand on any layout). On a French AZERTY keyboard the Z key sits
+	# where a US keyboard has W: by place, Ctrl+Z would never be heard.
+	if e.ctrl_pressed and (e.keycode == KEY_Z or e.key_label == KEY_Z):
+		_undo()
+		get_viewport().set_input_as_handled()
+		return
+	if e.physical_keycode == KEY_TAB:
+		_set_mode("edit" if _mode == "place" else "place")
+		get_viewport().set_input_as_handled()
+		return
+	if _mode == "edit" and _edit_key(e):
+		get_viewport().set_input_as_handled()
+		return
+	var tools := CustomLevels.ITEMS.keys()
+	match e.physical_keycode:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+			_set_mode("place")
+			_select(tools[e.physical_keycode - KEY_1])
+		KEY_0:
+			_set_mode("place")
+			_select(tools[9])
+		KEY_R:
+			# Movers also go up and down (a lift): six ways for them, four for the rest.
+			_dir = (_dir + 1) % (6 if _can_rise(_tool) else 4)
+			_update_status()
+		KEY_H:
+			_block_h = (_block_h + 1) % HEIGHTS.size()
+			_update_status()
+		KEY_G:
+			_pick_height(get_viewport().get_mouse_position())
+		KEY_X:
+			if _mode == "place":
+				_erase(get_viewport().get_mouse_position())
+		KEY_F:
+			_frame_start()
+		KEY_T:
+			_test()
+		KEY_ESCAPE:
+			_leave()
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+func _mouse_on_ui() -> bool:
+	var c := get_viewport().gui_get_hovered_control()
+	return c != null and c != _ui
+
+
+# ================================================================= editing
+
+func _is_block(tool: String) -> bool:
+	return not CustomLevels.ITEMS[tool].has("scene") and tool != "start"
+
+
+## The block between two corner points on the work plane: whole metres, its
+## top on the plane, HEIGHTS[_block_h] tall.
+func _block_box(a: Vector3, b: Vector3) -> AABB:
+	var x0 := floorf(minf(a.x, b.x))
+	var z0 := floorf(minf(a.z, b.z))
+	var x1 := floorf(maxf(a.x, b.x)) + 1.0
+	var z1 := floorf(maxf(a.z, b.z)) + 1.0
+	var h: float = HEIGHTS[_block_h]
+	return AABB(Vector3(x0, _height - h, z0), Vector3(x1 - x0, h, z1 - z0))
+
+
+## Things snap to half metres.
+func _snap_item(p: Vector3) -> Vector3:
+	return Vector3(snappedf(p.x, 0.5), _height, snappedf(p.z, 0.5))
+
+
+## The space an item takes up (for the ghost and for erasing).
+func _item_box(it: Dictionary) -> AABB:
+	var def: Dictionary = CustomLevels.ITEMS[it.type]
+	var foot := CustomLevels.footprint(it)
+	if int(it.get("dir", 0)) % 2 == 1 and CustomLevels.turns(it.type):
+		foot = Vector3(foot.z, foot.y, foot.x)        # turned a quarter: swap its width and depth
+	var base := CustomLevels.vec(it.pos) + Vector3.UP * minf(float(def.get("rise", 0.0)), 0.0)
+	return AABB(base - Vector3(foot.x / 2.0, 0.0, foot.z / 2.0), foot)
+
+
+func _place_block(a: Vector3, b: Vector3) -> void:
+	var box := _block_box(a, b)
+	_remember()
+	_data.blocks.append({"pos": CustomLevels.arr(box.get_center()), "size": CustomLevels.arr(box.size),
+		"mat": CustomLevels.ITEMS[_tool].mat})
+	_changed()
+
+
+func _place_item(at: Vector3) -> void:
+	_remember()
+	if CustomLevels.ITEMS[_tool].get("unique", false):
+		for it in _data.items.duplicate():
+			if it.type == _tool:
+				_data.items.erase(it)                 # one start, one exit: this one moves it
+	_data.items.append({"type": _tool, "pos": CustomLevels.arr(_snap_item(at)), "dir": _dir})
+	_changed()
+
+
+## Erase the nearest thing under the mouse.
+func _erase(mouse: Vector2) -> void:
+	var hit := _pick(mouse)
+	if hit.is_empty():
+		return
+	_remember()
+	(_data[hit.list] as Array).remove_at(hit.index)
+	_set_sel({})                         # the numbers of what's after it have changed
+	_changed()
+
+
+## Put the work plane on top of the block under the mouse.
+func _pick_height(mouse: Vector2) -> void:
+	var hit := _pick(mouse, true)
+	if not hit.is_empty():
+		_set_height(hit.box.end.y)
+
+
+## The nearest block or item along the mouse ray: {list, index, box}, or {}.
+func _pick(mouse: Vector2, blocks_only := false) -> Dictionary:
+	var from := _cam.project_ray_origin(mouse)
+	var dir := _cam.project_ray_normal(mouse)
+	var best := {}
+	var best_d := INF
+	var lists := ["blocks"] if blocks_only else ["items", "blocks"]
+	for list in lists:
+		for i in (_data[list] as Array).size():
+			var e: Dictionary = _data[list][i]
+			var box := AABB(CustomLevels.vec(e.pos) - CustomLevels.vec(e.size) / 2.0, CustomLevels.vec(e.size)) \
+					if list == "blocks" else _item_box(e)
+			var p = box.intersects_ray(from, dir)
+			if p != null and from.distance_to(p) < best_d:
+				best_d = from.distance_to(p)
+				best = {"list": list, "index": i, "box": box}
+	return best
+
+
+func _can_rise(tool: String) -> bool:
+	return CustomLevels.ITEMS[tool].get("vertical", false)
+
+
+func _set_height(h: float) -> void:
+	_height = clampf(snappedf(h, CustomLevels.STEP), -40.0, 80.0)
+	_update_status()
+
+
+func _select(tool: String) -> void:
+	_tool = tool
+	if _dir > 3 and not _can_rise(tool):
+		_dir = 0                     # up and down are only for movers
+	_drag_from = Vector3.INF
+	var keys := CustomLevels.ITEMS.keys()
+	for i in _palette.size():
+		_palette[i].button_pressed = keys[i] == tool
+	_update_status()
+
+
+## Keep a copy for Ctrl+Z (the last 100 changes).
+func _remember() -> void:
+	if _room != null:
+		return                           # in a room, the room keeps your undo (only your changes)
+	_history.append(_data.duplicate(true))
+	if _history.size() > 100:
+		_history.pop_front()
+
+
+func _undo() -> void:
+	if _room != null:
+		if not _room.undo():
+			_show_toast("Nothing of yours to undo")
+			return
+		CustomLevels.save(_data)
+		_on_room_changed({})
+		return
+	if _history.is_empty():
+		_show_toast("Nothing to undo")
+		return
+	var old: Dictionary = _history.pop_back()
+	_data.clear()
+	_data.merge(old)                     # same Dictionary: GameState.editor_level stays this one
+	_name.text = String(_data.name)
+	_world.select(int(_data.world))
+	_apply_world()
+	if not _sel.is_empty() and _sel.index >= (_data[_sel.list] as Array).size():
+		_sel = {}
+	_changed()
+	_set_sel(_sel)                       # show its settings as they were
+
+
+## After every change: save, and show it.
+func _changed() -> void:
+	CustomLevels.save(_data)
+	if _room != null:
+		_room.local_changed()
+	_rebuild()
+
+
+# ================================================================= the Edit tab
+
+func _set_mode(mode: String) -> void:
+	_mode = mode
+	_drag_from = Vector3.INF
+	_end_move()
+	_tabs[0].button_pressed = mode == "place"
+	_tabs[1].button_pressed = mode == "edit"
+	_palette_grid.visible = mode == "place"
+	_inspector.visible = mode == "edit"
+	if mode == "place":
+		_set_sel({})
+	_set_hints()
+	_update_status()
+
+
+## The selected thing's entry in the level data, or {}.
+func _sel_entry() -> Dictionary:
+	return _data[_sel.list][_sel.index] if not _sel.is_empty() else {}
+
+
+func _sel_aabb() -> AABB:
+	var e := _sel_entry()
+	if _sel.list == "blocks":
+		return AABB(CustomLevels.vec(e.pos) - CustomLevels.vec(e.size) / 2.0, CustomLevels.vec(e.size))
+	return _item_box(e)
+
+
+func _set_sel(sel: Dictionary) -> void:
+	_sel = sel
+	_sel_pid = str(_sel_entry().get("pid", "")) if not sel.is_empty() else ""
+	_update_sel_box()
+	if _inspector:
+		_build_inspector()
+
+
+func _update_sel_box() -> void:
+	if _sel_box == null:
+		return
+	_sel_box.visible = _mode == "edit" and not _sel.is_empty()
+	if _sel_box.visible:
+		var box := _sel_aabb()
+		(_sel_box.mesh as BoxMesh).size = box.size + Vector3.ONE * 0.12
+		_sel_box.position = box.get_center()
+
+
+## A click in the Edit tab: select what's under the mouse (or nothing), and get
+## ready to drag it. It slides on a flat plane at its own floor height, so it
+## stays at its height however the camera looks at it.
+func _click_select(mouse: Vector2) -> void:
+	var hit := _pick(mouse)
+	if hit.is_empty():
+		_set_sel({})
+		return
+	_set_sel({"list": hit.list, "index": hit.index})
+	var e := _sel_entry()
+	_move_from = CustomLevels.vec(e.pos)
+	_move_y = _sel_aabb().end.y if _sel.list == "blocks" else _move_from.y
+	var grab = _ray_at_height(mouse, _move_y)
+	if grab != null:
+		_move_grab = grab
+		_moving = true
+		_moved = false
+
+
+## Where the mouse ray meets the flat plane at height y (or null).
+func _ray_at_height(mouse: Vector2, y: float):
+	return Plane(Vector3.UP, y).intersects_ray(_cam.project_ray_origin(mouse), _cam.project_ray_normal(mouse))
+
+
+## While dragging: follow the mouse, in whole steps (blocks by a metre,
+## things by half a metre, the same as when they were placed).
+func _drag_selected(mouse: Vector2) -> void:
+	if _sel.is_empty():
+		return
+	var p = _ray_at_height(mouse, _move_y)
+	if p == null:
+		return
+	var step := 1.0 if _sel.list == "blocks" else 0.5
+	var shift: Vector3 = p - _move_grab
+	var to := _move_from + Vector3(snappedf(shift.x, step), 0.0, snappedf(shift.z, step))
+	var e := _sel_entry()
+	if to.is_equal_approx(CustomLevels.vec(e.pos)):
+		return
+	if not _moved:
+		_remember()                      # one undo step for the whole drag
+		_moved = true
+	e.pos = CustomLevels.arr(to)
+	_rebuild()
+	_update_sel_info()
+
+
+## While it's held: scrolling raises or lowers it half a metre per notch. It
+## stays at that height when you let go, and keeps sliding at its new height
+## if you go on dragging. The whole hold (slide and lift) is still one undo.
+func _lift_selected(by: float) -> void:
+	var e := _sel_entry()
+	var pos := CustomLevels.vec(e.pos)
+	var y := clampf(pos.y + by, -40.0, 80.0)
+	if is_equal_approx(y, pos.y):
+		return
+	if not _moved:
+		_remember()
+		_moved = true
+	by = y - pos.y
+	pos.y = y
+	e.pos = CustomLevels.arr(pos)
+	_move_from.y += by                   # the drag goes on from the new height...
+	_move_y += by                        # ...on a plane lifted with it
+	_rebuild()
+	_update_sel_info()
+
+
+func _end_move() -> void:
+	if _moving and _moved:
+		CustomLevels.save(_data)
+		if _room != null:
+			_room.local_changed()         # others see it once you let go
+	_moving = false
+	_moved = false
+
+
+## The Edit tab's keys. Returns false for keys it doesn't use (so the
+## Place tab's keys, like flying with WASD and testing with T, still work).
+func _edit_key(e: InputEventKey) -> bool:
+	if e.physical_keycode == KEY_ESCAPE and not _sel.is_empty():
+		_set_sel({})
+		return true
+	if _sel.is_empty():
+		return false
+	var step := 1.0 if _sel.list == "blocks" else 0.5
+	# The arrow keys go along the grid, in the direction closest to where the
+	# camera looks (so "up" always moves it away from you).
+	var look := Basis(Vector3.UP, _yaw) * Vector3.FORWARD
+	var ahead := Vector3(signf(look.x), 0, 0) if absf(look.x) > absf(look.z) else Vector3(0, 0, signf(look.z))
+	var right := ahead.cross(Vector3.UP)
+	match e.physical_keycode:
+		KEY_UP: _nudge(ahead * step)
+		KEY_DOWN: _nudge(-ahead * step)
+		KEY_RIGHT: _nudge(right * step)
+		KEY_LEFT: _nudge(-right * step)
+		KEY_PAGEUP: _nudge(Vector3.UP * CustomLevels.STEP)
+		KEY_PAGEDOWN: _nudge(Vector3.DOWN * CustomLevels.STEP)
+		KEY_R: _turn_selected()
+		KEY_X, KEY_DELETE: _delete_selected()
+		KEY_D:
+			if not e.ctrl_pressed:
+				return false
+			_copy_selected()
+		_:
+			return false
+	return true
+
+
+func _nudge(by: Vector3) -> void:
+	var e := _sel_entry()
+	_remember()
+	e.pos = CustomLevels.arr(CustomLevels.vec(e.pos) + by)
+	_changed()
+	_update_sel_info()
+
+
+## Turn it a quarter (movers: the six ways, up and down too). A block swaps its
+## width and depth, keeping its corner where it was so it stays on the grid.
+func _turn_selected() -> void:
+	var e := _sel_entry()
+	_remember()
+	if _sel.list == "blocks":
+		var size := CustomLevels.vec(e.size)
+		var corner := CustomLevels.vec(e.pos) - size / 2.0
+		size = Vector3(size.z, size.y, size.x)
+		e.pos = CustomLevels.arr(corner + size / 2.0)
+		e.size = CustomLevels.arr(size)
+	else:
+		e.dir = (int(e.get("dir", 0)) + 1) % (6 if _can_rise(e.type) else 4)
+	_changed()
+	_build_inspector()
+
+
+func _delete_selected() -> void:
+	_remember()
+	(_data[_sel.list] as Array).remove_at(_sel.index)
+	_set_sel({})
+	_changed()
+
+
+## A copy, just beside it (to its right), which becomes the selection.
+func _copy_selected() -> void:
+	var e := _sel_entry()
+	if CustomLevels.ITEMS.get(e.get("type", ""), {}).get("unique", false):
+		_show_toast("There's only one %s" % String(e.type))
+		return
+	_remember()
+	var copy: Dictionary = e.duplicate(true)
+	var width := _sel_aabb().size.x
+	copy.pos = CustomLevels.arr(CustomLevels.vec(e.pos) + Vector3.RIGHT * ceilf(width + 1.0))
+	(_data[_sel.list] as Array).append(copy)
+	_changed()
+	_set_sel({"list": _sel.list, "index": (_data[_sel.list] as Array).size() - 1})
+
+
+## Change a block's size, keeping its corner and its top where they are.
+func _resize_block(axis: int, value: float) -> void:
+	var e := _sel_entry()
+	_remember()
+	var size := CustomLevels.vec(e.size)
+	var low := CustomLevels.vec(e.pos) - size / 2.0
+	var top := low.y + size.y
+	size[axis] = value
+	var pos := low + size / 2.0
+	pos.y = top - size.y / 2.0
+	e.pos = CustomLevels.arr(pos)
+	e.size = CustomLevels.arr(size)
+	_changed()
+
+
+## Change one of a thing's settings (CustomLevels.SETTINGS).
+func _set_setting(key: String, value: Variant) -> void:
+	var e := _sel_entry()
+	_remember()
+	if not e.has("set"):
+		e["set"] = {}
+	e.set[key] = value
+	_changed()
+
+
+func _frame_start() -> void:
+	var start := CustomLevels.find_item(_data, "start")
+	var at := CustomLevels.vec(start.pos) if not start.is_empty() else Vector3.ZERO
+	_yaw = 0.0
+	_pitch = -0.65
+	_cam.position = at + Vector3(0, 9, 12)
+	_set_height(at.y)
+
+
+func _test() -> void:
+	var why := CustomLevels.problem(_data)
+	if why != "":
+		_show_toast(why)
+		return
+	CustomLevels.save(_data)
+	# In a room, a copy: others' changes go on arriving while you play.
+	CustomLevels.play(_data.duplicate(true) if _room != null else _data, "editor")
+
+
+## Back to the list of your levels (on the title screen).
+func _leave() -> void:
+	if _room != null:
+		_leave_room()                    # asks first; leaves the room, then goes
+		return
+	CustomLevels.save(_data)
+	GameState.custom_return = "levels"
+	get_tree().change_scene_to_file(GameState.TITLE_SCENE)
+
+
+# ================================================================= the interface
+
+const THUMB := 128               ## palette pictures are drawn this many pixels wide
+
+
+## A picture of a palette entry: the real object, lit and seen from above at
+## an angle, drawn into its own little viewport. A SubViewport is a separate
+## screen Godot renders into a texture; `own_world_3d` gives it an empty world
+## of its own, so only this object (and its light and camera) is in it. It's
+## drawn for a moment, then frozen: the texture keeps the last picture.
+func _thumbnail(type: String) -> Texture2D:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(THUMB, THUMB)
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+
+	var thing := _sample(type)
+	thing.process_mode = Node.PROCESS_MODE_DISABLED       # hold still, like in the level
+	vp.add_child(thing)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 30, 0)
+	vp.add_child(sun)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR      # see-through behind the object
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.7, 0.78, 0.9)
+	env.ambient_light_energy = 0.7
+	var cam := Camera3D.new()
+	cam.environment = env
+	# Orthographic: no perspective, so the object's size decides the framing
+	# simply (cam.size = how many metres fit across the picture).
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	vp.add_child(cam)
+	var box := _bounds_of(thing)
+	var centre := box.get_center()
+	cam.size = maxf(box.size.length() * 0.95, 1.0)
+	cam.look_at_from_position(centre + Vector3(1.0, 0.85, 1.25).normalized() * (box.size.length() + 6.0), centre)
+
+	_freeze_later(vp)
+	return vp.get_texture()
+
+
+## Let a thumbnail draw for a few frames (some objects build their look a frame
+## late), then stop redrawing it. Counted in frames, not seconds: what matters
+## is how many pictures were drawn, however long each one took.
+func _freeze_later(vp: SubViewport) -> void:
+	var tree := get_tree()      # kept: if the editor closes meanwhile, get_tree() turns null
+	for i in 6:
+		await tree.process_frame
+	if is_instance_valid(vp):
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+## What a palette entry looks like: a 2 x 1 x 2 piece for blocks, a little Tick
+## for the start, and the game's own object for the rest.
+func _sample(type: String) -> Node3D:
+	if type == "start":
+		return MapTick.new()
+	var def: Dictionary = CustomLevels.ITEMS[type]
+	if def.has("mat"):
+		var mi := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(2, 1, 2) if type != "wall" else Vector3(1, 2, 2)
+		mi.mesh = mesh
+		mi.material_override = CustomLevels.MATERIALS[def.mat]
+		return mi
+	return CustomLevels.make_item({"type": type, "pos": [0.0, 0.0, 0.0], "dir": 0})
+
+
+## The box around everything visible in a node (its meshes), to frame it.
+## Lights and particles are left out: their "size" is how far they reach.
+func _bounds_of(root: Node3D) -> AABB:
+	var nodes: Array = root.find_children("*", "GeometryInstance3D", true, false)
+	nodes.append(root)
+	var box := AABB()
+	var first := true
+	for n in nodes:
+		if not n is GeometryInstance3D or n is GPUParticles3D or n is CPUParticles3D:
+			continue
+		if not (n as Node3D).is_visible_in_tree():
+			continue
+		var b: AABB = (n as GeometryInstance3D).global_transform * (n as GeometryInstance3D).get_aabb()
+		if b.size == Vector3.ZERO:
+			continue
+		box = b if first else box.merge(b)
+		first = false
+	return box if not first else AABB(Vector3(-1, 0, -1), Vector3(2, 1, 2))
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_ui = Control.new()
+	_ui.theme = UIStyle.theme()
+	_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_ui)
+
+	# Top bar: back, the level's name and world, the status, Test.
+	var top := PanelContainer.new()
+	top.add_theme_stylebox_override("panel", UIStyle.box(Color(UIStyle.PANEL, 0.92), UIStyle.PANEL_BORDER, 0, 0, 10))
+	top.anchor_right = 1.0
+	_ui.add_child(top)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 14)
+	top.add_child(bar)
+	bar.add_child(UIStyle.back_link(_leave))
+	_name = LineEdit.new()
+	_name.text = String(_data.name)
+	_name.custom_minimum_size.x = 280
+	_name.max_length = 40
+	_name.text_changed.connect(_rename)
+	_name.text_submitted.connect(func(_t): _name.release_focus())
+	bar.add_child(_name)
+	_world = OptionButton.new()
+	for w in GameState.WORLDS:
+		_world.add_item(w.name)
+	_world.select(int(_data.get("world", 0)))
+	_world.focus_mode = Control.FOCUS_NONE
+	_world.item_selected.connect(func(i: int): _remember(); _data.world = i; _apply_world(); _changed())
+	bar.add_child(_world)
+	_status = UIStyle.label("", "body", 15, UIStyle.MUTED)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.add_child(_status)
+	var undo := UIMenuButton.make("Undo", _undo, "panel", "Ctrl Z")
+	undo.custom_minimum_size = Vector2(150, 44)
+	undo.focus_mode = Control.FOCUS_NONE
+	bar.add_child(undo)
+	var test := UIMenuButton.make("Test", _test, "panel", "T")
+	test.custom_minimum_size = Vector2(150, 44)
+	test.focus_mode = Control.FOCUS_NONE
+	bar.add_child(test)
+
+	# Palette, down the left side: a grid of tiles, each with a picture of the
+	# thing (see _thumbnail) and its name. The selected one gets a bright edge.
+	var side := PanelContainer.new()
+	side.add_theme_stylebox_override("panel", UIStyle.box(Color(UIStyle.PANEL, 0.92), UIStyle.PANEL_BORDER, 10, 1, 8))
+	UIStyle.pin(side, Vector2(0, 0), Vector2(16, 72))
+	_ui.add_child(side)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	side.add_child(column)
+
+	# The two tabs.
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 4)
+	column.add_child(tabs)
+	var tab_group := ButtonGroup.new()
+	for t in [["Place", "place"], ["Edit", "edit"]]:
+		var tab := Button.new()
+		tab.text = t[0]
+		tab.toggle_mode = true
+		tab.button_group = tab_group
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size.y = 36
+		tab.add_theme_font_size_override("font_size", 15)
+		tab.add_theme_stylebox_override("normal", UIStyle.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 8, 0, 6))
+		tab.add_theme_stylebox_override("hover", UIStyle.box(UIStyle.SURFACE, Color(0, 0, 0, 0), 8, 0, 6))
+		tab.add_theme_stylebox_override("pressed", UIStyle.box(UIStyle.ACCENT, Color(0, 0, 0, 0), 8, 0, 6))
+		tab.add_theme_stylebox_override("hover_pressed", UIStyle.box(UIStyle.ACCENT, Color(0, 0, 0, 0), 8, 0, 6))
+		tab.add_theme_color_override("font_color", UIStyle.MUTED)
+		tab.add_theme_color_override("font_pressed_color", UIStyle.ON_ACCENT)
+		tab.add_theme_color_override("font_hover_pressed_color", UIStyle.ON_ACCENT)
+		tab.pressed.connect(_set_mode.bind(t[1]))
+		tabs.add_child(tab)
+		_tabs.append(tab)
+
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	column.add_child(grid)
+	_palette_grid = grid
+
+	_inspector = VBoxContainer.new()
+	_inspector.add_theme_constant_override("separation", 8)
+	_inspector.custom_minimum_size.x = 332      # as wide as the palette, so the panel doesn't jump
+	_inspector.visible = false
+	column.add_child(_inspector)
+	var group := ButtonGroup.new()
+	var keys := CustomLevels.ITEMS.keys()
+	var clear := Color(0, 0, 0, 0)
+	for i in keys.size():
+		var b := Button.new()
+		b.text = CustomLevels.ITEMS[keys[i]].name
+		b.icon = _thumbnail(keys[i])
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP   # picture on top, name under it
+		b.add_theme_constant_override("icon_max_width", 56)  # drawn at 128 px, shown smaller: sharp
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # "Moving platform" goes on two lines
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(80, 96)
+		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_constant_override("h_separation", 2)
+		b.add_theme_stylebox_override("normal", UIStyle.box(clear, clear, 8, 0, 6))
+		b.add_theme_stylebox_override("hover", UIStyle.box(UIStyle.SURFACE, clear, 8, 0, 6))
+		b.add_theme_stylebox_override("pressed", UIStyle.box(UIStyle.SURFACE, UIStyle.ACCENT, 8, 2, 6))
+		b.add_theme_stylebox_override("hover_pressed", UIStyle.box(UIStyle.SURFACE, UIStyle.ACCENT, 8, 2, 6))
+		b.add_theme_color_override("font_color", UIStyle.MUTED)
+		b.add_theme_color_override("font_pressed_color", UIStyle.TEXT)
+		b.add_theme_color_override("font_hover_pressed_color", UIStyle.TEXT)
+		b.pressed.connect(_select.bind(keys[i]))
+		if i < 10:
+			# Its key (1 to 9, then 0) in the top-left corner.
+			var key := UIStyle.label(str((i + 1) % 10), "body_bold", 12, UIStyle.DIM)
+			key.position = Vector2(7, 3)
+			key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(key)
+		grid.add_child(b)
+		_palette.append(b)
+
+	_set_hints()
+
+	_toast = UIStyle.label("", "body_bold", 20, UIStyle.DANGER)
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.anchor_left = 0.0
+	_toast.anchor_right = 1.0
+	_toast.anchor_top = 0.82
+	_toast.modulate.a = 0.0
+	_ui.add_child(_toast)
+	_select(_tool)
+	_set_mode("place")
+
+
+## The keys along the bottom, for the tab you're in.
+func _set_hints() -> void:
+	if _hints:
+		_hints.queue_free()
+	var pairs := [["LMB", "Place / drag a block"], ["RMB", "Erase · hold to look"],
+		["WASD QE", "Fly"], ["Wheel", "Height"], ["G", "Height of block"], ["R", "Turn"],
+		["H", "Block height"], ["Tab", "Edit"], ["Ctrl Z", "Undo"], ["Esc", "Leave room" if _room != null else "Levels"]]
+	if _mode == "edit":
+		pairs = [["LMB", "Select · drag to move"], ["Hold + wheel", "Height"], ["Arrows", "Move"], ["PgUp PgDn", "Up / down"],
+			["R", "Turn"], ["Ctrl D", "Copy"], ["X", "Delete"], ["RMB", "Hold to look"],
+			["Tab", "Place"], ["Ctrl Z", "Undo"], ["Esc", "Let go"]]
+	_hints = UIStyle.footer_hints(pairs)
+	UIStyle.pin(_hints, Vector2(0, 1), Vector2(16, -16), Control.GROW_DIRECTION_END, Control.GROW_DIRECTION_BEGIN)
+	_ui.add_child(_hints)
+
+
+## The Edit tab's panel, for what's selected: its name and where it is, its
+## facing, its size, its settings, and Turn / Copy / Delete. Rebuilt when the
+## selection changes (not on every change: that would take the keyboard away
+## from a number box you're typing in).
+func _build_inspector() -> void:
+	for c in _inspector.get_children():
+		_inspector.remove_child(c)
+		c.queue_free()
+	_sel_info = null
+	if _sel.is_empty():
+		var hint := UIStyle.label("Click something in the level to select it, then drag it to move it.",
+				"body", 15, UIStyle.MUTED)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x = 320
+		_inspector.add_child(hint)
+		return
+	var e := _sel_entry()
+	var is_block: bool = _sel.list == "blocks"
+	var type: String = _block_type(e) if is_block else String(e.type)
+	_inspector.add_child(UIStyle.label(CustomLevels.ITEMS[type].name, "heading", 22))
+	_sel_info = UIStyle.label("", "body", 14, UIStyle.DIM)
+	_inspector.add_child(_sel_info)
+	_update_sel_info()
+
+	if is_block:
+		var size := CustomLevels.vec(e.size)
+		_inspector.add_child(_number_row("Width", size.x, 1, 60, 1, "m", _resize_block.bind(0)))
+		_inspector.add_child(_number_row("Depth", size.z, 1, 60, 1, "m", _resize_block.bind(2)))
+		_inspector.add_child(_number_row("Height", size.y, 0.5, 40, 0.5, "m", _resize_block.bind(1)))
+		var look := OptionButton.new()
+		var mats := ["block", "alt", "wall"]
+		for m in mats:
+			look.add_item(CustomLevels.ITEMS[m].name)
+		look.select(mats.find(type))
+		look.focus_mode = Control.FOCUS_NONE
+		look.item_selected.connect(func(i: int):
+			_remember()
+			_sel_entry().mat = CustomLevels.ITEMS[mats[i]].mat
+			_changed()
+			_build_inspector())
+		_inspector.add_child(_row("Look", look))
+	else:
+		var facing := OptionButton.new()
+		var ways := ["Away", "Right", "Back", "Left"] + (["Up", "Down"] if _can_rise(type) else [])
+		for w in ways:
+			facing.add_item(w)
+		facing.select(int(e.get("dir", 0)))
+		facing.focus_mode = Control.FOCUS_NONE
+		facing.item_selected.connect(func(i: int):
+			_remember()
+			_sel_entry().dir = i
+			_changed())
+		_inspector.add_child(_row("Facing", facing))
+		for row in CustomLevels.SETTINGS.get(type, []):
+			var key: String = row[0]
+			if row[5] == "bool":
+				var tick := CheckBox.new()
+				tick.button_pressed = bool(CustomLevels.setting(e, key))
+				tick.focus_mode = Control.FOCUS_NONE
+				tick.toggled.connect(func(on: bool): _set_setting(key, on))
+				_inspector.add_child(_row(row[1], tick))
+			else:
+				_inspector.add_child(_number_row(row[1], float(CustomLevels.setting(e, key)),
+						row[2], row[3], row[4], row[5], func(v: float): _set_setting(key, v)))
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 6)
+	buttons.add_child(_small_button("Turn", _turn_selected))
+	buttons.add_child(_small_button("Copy", _copy_selected))
+	buttons.add_child(_small_button("Delete", _delete_selected))
+	_inspector.add_child(buttons)
+
+
+## Which palette entry a block is (by its material).
+func _block_type(b: Dictionary) -> String:
+	for key in ["block", "alt", "wall"]:
+		if CustomLevels.ITEMS[key].mat == b.get("mat", "ground"):
+			return key
+	return "block"
+
+
+func _update_sel_info() -> void:
+	if _sel_info == null or _sel.is_empty():
+		return
+	var box := _sel_aabb()
+	var at := CustomLevels.vec(_sel_entry().pos)
+	var y: float = box.end.y if _sel.list == "blocks" else at.y
+	_sel_info.text = "x %.1f  ·  z %.1f  ·  height %+.1f m" % [at.x, at.z, y]
+
+
+## A label and a control, side by side.
+func _row(text: String, control: Control) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var l := UIStyle.label(text, "body", 14, UIStyle.MUTED)
+	l.custom_minimum_size.x = 150
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.add_child(l)
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(control)
+	return h
+
+
+## A number box (type in it, or use its little arrows).
+func _number_row(text: String, value: float, low: float, high: float, step: float, unit: String,
+		on_change: Callable) -> HBoxContainer:
+	var spin := SpinBox.new()
+	spin.min_value = low
+	spin.max_value = high
+	spin.step = step
+	spin.value = value                   # before connecting: setting it isn't a change
+	spin.suffix = unit
+	spin.custom_minimum_size.x = 120
+	spin.get_line_edit().text_submitted.connect(func(_t): spin.get_line_edit().release_focus())
+	spin.value_changed.connect(func(v: float): on_change.call(v); _update_sel_info())
+	return _row(text, spin)
+
+
+func _small_button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 36
+	b.pressed.connect(on_press)
+	return b
+
+
+func _update_status() -> void:
+	if _status == null:
+		return
+	if _mode == "edit":
+		_status.text = "Edit  ·  %d blocks, %d things" % [_data.blocks.size(), _data.items.size()]
+		return
+	var turn: String = ["away", "right", "back", "left", "up", "down"][_dir]
+	var extra := ", %d m tall" % int(HEIGHTS[_block_h]) if _is_block(_tool) else ", facing %s" % turn
+	# Cleared = finished in exactly this version: needed to upload it.
+	var cleared := "cleared" if CustomLevels.is_cleared(_data) else "not cleared yet"
+	_status.text = "%s%s  ·  height %+.1f m  ·  %d blocks, %d things  ·  %s" % [
+		CustomLevels.ITEMS[_tool].name, extra, _height, _data.blocks.size(), _data.items.size(), cleared]
+
+
+func _rename(t: String) -> void:
+	_data.name = t if t.strip_edges() != "" else "Untitled"
+	CustomLevels.save(_data)
+	if _room != null:
+		_room.local_changed(false)       # the name isn't a step of Undo
+
+
+func _show_toast(text: String) -> void:
+	_toast.text = text
+	var t := create_tween()
+	t.tween_property(_toast, "modulate:a", 1.0, 0.15)
+	t.tween_interval(1.8)
+	t.tween_property(_toast, "modulate:a", 0.0, 0.4)
+
+
+# ================================================================= building together
+
+## Others changed something (or your Undo did): show it. The selection is
+## found again by its id, since its place in the lists may have moved.
+func _on_room_changed(by: Dictionary) -> void:
+	if _sel_pid != "":
+		var found := _find_pid(_sel_pid)
+		if found.is_empty():
+			_end_move()
+			_set_sel({})                 # someone removed what you had selected
+		elif found != _sel:
+			_sel = found
+	if not _name.has_focus():
+		_name.text = String(_data.name)
+	_world.select(int(_data.world))
+	_apply_world()
+	_rebuild()
+	if by.is_empty() or by.has(_sel_pid):
+		_build_inspector()               # its settings may have changed
+	_update_sel_info()
+	for pid in by:
+		_flash(pid, by[pid])
+
+
+## Where the piece with this id is: {list, index}, or {}.
+func _find_pid(pid: String) -> Dictionary:
+	for list in ["blocks", "items"]:
+		var entries: Array = _data[list]
+		for i in entries.size():
+			if str(entries[i].get("pid", "")) == pid:
+				return {"list": list, "index": i}
+	return {}
+
+
+## A piece someone else just changed lights up in their colour for a moment,
+## with their name over it.
+func _flash(pid: String, uid: String) -> void:
+	var at := _find_pid(pid)
+	if at.is_empty() or _room == null:
+		return
+	var e: Dictionary = _data[at.list][at.index]
+	var box := AABB(CustomLevels.vec(e.pos) - CustomLevels.vec(e.size) / 2.0, CustomLevels.vec(e.size)) \
+			if at.list == "blocks" else _item_box(e)
+	var colour := _room.colour_of(uid)
+	var mi := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box.size + Vector3.ONE * 0.16
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(colour, 0.45)
+	mat.no_depth_test = true
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = box.get_center()
+	add_child(mi)
+	var tag := Label3D.new()
+	tag.text = str(_room.members.get(uid, "?"))
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.no_depth_test = true
+	tag.fixed_size = true                # the same size on screen however far away
+	tag.pixel_size = 0.0012
+	tag.font_size = 28
+	tag.outline_size = 8
+	tag.modulate = colour
+	tag.position = Vector3(0, box.size.y / 2.0 + 0.6, 0)
+	mi.add_child(tag)
+	var t := create_tween()
+	t.tween_interval(1.2)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.6)
+	t.parallel().tween_property(tag, "modulate:a", 0.0, 0.6)
+	t.tween_callback(mi.queue_free)
+
+
+## The room's panel, top right: its code (to send to friends), who's in, and
+## Leave (Close, for the host).
+func _build_room_panel() -> void:
+	_room_panel = PanelContainer.new()
+	_room_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(UIStyle.PANEL, 0.92), UIStyle.PANEL_BORDER, 10, 1, 12))
+	UIStyle.pin(_room_panel, Vector2(1, 0), Vector2(-16, 72), Control.GROW_DIRECTION_BEGIN)
+	_ui.add_child(_room_panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.custom_minimum_size.x = 240
+	_room_panel.add_child(col)
+	col.add_child(UIStyle.caption("Room code"))
+	var code_row := HBoxContainer.new()
+	code_row.add_theme_constant_override("separation", 8)
+	col.add_child(code_row)
+	var code := UIStyle.label(_room.code, "heading", 26)
+	code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	code_row.add_child(code)
+	var copy := _small_button("Copy", func():
+		DisplayServer.clipboard_set(_room.code)
+		_show_toast("Code copied"))
+	copy.size_flags_horizontal = Control.SIZE_SHRINK_END
+	copy.custom_minimum_size.x = 72
+	code_row.add_child(copy)
+	_players = VBoxContainer.new()
+	_players.add_theme_constant_override("separation", 4)
+	col.add_child(_players)
+	_room_message = UIStyle.label("", "body", 13, UIStyle.DANGER)
+	_room_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_room_message.custom_minimum_size.x = 240
+	_room_message.visible = false
+	col.add_child(_room_message)
+	col.add_child(_small_button("Close room" if _room.is_host() else "Leave room", _leave_room))
+	_fill_players()
+
+
+func _fill_players() -> void:
+	if _players == null or _room == null:
+		return
+	for c in _players.get_children():
+		c.queue_free()
+	var order := _room.members.keys()
+	order.sort()
+	order.erase(_room.host)
+	order.push_front(_room.host)
+	for uid in order:
+		if not _room.members.has(uid):
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var dot := ColorRect.new()
+		dot.color = _room.colour_of(uid)
+		dot.custom_minimum_size = Vector2(10, 10)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(dot)
+		var who := str(_room.members[uid])
+		if uid == _room.host:
+			who += "  · host"
+		if uid == Online.uid:
+			who += "  · you"
+		var label := UIStyle.label(who, "body", 15, UIStyle.TEXT if uid == Online.uid else UIStyle.MUTED)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		if _room.is_host() and uid != _room.host:
+			var kick := _small_button("Remove", func(): _remove_player(uid))
+			kick.size_flags_horizontal = Control.SIZE_SHRINK_END
+			kick.custom_minimum_size = Vector2(80, 28)
+			row.add_child(kick)
+		_players.add_child(row)
+	var spare := BuildRoom.MAX_PLAYERS - _room.members.size()
+	if spare > 0:
+		_players.add_child(UIStyle.caption("Room for %d more" % spare))
+
+
+func _remove_player(uid: String) -> void:
+	var r := await _room.remove_player(uid)
+	if not r.ok:
+		_on_room_trouble(r.error)
+	_fill_players()
+
+
+## Leave the room (the host closes it for everyone). Asks once first; your
+## copy of the level stays in your list.
+func _leave_room() -> void:
+	var what := "close" if _room.is_host() else "leave"
+	if _armed != what:
+		_armed = what
+		_show_toast("Press again to close the room for everyone" if what == "close" else "Press again to leave the room")
+		get_tree().create_timer(3.0).timeout.connect(func(): _armed = "")
+		return
+	await _room.leave()
+	_drop_room()
+	CustomLevels.save(_data)
+	GameState.custom_return = "levels"
+	get_tree().change_scene_to_file(GameState.TITLE_SCENE)
+
+
+## The room ended without you leaving (closed by the host, or you were
+## removed): go on editing your copy, alone.
+func _on_room_ended(reason: String) -> void:
+	_drop_room()
+	_show_toast(reason + ". Your copy is in your levels")
+
+
+func _drop_room() -> void:
+	if Online.room == _room and _room != null:
+		Online.room.queue_free()
+		Online.room = null
+	_room = null
+	if _room_panel != null:
+		_room_panel.queue_free()
+		_room_panel = null
+		_players = null
+	_set_hints()
+
+
+func _on_room_trouble(text: String) -> void:
+	if _room_message == null:
+		return
+	_room_message.text = text
+	_room_message.visible = true
+	get_tree().create_timer(5.0).timeout.connect(func():
+		if is_instance_valid(_room_message):
+			_room_message.visible = false)
