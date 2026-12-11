@@ -241,6 +241,8 @@ func _can_go_online() -> Dictionary:
 		await net.refresh_account()
 		if not net.confirmed:
 			return _fail("Confirm your email address first: open the link in the email we sent")
+	if not net.consented:
+		return _fail("Accept the Terms of Use and the Privacy Policy first (on the Account page)")
 	return {"ok": true}
 
 

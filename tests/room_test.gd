@@ -177,7 +177,7 @@ func _player(address: String, player_name: String, confirm := true) -> Node:
 	var net: Node = ONLINE_SCRIPT.new()
 	add_child(net)
 	net.use_emulator(PROJECT)
-	var r: Dictionary = await net.sign_up(address, "password1", player_name)
+	var r: Dictionary = await net.sign_up(address, "password1", player_name, true)
 	if not r.ok:
 		print("sign up failed: ", r)
 	if confirm:

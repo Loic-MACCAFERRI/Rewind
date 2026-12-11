@@ -36,6 +36,7 @@ var uid := ""
 var email := ""
 var account_name := ""
 var confirmed := false          ## the email address was confirmed (needed to upload)
+var consented := false          ## accepted the current Terms and Privacy Policy (OnlineConfig.POLICY_VERSION)
 var _id_token := ""
 var _refresh_token := ""
 var _expires_at := 0.0          ## when _id_token runs out (unix time)
@@ -80,9 +81,14 @@ func use_emulator(project: String, host := "127.0.0.1", auth_port := 9099, db_po
 
 # ================================================================= accounts
 
-func sign_up(address: String, password: String, display_name: String) -> Dictionary:
+## `agreed`: the player ticked "I accept the Terms of Use and the Privacy
+## Policy" (and the age line). No account without it; the agreement is then
+## recorded in the database (record_consent).
+func sign_up(address: String, password: String, display_name: String, agreed := false) -> Dictionary:
 	if not configured():
 		return _not_set_up()
+	if not agreed:
+		return _fail("Tick the box to accept the Terms of Use and the Privacy Policy")
 	display_name = display_name.strip_edges()
 	if display_name.length() < 3 or display_name.length() > 20:
 		return _fail("Pick a name of 3 to 20 letters")
@@ -98,6 +104,7 @@ func sign_up(address: String, password: String, display_name: String) -> Diction
 	if not named.ok:
 		return named
 	_take(named.data)
+	await record_consent()
 	await send_confirmation()
 	return await refresh_account()
 
@@ -151,9 +158,107 @@ func refresh_account() -> Dictionary:
 	email = str(u.get("email", ""))
 	account_name = str(u.get("displayName", ""))
 	confirmed = bool(u.get("emailVerified", false))
+	await check_consent()
 	_save_session()
 	account_changed.emit()
 	return {"ok": true}
+
+
+# ================================================================= the policies
+
+## Record that you accepted the current Terms of Use and Privacy Policy
+## (consents/{your account}: which version, and the server's time), so it can
+## be shown later what each player agreed to.
+func record_consent() -> Dictionary:
+	var token := await _token()
+	if token == "":
+		return _fail("Sign in first")
+	var write := {
+		"update": {"name": _doc_name("consents/" + uid),
+			"fields": {"version": {"stringValue": OnlineConfig.POLICY_VERSION}}},
+		"updateTransforms": [{"fieldPath": "at", "setToServerValue": "REQUEST_TIME"}],
+	}
+	var r := await _request(HTTPClient.METHOD_POST, _db_root() + ":commit", {"writes": [write]}, token)
+	if r.ok:
+		consented = true
+		_save_session()
+		account_changed.emit()
+	return r
+
+
+## Has this account accepted the CURRENT version? (After the policies change,
+## OnlineConfig.POLICY_VERSION changes, and the answer becomes no.)
+func check_consent() -> void:
+	var token := await _token()
+	if token == "":
+		return
+	var r := await _request(HTTPClient.METHOD_GET, _doc_url("consents/" + uid), null, token)
+	if r.ok:
+		consented = _read_fields(r.data.get("fields", {})).get("version", "") == OnlineConfig.POLICY_VERSION
+	elif r.get("code", 0) == 404:
+		consented = false
+	# Anything else (no connection...): keep what we knew.
+
+
+## Delete your account and everything linked to it: your uploaded levels,
+## your reports, your upload record, your agreement record, then the account
+## itself. Asks for the password again: deleting needs a fresh sign-in
+## (Firebase refuses it with an old one), and it proves it's really you.
+func delete_account(password: String) -> Dictionary:
+	if not signed_in():
+		return _fail("Sign in first")
+	var again := await sign_in(email, password)
+	if not again.ok:
+		return again
+	if room != null:
+		await room.leave()
+		room.queue_free()
+		room = null
+	var token := await _token()
+	var deletes := []
+	for collection in [["levels", "owner"], ["reports", "by"]]:
+		var found := await _ids_where(collection[0], collection[1], uid, token)
+		if not found.ok:
+			return found
+		for id in found.ids:
+			deletes.append({"delete": _doc_name("%s/%s" % [collection[0], id])})
+	deletes.append({"delete": _doc_name("consents/" + uid)})
+	var r := await _request(HTTPClient.METHOD_POST, _db_root() + ":commit", {"writes": deletes}, token)
+	if not r.ok:
+		return r
+	# The upload record on its own: the rules only let it go once your last
+	# upload is over an hour old (or deleting it would reset the 3-an-hour
+	# limit). If it's refused, its three times stay, linked to an account
+	# that no longer exists.
+	await _request(HTTPClient.METHOD_DELETE, _doc_url("uploads/" + uid), null, token)
+	r = await _post(_auth_url + "/accounts:delete?key=" + api_key, {"idToken": token})
+	if not r.ok:
+		return r
+	# Your own levels stay on your computer, just no longer marked as online.
+	for data in CustomLevels.list():
+		if data.has("online_id"):
+			data.erase("online_id")
+			CustomLevels.save(data)
+	_forget(true)
+	return {"ok": true}
+
+
+## The ids of the documents in `collection` whose `field` is `value`.
+func _ids_where(collection: String, field: String, value: String, token: String) -> Dictionary:
+	var query := {"structuredQuery": {
+		"from": [{"collectionId": collection}],
+		"where": {"fieldFilter": {"field": {"fieldPath": field}, "op": "EQUAL", "value": {"stringValue": value}}},
+		"select": {"fields": [{"fieldPath": "__name__"}]},
+		"limit": 400,
+	}}
+	var r := await _request(HTTPClient.METHOD_POST, _db_root() + ":runQuery", query, token)
+	if not r.ok:
+		return r
+	var ids := []
+	for row in (r.data if r.data is Array else []):
+		if row is Dictionary and row.has("document"):
+			ids.append(String(row.document.name).get_file())
+	return {"ok": true, "ids": ids}
 
 
 # ================================================================= levels
@@ -168,6 +273,8 @@ func upload(data: Dictionary) -> Dictionary:
 		return _fail("Sign in first")
 	if not CustomLevels.is_cleared(data) and not skip_local_checks:
 		return _fail("Finish a test run of this version of the level first")
+	if not consented:
+		return _fail("Accept the Terms of Use and the Privacy Policy first (on the Account page)")
 	if not confirmed and not skip_local_checks:
 		await refresh_account()
 		if not confirmed:
@@ -367,6 +474,7 @@ func _save_session() -> void:
 	cfg.set_value("account", "email", email)
 	cfg.set_value("account", "name", account_name)
 	cfg.set_value("account", "confirmed", confirmed)
+	cfg.set_value("account", "consented", consented)
 	cfg.save(_session_file)
 
 
@@ -379,6 +487,7 @@ func _load_session() -> void:
 	email = cfg.get_value("account", "email", "")
 	account_name = cfg.get_value("account", "name", "")
 	confirmed = cfg.get_value("account", "confirmed", false)
+	consented = cfg.get_value("account", "consented", false)
 
 
 func _forget(delete_file: bool) -> void:
@@ -386,6 +495,7 @@ func _forget(delete_file: bool) -> void:
 	email = ""
 	account_name = ""
 	confirmed = false
+	consented = false
 	_id_token = ""
 	_refresh_token = ""
 	_expires_at = 0.0

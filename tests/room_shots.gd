@@ -75,7 +75,7 @@ func _run() -> void:
 
 
 func _sign_up(net: Node, address: String, player_name: String) -> void:
-	await net.sign_up(address, "password1", player_name)
+	await net.sign_up(address, "password1", player_name, true)
 	var codes: Dictionary = await net._request(HTTPClient.METHOD_GET, "http://127.0.0.1:9099/emulator/v1/projects/%s/oobCodes" % PROJECT)
 	for oob in codes.data.get("oobCodes", []):
 		if oob.email == address and oob.requestType == "VERIFY_EMAIL":

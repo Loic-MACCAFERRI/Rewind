@@ -649,6 +649,22 @@ project, about 10 minutes. Until then the online pages say they aren't set up.
   gets a new ID token. An upload is a single "commit": the level and the new entry
   in your upload record, written together or not at all.
 
+### Terms, privacy and deleting an account
+
+The **Privacy Policy** and **Terms of Use** are pages on the game's website
+(`docs/privacy.html`, `docs/terms.html`; their addresses are in `OnlineConfig`).
+- **Creating an account** needs a ticked box: the minimum age (15, or 13 with a
+  parent's permission) and accepting both pages, which open in the browser from the
+  links. The game records which version was accepted, and when, in
+  `consents/{account}` (`Online.record_consent`).
+- **When the policies change:** change the date at the top of both pages and
+  `OnlineConfig.POLICY_VERSION`. Everyone who accepted an older version is asked
+  again on the Account page, and uploading and rooms wait until they accept.
+- **Delete my account** (Account page; the password is asked again) removes the
+  account, its uploaded levels, its reports and its records (`Online.delete_account`).
+  The upload record can only go once the last upload is over an hour old, so
+  deleting can't reset the 3-an-hour limit.
+
 ### Building together
 
 **Build together** (on the Level editor page, or B) lets up to 4 players edit one level

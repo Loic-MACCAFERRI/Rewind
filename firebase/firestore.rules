@@ -11,6 +11,7 @@ rules_version = '2';
 //                    can upload (3 an hour), only its uploader can delete it
 //   uploads/{uid}    when an account last uploaded (the 3-an-hour limit)
 //   reports/{id}     "this level is broken": one per account per level
+//   consents/{uid}   which version of the Terms / Privacy Policy you accepted, and when
 //   rooms/{code}     building a level together: who's in, and the level
 //   rooms/{code}/ops/{id}   one change to that level each
 //
@@ -87,7 +88,9 @@ service cloud.firestore {
         && request.resource.data.b == resource.data.c
         && request.resource.data.c == request.time;
 
-      allow delete: if false;
+      // Deleting your account: only once your last upload is over an hour old
+      // (otherwise deleting the record would reset the limit).
+      allow delete: if isMe(uid) && request.time > resource.data.c + duration.value(1, 'h');
     }
 
     // ------------------------------------------------------------ reports
@@ -102,6 +105,23 @@ service cloud.firestore {
         && reportId == request.resource.data.level + '_' + request.auth.uid
         && exists(/databases/$(database)/documents/levels/$(request.resource.data.level))
         && request.resource.data.at == request.time;
+
+      // Your own reports: found and deleted when you delete your account.
+      allow list, delete: if signedIn() && resource.data.by == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------ consents
+
+    // When you accepted the Terms of Use and the Privacy Policy, and which
+    // version: written by the game when you create your account (and again
+    // after they change). Only you (and the Firebase console) can read it.
+    match /consents/{uid} {
+      allow get: if isMe(uid);
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['version', 'at'])
+        && request.resource.data.version is string && request.resource.data.version.size() <= 20
+        && request.resource.data.at == request.time;
+      allow delete: if isMe(uid);
     }
 
     // ------------------------------------------------------------ rooms

@@ -10,3 +10,12 @@ extends RefCounted
 
 const PROJECT_ID := "rewind-levels"
 const API_KEY := "AIzaSyCmST97FkwwUGWzDPlBwwi64jUdPvrlqHs"   ## the "Web API key"
+
+## The Privacy Policy and Terms of Use (docs/privacy.html and docs/terms.html,
+## on the game's website).
+const PRIVACY_URL := "https://loic-maccaferri.github.io/Rewind/privacy.html"
+const TERMS_URL := "https://loic-maccaferri.github.io/Rewind/terms.html"
+## The date of their current version. Change it (to the date at the top of
+## both pages) when they change in a way players must accept again: everyone
+## who accepted an older version is then asked again before going online.
+const POLICY_VERSION := "2026-12-11"

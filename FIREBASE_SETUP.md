@@ -60,7 +60,8 @@ contains its own address. The rules are the protection.
   is `<level id>_<account>`. To take a level down, delete it under `levels`.
 - **Budget alert:** the free plan can't charge you. If you ever upgrade, set a budget
   alert first.
-- **Clear away old rooms (Build together):** when a host closes a room it's deleted,
+- **Clear away old rooms (Build together), needed:** the Privacy Policy promises
+  rooms are deleted about a day after they're last used, so set this up. when a host closes a room it's deleted,
   but the changes made in it, and any room whose host just quit the game, stay
   behind. Firestore can delete them on its own a day later: in Firestore, open the
   **TTL** tab (time-to-live) → **Create policy**, collection group `rooms`, timestamp
@@ -96,6 +97,8 @@ next day. The rest of the game is unaffected.
 | **Joining:** a confirmed account adds only itself, under its own name, **4 at most** | `joining()` |
 | Only the host saves the room's snapshot, removes players or closes the room | `hostUpdate()`, delete |
 | Each change is signed with your own account and the server's time, and is small | `ops` create |
+| Your agreement record (which policy version, when) is yours only | `consents` |
+| Deleting your account removes your levels, reports and records | delete rules |
 
 One thing the server **can't** check is that a level is possible. The game only
 offers Upload once you've finished exactly that version of the level in a test run,

@@ -14,6 +14,7 @@ var _body: VBoxContainer
 var _message: Label
 var _creating := false            ## showing "Create account" instead of "Sign in"
 var _busy := false                ## waiting for the server: buttons do nothing
+var _delete_armed := false        ## "Delete my account" was pressed once
 
 
 func _ready() -> void:
@@ -61,6 +62,19 @@ func _show() -> void:
 func _show_account() -> void:
 	_body.add_child(UIStyle.label(Online.account_name, "heading", 28))
 	_body.add_child(UIStyle.label(Online.email, "body", 16, UIStyle.MUTED))
+	if not Online.consented:
+		# An account from before the policies existed, or they've changed since.
+		var note := UIStyle.label("The Terms of Use or the Privacy Policy are new or have changed. Accept them to use the online features.",
+				"body", 16, UIStyle.GOLD)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 460
+		_body.add_child(note)
+		var tick := _agreement(false)
+		_body.add_child(_button("Accept", func():
+			if not tick.button_pressed:
+				_say("Tick the box first", UIStyle.DANGER)
+				return
+			_run(Online.record_consent, "Thanks: accepted")))
 	if Online.confirmed:
 		_body.add_child(UIStyle.label("Email confirmed: you can upload levels", "body", 16, UIStyle.GREEN))
 	else:
@@ -72,6 +86,8 @@ func _show_account() -> void:
 		_body.add_child(_button("I've confirmed it", _check_confirmed))
 		_body.add_child(_button("Send the email again", _resend))
 	_body.add_child(_button("Sign out", _sign_out))
+	_add_delete()
+	_add_policy_links()
 
 
 ## Sign in (or, after "Create an account", the same form with a name too).
@@ -79,12 +95,14 @@ func _show_form() -> void:
 	var address := _field("Email", false)
 	var password := _field("Password", true)
 	var name_box: LineEdit = null
+	var tick: CheckBox = null
 	if _creating:
 		name_box = _field("Name others will see (3 to 20 letters)", false)
 		name_box.max_length = 20
+		tick = _agreement(true)
 	var go := func():
 		if _creating:
-			_run(func(): return await Online.sign_up(address.text, password.text, name_box.text),
+			_run(func(): return await Online.sign_up(address.text, password.text, name_box.text, tick.button_pressed),
 					"Account made. Check your email for the link that confirms it.")
 		else:
 			_run(func(): return await Online.sign_in(address.text, password.text), "Signed in")
@@ -104,7 +122,84 @@ func _show_form() -> void:
 					"If that email has an account, a link to set a new password is on its way"))
 		forgot.text = "Forgot your password?"
 		_body.add_child(forgot)
+	_add_policy_links()
 	address.grab_focus.call_deferred()
+
+
+## "I accept the Terms of Use and the Privacy Policy" (and, for a new account,
+## the minimum age), with both names as links that open the pages in the
+## browser. Returns the tick box.
+func _agreement(with_age: bool) -> CheckBox:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var tick := CheckBox.new()
+	tick.focus_mode = Control.FOCUS_ALL
+	tick.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(tick)
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.scroll_active = false
+	text.custom_minimum_size.x = 420
+	text.add_theme_font_size_override("normal_font_size", 15)
+	text.add_theme_color_override("default_color", UIStyle.MUTED)
+	var age := "I'm at least 15, or at least 13 with a parent's permission, and " if with_age else "I "
+	text.text = age + "accept the [url=terms]Terms of Use[/url] and the [url=privacy]Privacy Policy[/url]"
+	text.meta_clicked.connect(func(which): _open_policy(str(which)))
+	text.meta_underlined = true
+	text.add_theme_color_override("font_selected_color", UIStyle.ACCENT)
+	row.add_child(text)
+	_body.add_child(row)
+	return tick
+
+
+## Links to both pages, at the bottom of the form.
+func _add_policy_links() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	for page in [["Terms of Use", "terms"], ["Privacy Policy", "privacy"]]:
+		var link := UIStyle.back_link(_open_policy.bind(page[1]))
+		link.text = page[0]
+		row.add_child(link)
+	_body.add_child(row)
+
+
+func _open_policy(which: String) -> void:
+	OS.shell_open(OnlineConfig.TERMS_URL if which == "terms" else OnlineConfig.PRIVACY_URL)
+
+
+## "Delete my account": type the password, press twice. Removes the account
+## and everything linked to it (Online.delete_account); your levels stay on
+## this computer.
+func _add_delete() -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 12
+	_body.add_child(gap)
+	var password := _field("Password, to delete your account", true)
+	var delete := _button("Press again: delete everything for good" if _delete_armed else "Delete my account", func():
+		if password.text == "":
+			_say("Type your password first", UIStyle.DANGER)
+			return
+		if not _delete_armed:
+			_delete_armed = true
+			_say("This deletes your account, your uploaded levels and your reports. It can't be undone. Your levels stay on this computer.", UIStyle.GOLD)
+			_show_keeping(password.text)
+			return
+		_delete_armed = false
+		_run(func(): return await Online.delete_account(password.text), "Your account and its data are deleted"))
+	delete.add_theme_color_override("font_color", UIStyle.DANGER)
+	_body.add_child(delete)
+
+
+## Redraw the page (so the button says "Press again"), keeping the password typed.
+func _show_keeping(password: String) -> void:
+	var message := _message.text
+	var colour := _message.get_theme_color("font_color")
+	_show()
+	_say(message, colour)
+	for c in _body.find_children("*", "LineEdit", true, false):
+		if (c as LineEdit).secret:
+			(c as LineEdit).text = password
 
 
 func _field(placeholder: String, secret: bool) -> LineEdit:

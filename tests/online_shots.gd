@@ -28,7 +28,7 @@ func _run() -> void:
 	await Online._request(HTTPClient.METHOD_DELETE, "http://127.0.0.1:8080/emulator/v1/projects/%s/databases/(default)/documents" % PROJECT)
 	for who in [["mira@example.com", "Mira", ["Spring Garden", "Gear Gauntlet"], [1, 3]],
 			["tom@example.com", "Tomasz", ["Lift Off"], [4]]]:
-		await Online.sign_up(who[0], "password1", who[1])
+		await Online.sign_up(who[0], "password1", who[1], true)
 		await _confirm(who[0])
 		await Online.refresh_account()
 		for i in who[2].size():
@@ -48,6 +48,14 @@ func _run() -> void:
 	community._open_account()
 	await _seconds(1.0)
 	_shot("account")
+	var account: AccountPage = community.find_children("*", "AccountPage", true, false)[0]
+	Online.sign_out()
+	account._creating = true
+	account._show()
+	await _seconds(0.5)
+	_shot("account_create")
+	account.queue_free()
+	await Online.sign_in("mira@example.com", "password1")
 	community.queue_free()
 	tree.current_scene._open_levels()
 	await _seconds(1.5)

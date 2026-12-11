@@ -39,9 +39,17 @@ func _run() -> void:
 
 	# --- Accounts ---
 	var r := await Online.sign_up("alice@example.com", "password1", "Alice")
+	_check("no account without accepting the Terms and the Privacy Policy", not r.ok and "Terms" in r.error
+			and not Online.signed_in(), str(r))
+	r = await Online.sign_up("alice@example.com", "password1", "Alice", true)
 	_check("signing up works", r.ok and Online.signed_in() and Online.account_name == "Alice", str(r))
+	_check("...and the agreement is recorded (this version)", Online.consented)
+	var consent := await Online._request(HTTPClient.METHOD_GET, Online._doc_url("consents/" + Online.uid), null, await Online._token())
+	_check("...in the database, with the version and the server's time", consent.ok
+			and consent.data.fields.version.stringValue == OnlineConfig.POLICY_VERSION and consent.data.fields.has("at"), str(consent))
+	var alice_uid := Online.uid
 	_check("...and the email isn't confirmed yet", not Online.confirmed)
-	r = await Online.sign_up("alice@example.com", "password2", "Alice2")
+	r = await Online.sign_up("alice@example.com", "password2", "Alice2", true)
 	_check("the same email can't sign up twice", not r.ok and "already" in r.error, str(r))
 	Online.sign_out()
 	r = await Online.sign_in("alice@example.com", "wrong-password")
@@ -96,7 +104,7 @@ func _run() -> void:
 	Online.sign_out()
 	r = await Online.list_levels()
 	_check("signed out, you can still browse", r.ok and r.levels.size() == 3)
-	r = await Online.sign_up("bob@example.com", "password3", "Bob")
+	r = await Online.sign_up("bob@example.com", "password3", "Bob", true)
 	await _confirm_email("bob@example.com")
 	await Online.refresh_account()
 	_check("a second account", r.ok and Online.confirmed and Online.account_name == "Bob")
@@ -114,10 +122,40 @@ func _run() -> void:
 	_check("Bob can report Alice's level", r.ok, str(r))
 	r = await Online.report(first_id)
 	_check("...but only once", not r.ok, str(r))
+	consent = await Online._request(HTTPClient.METHOD_GET, Online._doc_url("consents/" + alice_uid), null, await Online._token())
+	_check("Bob can't read Alice's agreement record", not consent.ok and consent.get("code", 0) == 403, str(consent))
+
+	# --- The policies change: everyone must accept again ---
+	await Online._request(HTTPClient.METHOD_POST, Online._db_root() + ":commit", {"writes": [{
+		"update": {"name": Online._doc_name("consents/" + Online.uid), "fields": {"version": {"stringValue": "2000-01-01"}}},
+		"updateTransforms": [{"fieldPath": "at", "setToServerValue": "REQUEST_TIME"}]}]}, await Online._token())
+	await Online.refresh_account()
+	_check("an agreement to an older version doesn't count", not Online.consented)
+	r = await Online.upload(_level("Bob after the change"))
+	_check("...and uploading waits until the new one is accepted", not r.ok and "Terms" in r.error, str(r))
+	r = await Online.record_consent()
+	_check("accepting it again works", r.ok and Online.consented, str(r))
+
+	# --- Deleting an account ---
+	var bob_uid := Online.uid
+	r = await Online.delete_account("wrong-password")
+	_check("deleting needs the right password", not r.ok and Online.signed_in(), str(r))
+	r = await Online.delete_account("password3")
+	_check("Bob deletes his account", r.ok and not Online.signed_in(), str(r))
+	r = await Online.sign_in("bob@example.com", "password3")
+	_check("...it's gone: he can't sign in", not r.ok, str(r))
+	Online.sign_out()
+	r = await Online.list_levels()
+	var bobs := 0
+	for info in (r.levels if r.ok else []):
+		bobs += 1 if info.owner == bob_uid else 0
+	_check("...his uploaded level is gone, Alice's stay", r.ok and bobs == 0 and r.levels.size() == 3, str(r))
 
 	# --- Removing your own ---
-	Online.sign_out()
 	await Online.sign_in("alice@example.com", "password1")
+	# (The emulator lets the test look as the owner, past the rules: "Bearer owner".)
+	var report := await Online._request(HTTPClient.METHOD_GET, Online._doc_url("reports/%s_%s" % [first_id, bob_uid]), null, "owner")
+	_check("...and his report went with it", not report.ok and report.get("code", 0) == 404, str(report))
 	r = await Online.delete_level(first_id)
 	_check("Alice can remove her own level", r.ok, str(r))
 	got = await Online.get_level(first_id)
