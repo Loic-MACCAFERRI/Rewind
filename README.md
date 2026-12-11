@@ -667,6 +667,12 @@ The **Privacy Policy** and **Terms of Use** are pages on the game's website
 
 ### Building together
 
+**Clean-up (no paid plan needed):** closing a room deletes it and all its changes
+(`BuildRoom.clean_up`). Each game also remembers the rooms its account was in
+(`online_rooms.cfg`) and, when it starts, deletes rooms it hosted but no longer has
+open, and any room nobody has used for a day (`Online.clean_rooms`). The rules allow
+deleting a room only for its host, or for anyone once its `expires` has passed.
+
 **Build together** (on the Level editor page, or B) lets up to 4 players edit one level
 at the same time. The host picks one of their levels and gets a 6-character **room
 code** to send to friends; they type it in. Everyone is in the normal editor, with a

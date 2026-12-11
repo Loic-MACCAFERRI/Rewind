@@ -44,6 +44,8 @@ const POLL_SLOW := 4.0             ## ...and when nobody has changed anything fo
 const QUIET_AFTER := 30.0          ## "a while"
 const CHECK_EVERY := 8.0           ## seconds between looking at who's in the room
 const SNAPSHOT_EVERY := 30.0       ## the host saves the whole level this often (if it changed)
+const KEEP_ALIVE_EVERY := 1800.0   ## ...and at least this often anyway (seconds), pushing back
+                                   ## `expires`: a room in use never counts as forgotten
 const SEND_EVERY := 0.3            ## your changes go out in batches, this often at most
 const BATCH := 10                  ## changes in one batch, at most (the rules read the room once per change)
 const MAX_PIECE := 4000            ## characters in one piece's text, at most (also in the rules)
@@ -66,6 +68,7 @@ var _changes := {}                 ## pids others changed since `changed` was la
 var _cursor := ""                  ## fetch changes stamped from this time on
 var _last_activity := 0.0          ## when anyone last changed something (unix time)
 var _since_snapshot := 0           ## changes since the host's last snapshot
+var _snapshot_at := 0.0            ## when the host last saved one (unix time)
 
 var _poll_in := 0.0
 var _check_in := CHECK_EVERY
@@ -139,6 +142,8 @@ func create(data: Dictionary) -> Dictionary:
 			host = net.uid
 			members = {net.uid: net.account_name}
 			_cursor = _minus(_written_time(r.data, 0), 1)
+			_snapshot_at = Time.get_unix_time_from_system()
+			net.remember_room(code)
 			_start()
 			return {"ok": true}
 		if r.get("code", 0) not in [400, 409]:        # anything but "that code is taken"
@@ -192,23 +197,58 @@ func join(room_code: String) -> Dictionary:
 	_changes.clear()
 	# Catch up with everything since the snapshot (a second early, to be safe).
 	_cursor = _minus(str(fields.get("snap_at", {}).get("timestampValue", "1970-01-01T00:00:00Z")), 1)
+	net.remember_room(code)
 	_start()
 	CustomLevels.save(level)
 	return {"ok": true}
 
 
-## Leave the room. The host leaving closes it for everyone (the room is
-## deleted; its changes are deleted by Firestore a day later, see the setup).
+## Leave the room. The host leaving closes it for everyone: the room and all
+## its changes are deleted (clean_up).
 func leave() -> void:
 	if not active:
 		return
 	active = false
 	var token: String = await net._token()
 	if is_host():
-		await net._request(HTTPClient.METHOD_DELETE, net._doc_url("rooms/" + code), null, token)
-	else:
-		await _set_member(net.uid, false, token)
+		if (await clean_up(net, code)).ok:
+			net.forget_room(code)
+		# If that failed (no connection...), the room stays in the list of
+		# rooms to clean, and the game tries again when it next starts.
+	elif (await _set_member(net.uid, false, token)).ok:
+		net.forget_room(code)
 	CustomLevels.save(level)
+
+
+## Delete a room: all its changes first, then the room itself. (In that
+## order: the rules for deleting a change look at the room.) The rules allow
+## it for the host, or for anyone once the room is forgotten: `expires` has
+## passed, so nobody has saved it for a day.
+##
+## No paid TTL policy is needed this way: the games clean up after themselves.
+static func clean_up(online: Node, room_code: String) -> Dictionary:
+	var token: String = await online._token()
+	var url: String = online._doc_url("rooms/" + room_code) + ":runQuery"
+	var query := {"structuredQuery": {
+		"from": [{"collectionId": "ops"}],
+		"select": {"fields": [{"fieldPath": "__name__"}]},    # just the ids
+		"limit": 300,
+	}}
+	while true:
+		var r: Dictionary = await online._request(HTTPClient.METHOD_POST, url, query, token)
+		if not r.ok:
+			return r
+		var deletes := []
+		for row in (r.data if r.data is Array else []):
+			if row is Dictionary and row.has("document"):
+				deletes.append({"delete": row.document.name})
+		if deletes.is_empty():
+			break
+		r = await online._request(HTTPClient.METHOD_POST, online._db_root() + ":commit", {"writes": deletes}, token)
+		if not r.ok:
+			return r
+	var gone: Dictionary = await online._request(HTTPClient.METHOD_DELETE, online._doc_url("rooms/" + room_code), null, token)
+	return gone if not gone.ok else {"ok": true}
 
 
 ## The host removes a player.
@@ -522,6 +562,7 @@ func _snapshot() -> void:
 	_busy.erase("snapshot")
 	if r.ok:
 		_since_snapshot -= count
+		_snapshot_at = Time.get_unix_time_from_system()
 
 
 ## The level as the server knows it: {pid: [stamp, piece or null]}. (Removed
@@ -560,7 +601,8 @@ func _process(delta: float) -> void:
 		_check()
 	if _snapshot_in <= 0.0 and not _busy.has("snapshot"):
 		_snapshot_in = SNAPSHOT_EVERY
-		if is_host() and _since_snapshot > 0:
+		var stale := Time.get_unix_time_from_system() - _snapshot_at > KEEP_ALIVE_EVERY
+		if is_host() and (_since_snapshot > 0 or stale):
 			_snapshot()
 
 

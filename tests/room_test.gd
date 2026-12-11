@@ -163,11 +163,44 @@ func _run() -> void:
 	await _until(func(): return b_ended[0] != "", 10.0)
 	_check("Ann closes the room: Ben's game finds out", b_ended[0] != "", b_ended[0])
 	_check("...and Ben keeps his copy", CustomLevels.load_level("room_" + code).get("name", "") == "Together 2")
+	_check("...and the room AND all its changes are deleted", await _room_gone(code), code)
+	_check("...and Ann's game forgets it (nothing left to clean)", not ann._rooms_file_get(ann.uid).has(code))
+
+	# --- Cleaning up forgotten rooms (no paid TTL: the games do it) ---
+	var host2 := _room(ann)
+	r = await host2.create(_level())
+	var code2 := host2.code
+	var b2 := _room(ben)
+	await b2.join(code2)
+	await _op(ben, code2, ben.uid)
+	_files.append("room_" + code2)
+	r = await BuildRoom.clean_up(eve, code2)
+	_check("a stranger can't delete a room in use", not r.ok and r.get("code", 0) == 403, str(r))
+	r = await BuildRoom.clean_up(ben, code2)
+	_check("...nor can a guest", not r.ok and r.get("code", 0) == 403, str(r))
+	# The host's game closes without closing the room (a crash, the power...).
+	host2.active = false
+	b2.active = false
+	await ben.clean_rooms()
+	_check("Ben's game leaves a room that's still fresh alone", not await _room_gone(code2))
+	# A day goes by with nobody in it: make it expired, as the owner can.
+	await net_owner_expire(code2)
+	await ben.clean_rooms()
+	_check("once forgotten for a day, Ben's game deletes it and its changes", await _room_gone(code2))
+	_check("...and stops remembering it", not ben._rooms_file_get(ben.uid).has(code2))
+	var host3 := _room(ann)
+	await host3.create(_level())
+	var code3 := host3.code
+	_files.append("room_" + code3)
+	host3.active = false                      # the game closed with the room open
+	await ann.clean_rooms()
+	_check("a room the host left open is deleted when the host's game starts again", await _room_gone(code3))
 
 	for id in _files:
 		CustomLevels.delete(id)
 	for p in [ann, ben, cat, dan, eve, una]:
 		p.sign_out()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Online._rooms_file()))
 	print("ROOM TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	get_tree().quit(_fails)
 
@@ -236,6 +269,30 @@ func _has_block_at(data: Dictionary, at: Vector3) -> bool:
 		if CustomLevels.vec(bl.pos).is_equal_approx(at):
 			return true
 	return false
+
+
+## Is the room deleted, with all its changes? (Looked at as the owner, past
+## the rules: the emulator accepts "Bearer owner".)
+func _room_gone(code: String) -> bool:
+	var room: Dictionary = await Online._request(HTTPClient.METHOD_GET, Online._doc_url("rooms/" + code), null, "owner")
+	var ops: Dictionary = await Online._request(HTTPClient.METHOD_POST, Online._doc_url("rooms/" + code) + ":runQuery",
+			{"structuredQuery": {"from": [{"collectionId": "ops"}], "limit": 5}}, "owner")
+	var left := 0
+	for row in (ops.data if ops.ok and ops.data is Array else []):
+		left += 1 if row is Dictionary and row.has("document") else 0
+	return room.get("code", 0) == 404 and ops.ok and left == 0
+
+
+## Make a room's `expires` an hour ago (as if nobody had used it for a day).
+func net_owner_expire(code: String) -> void:
+	var past := Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) - 3600) + "Z"
+	var write := {
+		"update": {"name": Online._doc_name("rooms/" + code), "fields": {"expires": {"timestampValue": past}}},
+		"updateMask": {"fieldPaths": ["expires"]},
+	}
+	var r: Dictionary = await Online._request(HTTPClient.METHOD_POST, Online._db_root() + ":commit", {"writes": [write]}, "owner")
+	if not r.ok:
+		print("couldn't expire the room: ", r)
 
 
 ## A change written by hand, signed `by` (maybe someone else's id).

@@ -60,14 +60,19 @@ contains its own address. The rules are the protection.
   is `<level id>_<account>`. To take a level down, delete it under `levels`.
 - **Budget alert:** the free plan can't charge you. If you ever upgrade, set a budget
   alert first.
-- **Clear away old rooms (Build together), needed:** the Privacy Policy promises
-  rooms are deleted about a day after they're last used, so set this up. when a host closes a room it's deleted,
-  but the changes made in it, and any room whose host just quit the game, stay
-  behind. Firestore can delete them on its own a day later: in Firestore, open the
-  **TTL** tab (time-to-live) → **Create policy**, collection group `rooms`, timestamp
-  field `expires`. Then a second policy: collection group `ops`, field `expires`.
-  It can take a day before the first deletions happen. If the console says TTL
-  isn't available on your plan, skip it: leftovers are small and harmless.
+- **Old rooms (Build together) clean themselves up: nothing to set up.**
+  Firestore's own clean-up (TTL policies) needs the paid Blaze plan, so the game does
+  it instead:
+  - When the host closes a room, the room and all its changes are deleted.
+  - If the host's game closes with the room still open, it deletes the room the next
+    time it starts.
+  - A room nobody has used for a day (`expires` passed; the host's game pushes it back
+    while it's open) can be deleted by anyone who was in it. Their games do so when
+    they next start.
+
+  Each game remembers the rooms it was in, in `online_rooms.cfg` next to its session.
+  A room whose players never open the game again stays: you can delete it by hand
+  under `rooms` in the console (its changes are under it, in `ops`).
 
 ## What the free plan allows
 

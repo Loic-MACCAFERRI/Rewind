@@ -53,6 +53,8 @@ var skip_local_checks := false
 
 func _ready() -> void:
 	_load_session()
+	if configured() and signed_in():
+		clean_rooms.call_deferred()
 
 
 ## Filled in OnlineConfig?
@@ -117,7 +119,9 @@ func sign_in(address: String, password: String) -> Dictionary:
 	if not r.ok:
 		return r
 	_take(r.data)
-	return await refresh_account()
+	r = await refresh_account()
+	clean_rooms()           # not awaited: it happens in the background
+	return r
 
 
 func sign_out() -> void:
@@ -214,6 +218,7 @@ func delete_account(password: String) -> Dictionary:
 		await room.leave()
 		room.queue_free()
 		room = null
+	await clean_rooms(true)
 	var token := await _token()
 	var deletes := []
 	for collection in [["levels", "owner"], ["reports", "by"]]:
@@ -239,7 +244,9 @@ func delete_account(password: String) -> Dictionary:
 		if data.has("online_id"):
 			data.erase("online_id")
 			CustomLevels.save(data)
+	var gone_uid := uid
 	_forget(true)
+	_rooms_file_set(gone_uid, {})      # nothing left to clean up for it
 	return {"ok": true}
 
 
@@ -259,6 +266,111 @@ func _ids_where(collection: String, field: String, value: String, token: String)
 		if row is Dictionary and row.has("document"):
 			ids.append(String(row.document.name).get_file())
 	return {"ok": true, "ids": ids}
+
+
+# ================================================================= cleaning up rooms
+
+## Rooms are cleaned up by the games themselves (Firestore's automatic
+## clean-up, "TTL", needs the paid plan). Each game remembers, on this
+## computer, the rooms its account was in, and when it starts:
+## - deletes rooms it hosted that are no longer open in it (the game was
+##   closed without closing the room);
+## - deletes any of them nobody has used for a day (`expires` has passed), so
+##   a room is gone as soon as anyone who was in it comes back.
+## The rules make sure only those rooms can be deleted (firestore.rules).
+
+const ROOM_MEMORY_DAYS := 30     ## after that, a room is forgotten even if it couldn't be cleaned
+
+var _cleaning := false
+
+
+## Remember a room this account is in (BuildRoom.create and join).
+func remember_room(code: String) -> void:
+	var rooms := _rooms_file_get(uid)
+	rooms[code] = int(Time.get_unix_time_from_system())
+	_rooms_file_set(uid, rooms)
+
+
+func forget_room(code: String) -> void:
+	var rooms := _rooms_file_get(uid)
+	rooms.erase(code)
+	_rooms_file_set(uid, rooms)
+
+
+## Go through the remembered rooms and delete the forgotten ones.
+## `leaving_all` (deleting the account): also take yourself out of the rooms
+## still in use.
+func clean_rooms(leaving_all := false) -> void:
+	if _cleaning or not signed_in():
+		return
+	_cleaning = true
+	var me := uid
+	var now := int(Time.get_unix_time_from_system())
+	for code in _rooms_file_get(me):
+		if room != null and room.active and room.code == code:
+			continue                                   # you're in it right now
+		var token := await _token()
+		var done := false
+		var got := await _request(HTTPClient.METHOD_GET, _doc_url("rooms/" + code), null, token)
+		if got.ok:
+			var f := _read_fields(got.data.get("fields", {}))
+			var expired := _unix(str(f.get("expires", ""))) < now
+			if f.get("host", "") == me or expired:
+				done = (await BuildRoom.clean_up(self, code)).ok
+			elif leaving_all:
+				var write := {
+					"update": {"name": _doc_name("rooms/" + code), "fields": {"members": {"mapValue": {"fields": {}}}}},
+					"updateMask": {"fieldPaths": ["members.`%s`" % me]},
+					"currentDocument": {"exists": true},
+				}
+				done = (await _request(HTTPClient.METHOD_POST, _db_root() + ":commit", {"writes": [write]}, token)).ok
+		elif got.get("code", 0) == 404:
+			done = true                                # already gone
+		elif got.get("code", 0) == 403:
+			# You left or were removed: you can't read it any more, but you may
+			# still delete it once it's forgotten (the rules check that).
+			done = (await BuildRoom.clean_up(self, code)).ok
+		if uid != me:
+			break                                      # signed out meanwhile
+		var rooms := _rooms_file_get(me)
+		if done or now - int(rooms.get(code, now)) > ROOM_MEMORY_DAYS * 86400:
+			rooms.erase(code)
+			_rooms_file_set(me, rooms)
+	_cleaning = false
+
+
+## A Firestore time as unix seconds (0 if it isn't one).
+static func _unix(time: String) -> int:
+	return int(Time.get_unix_time_from_datetime_string(time.left(19))) if time.length() >= 19 else 0
+
+
+## The rooms to clean are kept next to the session, one list per account:
+## {code: when it was last opened (unix time)}.
+func _rooms_file() -> String:
+	return _session_file.replace("session", "rooms")
+
+
+func _rooms_file_get(account: String) -> Dictionary:
+	var cfg := ConfigFile.new()
+	cfg.load(_rooms_file())
+	var rooms = cfg.get_value("rooms", account, {})
+	return rooms if rooms is Dictionary else {}
+
+
+func _rooms_file_set(account: String, rooms: Dictionary) -> void:
+	if account == "":
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(_rooms_file())
+	if rooms.is_empty():
+		if cfg.has_section_key("rooms", account):
+			cfg.erase_section_key("rooms", account)
+	else:
+		cfg.set_value("rooms", account, rooms)
+	if cfg.has_section("rooms"):
+		cfg.save(_rooms_file())
+	elif FileAccess.file_exists(_rooms_file()):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_rooms_file()))   # nothing left to remember
 
 
 # ================================================================= levels

@@ -198,8 +198,11 @@ service cloud.firestore {
           && soon(request.resource.data.expires);
       }
 
-      // Close the room: the host only.
-      allow delete: if signedIn() && request.auth.uid == resource.data.host;
+      // Close the room: the host. Or anyone, once it's forgotten: nobody has
+      // saved it for a day (`expires` passed). The games clean up forgotten
+      // rooms this way (Firestore's own clean-up, TTL, needs the paid plan).
+      allow delete: if signedIn()
+        && (request.auth.uid == resource.data.host || resource.data.expires < request.time);
 
       // One change to the level: by a member, signed with their own id,
       // stamped with the server's time, and small. Never changed afterwards.
@@ -208,7 +211,16 @@ service cloud.firestore {
           return signedIn()
             && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.members;
         }
-        allow get, list: if inRoom();
+        function theRoom() {
+          return get(/databases/$(database)/documents/rooms/$(code)).data;
+        }
+        // Forgotten rooms (see above) can be emptied by anyone who knows
+        // their code: in practice, only people who were in them.
+        function forgotten() {
+          return signedIn() && theRoom().expires < request.time;
+        }
+        allow get: if inRoom();
+        allow list: if inRoom() || forgotten();
         allow create: if inRoom()
           && request.resource.data.keys().hasOnly(['o', 'v', 'by', 'at', 'expires'])
           && request.resource.data.keys().hasAll(['o', 'v', 'by', 'at', 'expires'])
@@ -217,7 +229,10 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at == request.time
           && soon(request.resource.data.expires);
-        allow update, delete: if false;
+        allow update: if false;
+        // Emptying the room before deleting it: the host, or anyone once
+        // it's forgotten.
+        allow delete: if signedIn() && (theRoom().host == request.auth.uid || forgotten());
       }
     }
   }
