@@ -23,6 +23,10 @@ extends Node3D
 ##   - drag it to move it, or nudge it with the arrow keys (and PgUp / PgDn
 ##     for up and down)
 ##   - R turns it, Ctrl+D copies it, X (or Delete) removes it, Esc lets go
+##   - press on empty space and drag a box to select everything inside it (a
+##     GROUP; Shift adds to what's selected, Shift+click adds or takes out one
+##     piece). Drag any piece of the group to move them all; the keys above
+##     work on the whole group (R turns it around its middle)
 ##   - the panel on the left shows its settings: size for blocks; distance,
 ##     speed, timings and size for the things that have them (see
 ##     CustomLevels.SETTINGS)
@@ -75,6 +79,17 @@ var _move_y := 0.0                ## the height of the flat plane it slides on
 var _move_grab := Vector3.ZERO    ## where the mouse first met that plane
 var _move_from := Vector3.ZERO    ## where the thing was when the drag began
 
+# Selecting several (the Edit tab): a group. Kept as the pieces' entries
+# themselves (Dictionaries in _data.blocks / items), not their numbers, since
+# the numbers change when something is deleted. Only ever 2 or more: one
+# piece is a normal selection (_sel), with its settings in the panel.
+var _group: Array = []
+var _group_from: Array = []       ## where each was when the drag began
+var _group_boxes: Node3D          ## a gold box around each
+var _band_from := Vector2.INF     ## the left button went down on empty space here (INF = no)
+var _band_add := false            ## ...with Shift: add to what's selected
+var _band: Panel                  ## the box being drawn on the screen
+
 # The interface
 var _ui: Control
 var _palette: Array[Button] = []
@@ -83,6 +98,7 @@ var _palette_grid: GridContainer
 var _inspector: VBoxContainer     ## the Edit tab's panel: what's selected and its settings
 var _sel_info: Label
 var _hints: Control
+var _side: PanelContainer         ## the panel on the left (palette / settings)
 var _status: Label
 var _toast: Label
 var _name: LineEdit
@@ -192,6 +208,8 @@ func _build_world() -> void:
 	_sel_box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sel_box.visible = false
 	add_child(_sel_box)
+	_group_boxes = Node3D.new()
+	add_child(_group_boxes)
 
 
 ## The chosen world's sky and sun (the same as its levels).
@@ -279,6 +297,11 @@ func _process(delta: float) -> void:
 			_drag_selected(get_viewport().get_mouse_position())
 		else:
 			_end_move()                  # let go somewhere we didn't hear about (over the panel)
+	if _band_from != Vector2.INF:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_draw_band(get_viewport().get_mouse_position())
+		else:
+			_end_band(get_viewport().get_mouse_position())
 	_update_ghost()
 
 
@@ -341,9 +364,10 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 			if _mode == "edit":
 				if e.pressed:
 					get_viewport().gui_release_focus()
-					_click_select(e.position)
+					_click_select(e.position, e.shift_pressed)
 				else:
 					_end_move()
+					_end_band(e.position)
 				return
 			if e.pressed:
 				get_viewport().gui_release_focus()   # clicking the level stops typing the name
@@ -556,6 +580,7 @@ func _undo() -> void:
 		_show_toast("Nothing to undo")
 		return
 	var old: Dictionary = _history.pop_back()
+	_group.clear()                       # the level is a copy now: the group's entries are gone
 	_data.clear()
 	_data.merge(old)                     # same Dictionary: GameState.editor_level stays this one
 	_name.text = String(_data.name)
@@ -587,6 +612,7 @@ func _set_mode(mode: String) -> void:
 	_inspector.visible = mode == "edit"
 	if mode == "place":
 		_set_sel({})
+		_cancel_band()
 	_set_hints()
 	_update_status()
 
@@ -605,6 +631,7 @@ func _sel_aabb() -> AABB:
 
 func _set_sel(sel: Dictionary) -> void:
 	_sel = sel
+	_group.clear()                       # one thing (or nothing): not a group any more
 	_sel_pid = str(_sel_entry().get("pid", "")) if not sel.is_empty() else ""
 	_update_sel_box()
 	if _inspector:
@@ -619,15 +646,47 @@ func _update_sel_box() -> void:
 		var box := _sel_aabb()
 		(_sel_box.mesh as BoxMesh).size = box.size + Vector3.ONE * 0.12
 		_sel_box.position = box.get_center()
+	# The group: one gold box each (made again each time: groups are small).
+	for c in _group_boxes.get_children():
+		c.queue_free()
+	if _mode != "edit":
+		return
+	for e in _group:
+		var box := _box_of(e)
+		var mi := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = box.size + Vector3.ONE * 0.12
+		mi.mesh = mesh
+		mi.material_override = _sel_box.material_override
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = box.get_center()
+		_group_boxes.add_child(mi)
 
 
 ## A click in the Edit tab: select what's under the mouse (or nothing), and get
 ## ready to drag it. It slides on a flat plane at its own floor height, so it
 ## stays at its height however the camera looks at it.
-func _click_select(mouse: Vector2) -> void:
+func _click_select(mouse: Vector2, shift := false) -> void:
 	var hit := _pick(mouse)
 	if hit.is_empty():
-		_set_sel({})
+		# Empty space: start drawing a box (a plain click, without dragging,
+		# still lets go of everything: see _end_band).
+		_band_from = mouse
+		_band_add = shift
+		return
+	var entry: Dictionary = _data[hit.list][hit.index]
+	if shift:
+		# Shift+click: add it to what's selected, or take it out.
+		var now := _selected()
+		var i := _index_in(now, entry)
+		if i >= 0:
+			now.remove_at(i)
+		else:
+			now.append(entry)
+		_select_entries(now)
+		return
+	if _index_in(_group, entry) >= 0:
+		_grab_group(mouse, entry)          # a piece of the group: drag them all
 		return
 	_set_sel({"list": hit.list, "index": hit.index})
 	var e := _sel_entry()
@@ -648,6 +707,9 @@ func _ray_at_height(mouse: Vector2, y: float):
 ## While dragging: follow the mouse, in whole steps (blocks by a metre,
 ## things by half a metre, the same as when they were placed).
 func _drag_selected(mouse: Vector2) -> void:
+	if not _group.is_empty():
+		_drag_group(mouse)
+		return
 	if _sel.is_empty():
 		return
 	var p = _ray_at_height(mouse, _move_y)
@@ -671,6 +733,9 @@ func _drag_selected(mouse: Vector2) -> void:
 ## stays at that height when you let go, and keeps sliding at its new height
 ## if you go on dragging. The whole hold (slide and lift) is still one undo.
 func _lift_selected(by: float) -> void:
+	if not _group.is_empty():
+		_lift_group(by)
+		return
 	var e := _sel_entry()
 	var pos := CustomLevels.vec(e.pos)
 	var y := clampf(pos.y + by, -40.0, 80.0)
@@ -697,15 +762,233 @@ func _end_move() -> void:
 	_moved = false
 
 
+# ================================================================= selecting several
+
+## Everything selected: the group, the one selected thing, or nothing.
+func _selected() -> Array:
+	if not _group.is_empty():
+		return _group.duplicate()
+	return [] if _sel.is_empty() else [_sel_entry()]
+
+
+## Select these entries: none, one (a normal selection, with its settings),
+## or several (a group).
+func _select_entries(entries: Array) -> void:
+	if entries.size() <= 1:
+		var ref := {}
+		if entries.size() == 1:
+			for list in ["blocks", "items"]:
+				var i := _index_in(_data[list], entries[0])
+				if i >= 0:
+					ref = {"list": list, "index": i}
+		_set_sel(ref)
+		return
+	_sel = {}
+	_sel_pid = ""
+	_group = entries
+	_update_sel_box()
+	_build_inspector()
+
+
+## Where this very entry (the same Dictionary, not one equal to it) is in a list, or -1.
+static func _index_in(list: Array, entry: Dictionary) -> int:
+	for i in list.size():
+		if is_same(list[i], entry):
+			return i
+	return -1
+
+
+## The space a block or a thing takes up.
+func _box_of(e: Dictionary) -> AABB:
+	if e.has("size"):
+		return AABB(CustomLevels.vec(e.pos) - CustomLevels.vec(e.size) / 2.0, CustomLevels.vec(e.size))
+	return _item_box(e)
+
+
+func _group_has_block() -> bool:
+	for e in _group:
+		if e.has("size"):
+			return true
+	return false
+
+
+## The box being drawn: from where the button went down to the mouse. It only
+## shows once the mouse has really moved (a click isn't a box).
+func _draw_band(mouse: Vector2) -> void:
+	if _band == null:
+		_band = Panel.new()
+		var look := StyleBoxFlat.new()
+		look.bg_color = Color(UIStyle.GOLD, 0.08)
+		look.border_color = Color(UIStyle.GOLD, 0.8)
+		look.set_border_width_all(1)
+		_band.add_theme_stylebox_override("panel", look)
+		_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ui.add_child(_band)
+	var rect := Rect2(_band_from, Vector2.ZERO).expand(mouse)
+	_band.visible = rect.size.length() >= CLICK_SLOP
+	_band.position = rect.position
+	_band.size = rect.size
+
+
+## The button was let go: select what's inside the box. Something is inside
+## when the middle of it is (seen from the camera, in front of it).
+func _end_band(mouse: Vector2) -> void:
+	if _band_from == Vector2.INF:
+		return
+	var rect := Rect2(_band_from, Vector2.ZERO).expand(mouse)
+	var add := _band_add
+	_cancel_band()
+	if rect.size.length() < CLICK_SLOP:
+		if not add:
+			_set_sel({})                     # a click on empty space: let go of everything
+		return
+	var found := _selected() if add else []
+	for list in ["blocks", "items"]:
+		for e in _data[list]:
+			var middle := _box_of(e).get_center()
+			if _cam.is_position_behind(middle):
+				continue
+			if rect.has_point(_cam.unproject_position(middle)) and _index_in(found, e) < 0:
+				found.append(e)
+	_select_entries(found)
+
+
+func _cancel_band() -> void:
+	_band_from = Vector2.INF
+	if _band:
+		_band.visible = false
+
+
+## Ready to drag the group: it slides on a flat plane at the height of the
+## piece you grabbed, like one piece does.
+func _grab_group(mouse: Vector2, grabbed: Dictionary) -> void:
+	var box := _box_of(grabbed)
+	_move_y = box.end.y if grabbed.has("size") else CustomLevels.vec(grabbed.pos).y
+	var grab = _ray_at_height(mouse, _move_y)
+	if grab == null:
+		return
+	_move_grab = grab
+	_group_from = []
+	for e in _group:
+		_group_from.append(CustomLevels.vec(e.pos))
+	_moving = true
+	_moved = false
+
+
+## While dragging the group: all of it follows, by the same amount, in whole
+## metres if there's a block in it (so blocks stay on the grid), else half metres.
+func _drag_group(mouse: Vector2) -> void:
+	var p = _ray_at_height(mouse, _move_y)
+	if p == null:
+		return
+	var step := 1.0 if _group_has_block() else 0.5
+	var shift: Vector3 = p - _move_grab
+	var by := Vector3(snappedf(shift.x, step), 0.0, snappedf(shift.z, step))
+	var to: Vector3 = _group_from[0] + by
+	if to.is_equal_approx(CustomLevels.vec(_group[0].pos)):
+		return
+	if not _moved:
+		_remember()
+		_moved = true
+	for i in _group.size():
+		_group[i].pos = CustomLevels.arr(_group_from[i] + by)
+	_rebuild()
+
+
+func _lift_group(by: float) -> void:
+	if not _moved:
+		_remember()
+		_moved = true
+	for i in _group.size():
+		var pos := CustomLevels.vec(_group[i].pos)
+		pos.y = clampf(pos.y + by, -40.0, 80.0)
+		_group[i].pos = CustomLevels.arr(pos)
+		_group_from[i].y += by
+	_move_y += by
+	_rebuild()
+
+
+## Turn the whole group a quarter, around its middle, the way R turns one
+## thing (each thing's facing turns with it). The middle is put on the half-
+## metre grid, the same in x and z, so turned blocks still sit on whole metres.
+func _turn_group() -> void:
+	var all := AABB()
+	for i in _group.size():
+		all = _box_of(_group[i]) if i == 0 else all.merge(_box_of(_group[i]))
+	var c := all.get_center()
+	var cx := snappedf(c.x, 0.5)
+	var cz := floorf(c.z) + fposmod(cx, 1.0)          # same fraction as cx: both whole, or both halves
+	var pivot := Vector3(cx, 0.0, cz)
+	_remember()
+	for e in _group:
+		var off := CustomLevels.vec(e.pos) - pivot
+		var turned := Vector3(-off.z, off.y, off.x)    # a quarter turn, like dir + 1 (CustomLevels.facing)
+		e.pos = CustomLevels.arr(pivot + turned)
+		if e.has("size"):
+			var size := CustomLevels.vec(e.size)
+			e.size = CustomLevels.arr(Vector3(size.z, size.y, size.x))
+		elif int(e.get("dir", 0)) < 4:
+			e.dir = (int(e.get("dir", 0)) + 1) % 4     # up and down (lifts) stay up and down
+	_changed()
+
+
+## Copy the group, just to its right; the copies become the group. (The start
+## and the exit, of which there's only one, aren't copied.)
+func _copy_group() -> void:
+	var all := AABB()
+	for i in _group.size():
+		all = _box_of(_group[i]) if i == 0 else all.merge(_box_of(_group[i]))
+	var shift := Vector3.RIGHT * ceilf(all.size.x + 1.0)
+	_remember()
+	var copies := []
+	for e in _group:
+		if CustomLevels.ITEMS.get(e.get("type", ""), {}).get("unique", false):
+			continue
+		var copy: Dictionary = e.duplicate(true)
+		copy.erase("pid")                              # a new piece (a room gives it its own id)
+		copy.pos = CustomLevels.arr(CustomLevels.vec(e.pos) + shift)
+		(_data["blocks" if e.has("size") else "items"] as Array).append(copy)
+		copies.append(copy)
+	if copies.size() < _group.size():
+		_show_toast("The start and the exit aren't copied: there's only one of each")
+	_changed()
+	_select_entries(copies)
+
+
+## The panel for a group: how many, and Turn / Copy / Delete for all of them.
+func _group_inspector() -> void:
+	var blocks := 0
+	for e in _group:
+		blocks += 1 if e.has("size") else 0
+	_inspector.add_child(UIStyle.label("%d selected" % _group.size(), "heading", 22))
+	var parts := []
+	if blocks > 0:
+		parts.append("%d block%s" % [blocks, "" if blocks == 1 else "s"])
+	var things := _group.size() - blocks
+	if things > 0:
+		parts.append("%d thing%s" % [things, "" if things == 1 else "s"])
+	_inspector.add_child(UIStyle.label(" · ".join(parts), "body", 14, UIStyle.DIM))
+	var hint := UIStyle.label("Drag any of them to move them all. Shift+click adds or takes out one.", "body", 14, UIStyle.MUTED)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = 320
+	_inspector.add_child(hint)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 6)
+	buttons.add_child(_small_button("Turn", _turn_selected))
+	buttons.add_child(_small_button("Copy", _copy_selected))
+	buttons.add_child(_small_button("Delete", _delete_selected))
+	_inspector.add_child(buttons)
+
+
 ## The Edit tab's keys. Returns false for keys it doesn't use (so the
 ## Place tab's keys, like flying with WASD and testing with T, still work).
 func _edit_key(e: InputEventKey) -> bool:
-	if e.physical_keycode == KEY_ESCAPE and not _sel.is_empty():
+	if e.physical_keycode == KEY_ESCAPE and (not _sel.is_empty() or not _group.is_empty()):
 		_set_sel({})
 		return true
-	if _sel.is_empty():
+	if _sel.is_empty() and _group.is_empty():
 		return false
-	var step := 1.0 if _sel.list == "blocks" else 0.5
+	var step := 1.0 if _sel.get("list", "") == "blocks" or _group_has_block() else 0.5
 	# The arrow keys go along the grid, in the direction closest to where the
 	# camera looks (so "up" always moves it away from you).
 	var look := Basis(Vector3.UP, _yaw) * Vector3.FORWARD
@@ -730,9 +1013,9 @@ func _edit_key(e: InputEventKey) -> bool:
 
 
 func _nudge(by: Vector3) -> void:
-	var e := _sel_entry()
 	_remember()
-	e.pos = CustomLevels.arr(CustomLevels.vec(e.pos) + by)
+	for e in (_group if not _group.is_empty() else [_sel_entry()]):
+		e.pos = CustomLevels.arr(CustomLevels.vec(e.pos) + by)
 	_changed()
 	_update_sel_info()
 
@@ -740,6 +1023,9 @@ func _nudge(by: Vector3) -> void:
 ## Turn it a quarter (movers: the six ways, up and down too). A block swaps its
 ## width and depth, keeping its corner where it was so it stays on the grid.
 func _turn_selected() -> void:
+	if not _group.is_empty():
+		_turn_group()
+		return
 	var e := _sel_entry()
 	_remember()
 	if _sel.list == "blocks":
@@ -755,6 +1041,16 @@ func _turn_selected() -> void:
 
 
 func _delete_selected() -> void:
+	if not _group.is_empty():
+		_remember()
+		for e in _group:
+			for list in ["blocks", "items"]:
+				var i := _index_in(_data[list], e)
+				if i >= 0:
+					(_data[list] as Array).remove_at(i)
+		_set_sel({})
+		_changed()
+		return
 	_remember()
 	(_data[_sel.list] as Array).remove_at(_sel.index)
 	_set_sel({})
@@ -763,6 +1059,9 @@ func _delete_selected() -> void:
 
 ## A copy, just beside it (to its right), which becomes the selection.
 func _copy_selected() -> void:
+	if not _group.is_empty():
+		_copy_group()
+		return
 	var e := _sel_entry()
 	if CustomLevels.ITEMS.get(e.get("type", ""), {}).get("unique", false):
 		_show_toast("There's only one %s" % String(e.type))
@@ -972,6 +1271,7 @@ func _build_ui() -> void:
 	side.add_theme_stylebox_override("panel", UIStyle.box(Color(UIStyle.PANEL, 0.92), UIStyle.PANEL_BORDER, 10, 1, 8))
 	UIStyle.pin(side, Vector2(0, 0), Vector2(16, 72))
 	_ui.add_child(side)
+	_side = side
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	side.add_child(column)
@@ -1068,11 +1368,29 @@ func _set_hints() -> void:
 		["WASD QE", "Fly"], ["Wheel", "Height"], ["G", "Height of block"], ["R", "Turn"],
 		["H", "Block height"], ["Tab", "Edit"], ["Ctrl Z", "Undo"], ["Esc", "Leave room" if _room != null else "Levels"]]
 	if _mode == "edit":
-		pairs = [["LMB", "Select · drag to move"], ["Hold + wheel", "Height"], ["Arrows", "Move"], ["PgUp PgDn", "Up / down"],
-			["R", "Turn"], ["Ctrl D", "Copy"], ["X", "Delete"], ["RMB", "Hold to look"],
+		# (Shift to add to a selection is explained in the panel: the row is full.)
+		pairs = [["LMB", "Select · drag"], ["Drag empty", "Box select"], ["Hold + wheel", "Height"], ["Arrows", "Move"],
+			["PgUp PgDn", "Up / down"], ["R", "Turn"], ["Ctrl D", "Copy"], ["X", "Delete"], ["RMB", "Look"],
 			["Tab", "Place"], ["Ctrl Z", "Undo"], ["Esc", "Let go"]]
-	_hints = UIStyle.footer_hints(pairs)
-	UIStyle.pin(_hints, Vector2(0, 1), Vector2(16, -16), Control.GROW_DIRECTION_END, Control.GROW_DIRECTION_BEGIN)
+	# A row that wraps onto a second line when the window is too narrow for
+	# all of them (the editor has more keys than any other screen).
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 24)
+	flow.add_theme_constant_override("v_separation", 8)
+	flow.alignment = FlowContainer.ALIGNMENT_BEGIN
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for p in pairs:
+		flow.add_child(UIStyle.key_hint(p[0], p[1]))
+	flow.anchor_left = 0.0
+	flow.anchor_right = 1.0
+	flow.anchor_top = 1.0
+	flow.anchor_bottom = 1.0
+	# Beside the panel on the left, not over it (it reaches the bottom on small screens).
+	flow.offset_left = 16 + (_side.get_combined_minimum_size().x + 24 if _side else 0.0)
+	flow.offset_right = -16
+	flow.offset_bottom = -16
+	flow.grow_vertical = Control.GROW_DIRECTION_BEGIN     # a second line pushes it up, not off the screen
+	_hints = flow
 	_ui.add_child(_hints)
 
 
@@ -1085,8 +1403,11 @@ func _build_inspector() -> void:
 		_inspector.remove_child(c)
 		c.queue_free()
 	_sel_info = null
+	if not _group.is_empty():
+		_group_inspector()
+		return
 	if _sel.is_empty():
-		var hint := UIStyle.label("Click something in the level to select it, then drag it to move it.",
+		var hint := UIStyle.label("Click something in the level to select it, then drag it to move it. Drag a box over empty space to select several (Shift adds to what's selected).",
 				"body", 15, UIStyle.MUTED)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size.x = 320
@@ -1238,6 +1559,16 @@ func _show_toast(text: String) -> void:
 ## Others changed something (or your Undo did): show it. The selection is
 ## found again by its id, since its place in the lists may have moved.
 func _on_room_changed(by: Dictionary) -> void:
+	if not _group.is_empty():
+		# Others' changes may have replaced the entries: find each again by its id.
+		var still := []
+		for e in _group:
+			var found := _find_pid(str(e.get("pid", "")))
+			if not found.is_empty():
+				still.append(_data[found.list][found.index])
+		if still.size() != _group.size():
+			_end_move()
+		_select_entries(still)
 	if _sel_pid != "":
 		var found := _find_pid(_sel_pid)
 		if found.is_empty():

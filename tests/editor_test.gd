@@ -218,6 +218,77 @@ func _run() -> void:
 				ed._set_sel({"list": "items", "index": i})
 		ed._copy_selected()
 		_check("the exit can't be copied (only one)", data.items.size() == count)
+
+		# --- Selecting several (a box dragged over them) ---
+		ed._set_sel({})
+		ed._yaw = 0.0
+		ed._pitch = -0.8
+		ed._cam.position = Vector3(30, 14, 10)
+		ed._cam.rotation = Vector3(ed._pitch, ed._yaw, 0.0)
+		ed._select("block")
+		ed._place_block(Vector3(28, 0, -2), Vector3(29, 0, -1))        # 2 x 2
+		ed._place_block(Vector3(32, 0, -2), Vector3(32, 0, -2))        # 1 x 1
+		ed._select("spikes")
+		ed._place_item(Vector3(30, 0, 1))
+		var g_blocks: int = data.blocks.size()
+		var g_items: int = data.items.size()
+		var trio := [data.blocks[g_blocks - 2], data.blocks[g_blocks - 1], data.items[g_items - 1]]
+		var band := Rect2()
+		for i in trio.size():
+			var at := ed._cam.unproject_position(ed._box_of(trio[i]).get_center())
+			band = Rect2(at, Vector2.ZERO) if i == 0 else band.expand(at)
+		band = band.grow(6.0)
+		ed._band_from = band.position
+		ed._end_band(band.end)
+		var same := ed._group.size() == 3
+		for e in trio:
+			same = same and ed._index_in(ed._group, e) >= 0
+		_check("dragging a box over three pieces selects those three", same, str(ed._group.size()))
+		_check("...and the panel says so", ed._inspector.get_child(0).text == "3 selected")
+		var befores := []
+		for e in trio:
+			befores.append(CustomLevels.vec(e.pos))
+		var grip: Vector3 = ed._box_of(trio[0]).end - Vector3(1, 0, 1)
+		ed._click_select(ed._cam.unproject_position(grip))
+		ed._drag_selected(ed._cam.unproject_position(grip + Vector3(3.2, 0, 0)))
+		ed._end_move()
+		var all_moved := true
+		for i in trio.size():
+			all_moved = all_moved and CustomLevels.vec(trio[i].pos).is_equal_approx(befores[i] + Vector3(3, 0, 0))
+		_check("dragging one of them moves all three, in whole metres", all_moved)
+		ed._undo()
+		_check("...and one undo puts them all back", CustomLevels.vec(data.blocks[g_blocks - 2].pos).is_equal_approx(befores[0])
+				and CustomLevels.vec(data.items[g_items - 1].pos).is_equal_approx(befores[2]))
+		trio = [data.blocks[g_blocks - 2], data.blocks[g_blocks - 1], data.items[g_items - 1]]
+		ed._select_entries(trio.duplicate())
+		var dir0 := int(trio[2].get("dir", 0))
+		ed._turn_selected()
+		var on_grid := true
+		for e in trio.slice(0, 2):
+			var corner := CustomLevels.vec(e.pos) - CustomLevels.vec(e.size) / 2.0
+			on_grid = on_grid and is_equal_approx(corner.x, roundf(corner.x)) and is_equal_approx(corner.z, roundf(corner.z))
+		_check("R turns the whole group: blocks stay on the grid, the spikes turn too",
+				on_grid and int(trio[2].dir) == (dir0 + 1) % 4
+				and CustomLevels.vec(trio[0].size).is_equal_approx(Vector3(2, 1, 2)), str(trio))
+		var b_off := CustomLevels.vec(trio[1].pos) - CustomLevels.vec(trio[0].pos)
+		# The small block was 3.5 m right of the big one and 0.5 m ahead: a quarter
+		# turn (like R on one thing: away becomes right) puts it 3.5 m behind, 0.5 m right.
+		_check("...around its middle, the pieces keeping their places in the group",
+				b_off.is_equal_approx(Vector3(0.5, 0, 3.5)), str(b_off))
+		ed._copy_selected()
+		_check("Ctrl+D copies the group, and the copies become the group",
+				data.blocks.size() == g_blocks + 2 and data.items.size() == g_items + 1
+				and ed._group.size() == 3 and ed._index_in(ed._group, trio[0]) < 0)
+		ed._delete_selected()
+		_check("X deletes the whole group", data.blocks.size() == g_blocks and data.items.size() == g_items
+				and ed._group.is_empty())
+		ed._select_entries(trio.duplicate())
+		ed._click_select(ed._cam.unproject_position(ed._box_of(trio[1]).end - Vector3(0.5, 0, 0.5)), true)
+		_check("Shift+click takes one out of the group", ed._group.size() == 2 and ed._index_in(ed._group, trio[1]) < 0)
+		ed._click_select(ed._cam.unproject_position(ed._box_of(trio[0]).end - Vector3(1, 0, 1)), true)
+		_check("...and with one left, it's a normal selection, with its settings",
+				ed._group.is_empty() and ed._sel.get("list", "") == "items")
+		ed._set_sel({})
 		ed._set_mode("place")
 
 	# --- Playing it, then back to the editor ---

@@ -583,6 +583,22 @@ a gold box); the panel on the left shows where it is and its settings.
 | X or Delete | delete it |
 | Esc | let go of it |
 
+**Selecting several.** Press the left button on empty space and drag a box: everything
+whose middle is inside it is selected (each gets a gold box, and the panel says how
+many). Shift while dragging adds to what's already selected; Shift+click adds or takes
+out one piece. Then:
+- drag any of them to move them all (by whole metres if there's a block among them, so
+  blocks stay on the grid), with the wheel lifting them while held;
+- the arrow keys, PgUp / PgDn, Ctrl+D (copies them all, beside them) and X work on the
+  whole group;
+- R turns the whole group a quarter around its middle, each thing's facing turning
+  with it.
+
+In code (`level_editor.gd`, "selecting several"), the group is kept as the pieces'
+entries themselves, not their numbers in the lists, since numbers change when
+something is deleted. In a room, the entries are found again by their ids after
+others' changes.
+
 The panel has number boxes for its settings: a block's width, depth, height and look;
 a mover's distance, trip time, head start (where in its trip it starts) and size; a
 blinking block's on and off times; a crumbling tile's fall and come-back times; a
