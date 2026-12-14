@@ -2,9 +2,10 @@
 
 Run it from the project folder:  python tools/check_translations.py
 
-It looks at every string in quotes in the scripts (and the `text = "..."` of
-hints in the levels) that looks like a sentence or a menu word, and prints the
-ones fr.po doesn't have. Not everything it prints is shown to players (some
+It looks at every string in quotes in the scripts (and, in the scenes, the
+`text = "..."` of Labels, Buttons and hint triggers, and the
+`intro_hint = "..."` of each level) that looks like a sentence or a menu word,
+and prints the ones fr.po doesn't have. Not everything it prints is shown to players (some
 are names of nodes or settings in the code): IGNORE lists the ones that aren't.
 """
 import os
@@ -34,6 +35,11 @@ Escape XII II III IV VI VII VIII IX XI Debug English Français F3 Mode Quota
     "fresh start", "checkpoint reload", "a while", "Web API key",
     "Authorization: Bearer ", "Content-Type: ", "%s: plate %s not found",
 }
+
+# Lines of a .tscn scene that hold text shown to players: `text` (Labels,
+# Buttons, hint triggers) and `intro_hint` (the hint a level shows when it
+# starts). A "\n" in the scene stays "\n" in the msgid, as in fr.po.
+SCENE_TEXT = ("text = ", "intro_hint = ")
 
 
 def po_ids(path):
@@ -70,7 +76,9 @@ def main():
                 s = line.strip()
                 if s.startswith("#") or "debug_menu" in f:
                     continue
-                if f.endswith(".tscn") and not s.startswith("text = "):
+                # In a scene, only these properties hold text shown to players.
+                # The others are numbers, paths and node settings.
+                if f.endswith(".tscn") and not s.startswith(SCENE_TEXT):
                     continue
                 code = re.sub(r'\s#.*$', "", line) if line.count('"') % 2 == 0 else line
                 for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', code):

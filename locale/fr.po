@@ -373,6 +373,106 @@ msgstr "Cet ascenseur est doré : rembobiner ne le fera pas redescendre"
 msgid "Two plates, one box. Stand on the other plate, then run"
 msgstr "Deux plaques, une caisse. Monte sur l'autre plaque, puis cours"
 
+# Intro hints of the levels (intro_hint on each level's Level node).
+msgid "WASD to move, mouse to look, Space to jump.\nPress V any time to switch between first and third person."
+msgstr "ZQSD pour bouger, la souris pour regarder, Espace pour sauter.\nAppuie sur V à tout moment pour passer de la vue à la première personne à la troisième."
+
+msgid "You can rewind time: hold Shift to go back up to 3 seconds.\nThe bar at the bottom is your rewind energy."
+msgstr "Tu peux rembobiner le temps : maintiens Maj pour revenir jusqu'à 3 secondes en arrière.\nLa barre en bas est ton énergie de rembobinage."
+
+msgid "Orange platforms crumble when you stand on them.\nRewinding time rebuilds them."
+msgstr "Les plateformes orange s'effondrent quand tu montes dessus.\nRembobiner le temps les reconstruit."
+
+msgid "Gold objects are immune to time.\nThey keep doing their thing while you rewind."
+msgstr "Les objets dorés sont insensibles au temps.\nIls continuent leur chemin pendant que tu rembobines."
+
+msgid "Everything you have learned, in one level."
+msgstr "Tout ce que tu as appris, en un seul niveau."
+
+msgid "Blue platforms never wait for you.\nMistimed a hop? Rewind and try again."
+msgstr "Les plateformes bleues ne t'attendent jamais.\nSaut mal calé ? Rembobine et réessaie."
+
+msgid "Orange tiles here grow back by themselves after a few seconds."
+msgstr "Ici, les dalles orange repoussent toutes seules après quelques secondes."
+
+msgid "Up is the only way."
+msgstr "Le seul chemin, c'est vers le haut."
+
+msgid "Some doors need every plate pressed at once.\nBoxes count, and so do you."
+msgstr "Certaines portes demandent que toutes les plaques soient enfoncées en même temps.\nLes caisses comptent, et toi aussi."
+
+msgid "A full turn of the clock: everything from this world."
+msgstr "Un tour complet du cadran : tout ce que ce monde t'a appris."
+
+msgid "Patrols cross the path. Watch their rhythm, then slip past."
+msgstr "Des patrouilles croisent le chemin. Observe leur rythme, puis faufile-toi."
+
+msgid "Drop down, one ledge at a time.\nThe blue ring shows where you will land."
+msgstr "Descends, une corniche à la fois.\nL'anneau bleu montre où tu vas atterrir."
+
+msgid "Gold boxes and gold doors keep their state when you rewind.\nUse that."
+msgstr "Les caisses dorées et les portes dorées gardent leur état quand tu rembobines.\nSers-t'en."
+
+msgid "Weave between the spikes."
+msgstr "Faufile-toi entre les pics."
+
+msgid "The final run. Everything you have, all at once."
+msgstr "La course finale. Tout ce que tu sais faire, d'un seul coup."
+
+msgid "Arrows on the floor are conveyor belts.\nThey carry you, and boxes, the way the arrows point."
+msgstr "Les flèches au sol sont des tapis roulants.\nIls t'emportent, toi et les caisses, dans le sens des flèches."
+
+msgid "Red bars sweep round at knee height.\nJump over them as they come round."
+msgstr "Des barres rouges tournent à hauteur de genou.\nSaute par-dessus quand elles arrivent."
+
+msgid "Belts carry boxes too.\nLet them do the pushing."
+msgstr "Les tapis portent aussi les caisses.\nLaisse-les pousser à ta place."
+
+msgid "Belts and sweepers together.\nWatch where the floor is taking you."
+msgstr "Tapis et balayeurs ensemble.\nFais attention à où le sol t'emmène."
+
+msgid "The gold sweeper ignores your rewinds.\nIt keeps turning while you go back."
+msgstr "Le balayeur doré ignore tes rembobinages.\nIl continue de tourner pendant que tu reviens en arrière."
+
+msgid "Green pads are springs: land on one and it throws you high.\nSteer in the air to reach the ledge."
+msgstr "Les plaques vertes sont des tremplins : atterris sur l'une d'elles et elle te propulse haut.\nDirige-toi en l'air pour atteindre la corniche."
+
+msgid "Teal blocks blink in and out. They flicker just before they go.\nFell? Rewind, and the block comes back with you."
+msgstr "Les blocs turquoise apparaissent et disparaissent. Ils clignotent juste avant de partir.\nTombé ? Rembobine, et le bloc revient avec toi."
+
+msgid "Springs and blinking blocks.\nBounce when the block above is there."
+msgstr "Tremplins et blocs clignotants.\nRebondis quand le bloc du dessus est là."
+
+msgid "Gold blocks keep their rhythm when you rewind.\nTeal ones rewind with you."
+msgstr "Les blocs dorés gardent leur rythme quand tu rembobines.\nLes turquoise rembobinent avec toi."
+
+msgid "The highest climb. Springs, blinks and a long way down."
+msgstr "L'ascension la plus haute. Tremplins, clignotements et une longue chute."
+
+msgid "Clock switches hold their door open for a few seconds after you step off.\nThe number above shows how long."
+msgstr "Les interrupteurs à horloge gardent leur porte ouverte quelques secondes après que tu en descends.\nLe nombre au-dessus montre combien de temps."
+
+msgid "Belts and springs are faster than your legs.\nUse them to beat the countdown."
+msgstr "Les tapis et les tremplins sont plus rapides que tes jambes.\nSers-t'en pour battre le compte à rebours."
+
+msgid "Sweepers and blinking blocks, in the dark."
+msgstr "Balayeurs et blocs clignotants, dans le noir."
+
+msgid "The switch is down in the pit. The gold door remembers.\nPress it, rewind back up, and run."
+msgstr "L'interrupteur est au fond de la fosse. La porte dorée se souvient.\nAppuie dessus, rembobine pour remonter, et cours."
+
+msgid "Everything, one last time."
+msgstr "Tout, une dernière fois."
+
+msgid "Push a box onto each glowing plate to jam the clock.\nThe gold pendulum ignores your rewind, but the floor doesn't."
+msgstr "Pousse une caisse sur chaque plaque lumineuse pour bloquer l'horloge.\nLe balancier doré ignore ton rembobinage, mais pas le sol."
+
+msgid "When the sun flares, only the Sentinel's shadow is safe.\nStand on the glowing hour plate as the shadow points at it."
+msgstr "Quand le soleil flamboie, seule l'ombre de la Sentinelle te protège.\nTiens-toi sur la plaque horaire lumineuse quand l'ombre la désigne."
+
+msgid "Test room: every object type in one place."
+msgstr "Salle de test : chaque type d'objet au même endroit."
+
 msgid "A gear jams! %d to go. The pendulum speeds up"
 msgstr "Un engrenage se bloque ! Encore %d. Le balancier accélère"
 
@@ -1530,3 +1630,6 @@ msgstr "La lanterne tourna. Le Gardien guettait."
 
 msgid "Stay out of the Warden's beam: the pillars' shadows hide you.\nCarry the glowing crystal to its feet."
 msgstr "Reste hors du faisceau du Gardien : l'ombre des piliers te cache.\nPorte le cristal lumineux à ses pieds."
+
+msgid "Chases you when it sees you"
+msgstr "Te poursuit quand il te voit"

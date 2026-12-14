@@ -101,7 +101,8 @@ const SETTINGS := {
 	"spinner": [["length", "Arm length", 1.0, 8.0, 0.5, "m", 3.0], ["turn_speed", "Speed", 15.0, 360.0, 15.0, "°/s", 90.0],
 		["start_angle", "Starting angle", 0.0, 345.0, 15.0, "°", 0.0], ["two_sided", "Arm on both sides", 0, 1, 1, "bool", false]],
 	"bounce": [["launch_speed", "Launch power", 6.0, 30.0, 1.0, "m/s", 16.0]],
-	"enemy": [["travel", "Patrol distance", 1.0, 30.0, 0.5, "m", 6.0], ["speed", "Speed", 1.0, 10.0, 0.5, "m/s", 3.0]],
+	"enemy": [["travel", "Patrol distance", 1.0, 30.0, 0.5, "m", 6.0], ["speed", "Speed", 1.0, 10.0, 0.5, "m/s", 3.0],
+		["chases", "Chases you when it sees you", 0, 1, 1, "bool", true]],
 }
 
 

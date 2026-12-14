@@ -737,7 +737,8 @@ The panel has number boxes for its settings: a block's width, depth, height and 
 a mover's distance, trip time, head start (where in its trip it starts) and size; a
 blinking block's on and off times; a crumbling tile's fall and come-back times; a
 conveyor's speed and length; a sweeper's arm length, speed, starting angle and a tick
-box for an arm on both sides; a spring's launch power; a patrol's distance and speed.
+box for an arm on both sides; a spring's launch power; a patrol's distance and speed, and whether it **chases you**
+when it sees you (on by default; off makes it an old-style patrol that only walks).
 What can be set, with each one's range and default, is one table:
 `CustomLevels.SETTINGS`. Only what you change is saved, in the item's `"set"`, so a
 level made before still loads.
@@ -1089,6 +1090,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/boss_test.
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/sentinel_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/warden_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn
@@ -1237,7 +1239,18 @@ Q / E jump, the arrow keys follow the path, Enter starts the level.
   it and get pushed out sideways.
 - **Doors** don't crush or kill. A door closing on you can push you around or trap you
   (press R to go back to the last checkpoint).
-- **Enemies** don't collide with walls. They just walk their straight patrol line.
+- **Patrols chase you when they see you** (`scripts/objects/enemy.gd`). Walking
+  their line, they look ahead: Tick within 8 m, roughly at their height, inside a cone
+  65 degrees each side of where they face, with nothing solid in between (a ray from
+  their eyes to his chest). Closer than 2.2 m they notice him from any side. Then a
+  "!" pops up, and after a short pause they run at him at 4.6 m/s (Tick runs at 7, so
+  you can get away). They never step into a wall or off a ledge (two short rays: one
+  ahead, one down). After 2 s without seeing him, or 12 m from where they left their
+  route, a "?" shows and they walk back and carry on. It's a small *state machine*:
+  `PATROL`, `ALERT`, `CHASE`, `RETURN`, one at a time. The state and timers are in the
+  rewind snapshots, so a chase plays backwards. A side effect: on paths that patrols
+  cross from the side (3-1), they see you late, as you come at them side-on; that's
+  where sneaking past still works. `patrol_test` checks all of it in a small arena.
 - Level 3 crumbling challenges are mostly about timing (rewind = retry). There is no
   "use the same crumbling platform twice" puzzle.
 - In first person you see only Tick's right arm (a copy attached to the camera)
