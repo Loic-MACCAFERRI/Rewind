@@ -5,7 +5,8 @@ extends Node
 ##   - a flare kills you in the sun, and you live through it in the shadow
 ##   - rewinding turns the sun back with you, but never undoes a hit
 ##   - the rim is too high to jump onto, a lift takes you up, you can't fall off
-##   - standing on the glowing plate while the shadow covers it is a hit, and
+##   - standing on the glowing plate while the shadow covers it is NOT a hit:
+##     it asks you to rewind, and the rewind (dragging the sun back) is. And
 ##     the first two hits throw you off the rim, back onto the dial, where Tick
 ##     gets up and dusts off while the fight waits, then the next phase starts
 ##   - three hits: the sun sets, the exit appears and completes the level
@@ -126,7 +127,7 @@ func _run() -> void:
 	var out := PhysicsRayQueryParameters3D.create(top + Vector3(15.5, 0, 0), top + Vector3(18.5, 0, 0), player.collision_mask)
 	_check("an invisible wall stops you falling off the rim", not space.intersect_ray(out).is_empty())
 
-	# --- Hits: stand on the glowing plate while the shadow covers it ---
+	# --- Hits: stand on the glowing plate in the shadow, then rewind ---
 	for k in 3:
 		for i in 400:
 			if boss._target >= 0:
@@ -141,7 +142,20 @@ func _run() -> void:
 		# Swing the sun round so the shadow points right at the plate.
 		boss._sun_angle = boss._plate_angle(t) + PI
 		await _frames(10)
-		_check("plate in the shadow is a hit (%d)" % (k + 1), boss.hits == k + 1, "hits %d" % boss.hits)
+		_check("plate in the shadow is not a hit yet, it asks for a rewind (%d)" % (k + 1),
+				boss.hits == k and boss._ready_to_pull, "hits %d" % boss.hits)
+		TimeManager.meter = TimeManager.METER_MAX
+		Input.action_press("rewind")
+		for i in 30:
+			await _frames(1)
+			if boss.hits == k + 1:
+				break
+		_check("rewinding there drags the sun back: a hit (%d)" % (k + 1), boss.hits == k + 1, "hits %d" % boss.hits)
+		if k < 2:
+			await _frames(3)
+			_check("the throw waits while you still rewind", not player.animator.is_recovering())
+		Input.action_release("rewind")
+		await _frames(1)
 		if k == 0:
 			_check("a hit shakes the camera and the arena", player._shake > 0.0 and boss._quake > 0.0)
 			await _frames(40)

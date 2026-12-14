@@ -35,12 +35,23 @@ func _run() -> void:
 	await _view(Vector3(14, 6, 9), Vector3(-6, 18, -30), "b2_hall")
 	await _view(Vector3(-6, 10, -10), Vector3(-9, 6, -24), "b3_wall_gears")
 	await _view(Vector3(-8, 5, -3), Vector3(-12.45, 0.6, -14), "b4_rim_gears")
-	# A jam: box onto the left plate, then a few moments of the red running back.
-	var box := level.find_children("*", "PushableBox", true, false)[0] as Node3D
+	# A jam: box onto the left plate, the gear spits it out, a rewind flies it
+	# back in. Then a few moments of the red running back.
+	var box := level.find_children("*", "PushableBox", true, false)[0] as PushableBox
 	box.global_position = (level.find_child("Plate1", true, false) as Node3D).global_position
+	box.rewindable.clear_history()
 	_cam.global_position = Vector3(-4, 9, 2)
 	_cam.look_at(Vector3(-12, 3, -22))
-	await _wait(30)
+	while not box.is_flying():
+		await _wait(1)
+	await _wait(14)
+	await _shot("b5_spit")
+	TimeManager.meter = TimeManager.METER_MAX
+	Input.action_press("rewind")
+	while boss.hits == 0:
+		await _wait(1)
+	Input.action_release("rewind")
+	await _wait(20)
 	await _shot("b5_jam")
 	await _wait(60)
 	await _shot("b6_jammed")

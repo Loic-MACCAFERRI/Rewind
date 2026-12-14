@@ -311,7 +311,14 @@ behind the 2D overlay, with no SubViewport needed.
 ignores the rewind completely: the pendulum keeps swinging while you rewind and a hit
 is never undone (the boss script simply has no `Rewindable`). Only death pauses it,
 like everything else. The floor tiles *are* rewindable, so rewinding is how you undo
-a hole or a hit from the pendulum. Boss levels were added after all 30 levels existed,
+a hole or a hit from the pendulum.
+**And rewinding is how you beat them.** A boss can't be rewound, but what it *does* to
+the world can. Each boss undoes your attack, and you rewind its move to land the hit:
+the Regulator's gear spits your box out, and rewinding flies the box back against its
+teeth; the Sentinel holds its sun, and rewinding drags the sun backwards over its
+hour; the Warden swallows the crystal's light, and rewinding to before the swallow
+tears the light back out. In code, each boss checks for its hit *while*
+`TimeManager.is_rewinding` (in the other levels, objects mostly sit still then). Boss levels were added after all 30 levels existed,
 so they sit at the **end** of `GameState.LEVELS` (old saves stay valid) but are
 **played** as the 6th level of their world: `GameState.play_order` gives the real
 order, and `next_of` / `prev_of` / `position_of` walk it. `unlocked` counts in play
@@ -912,8 +919,12 @@ padlock and block the path. The panel at the bottom left shows the level under T
    slowly turns; a red line on the floor shows where it will pass. The clock is driven by
    a machine of about 60 gears: a big crown gear behind the clock face drives three
    trains that run down the wall, along beds on the floor and round the wide rim, one
-   to each plate. Push the three boxes onto the three plates on the grey pedestals: the
-   box jams the last gear, the jam runs back up its train (each gear stops, jolts and
+   to each plate. Push a box onto one of the three plates on the grey pedestals: the
+   gear bites it for half a second, then **spits it out**, flinging it about 4.5 m back
+   into the arena (`PushableBox.launch`: it flies with no friction until it lands).
+   Now **rewind**: the box flies back onto the plate, but the gear is gold and keeps
+   turning forwards, so the box hits its teeth the wrong way and jams it. The jam runs
+   back up its train (each gear stops, jolts and
    turns red), and the stopped gear at the top **grinds** against the still-turning
    crown: it shakes, throws a stream of sparks with a flickering glow and scrapes for as
    long as the crown turns (one hit, shown on the bar at the top). The pendulum speeds up. After three, the defeat plays: the machine runs down and
@@ -949,7 +960,9 @@ padlock and block the path. The panel at the bottom left shows the level under T
    **charges** (a rising hum, harsher and warmer light, the eye blazes) and **flares**:
    everything outside the column's shadow burns. One of the 12 hour plates on the 4 m
    rim glows gold under a beam of light. Ride one of the four lifts up, and be standing
-   on that plate when the shadow points at it: one hit, a band goes dark, and the sun
+   on that plate when the shadow points at it: "Now rewind!". **Rewind** there: the sun
+   goes back with you and the shadow slides back over the plate the wrong way. Dragging
+   its sun backwards is what cracks the Sentinel: one hit, a band goes dark, and the sun
    turns faster and flares more often. Each hit shakes the camera and the whole arena,
    and glowing cracks run up the column and across the dial towards that plate.
    The first two hits also **throw you off the
@@ -1023,8 +1036,12 @@ padlock and block the path. The panel at the bottom left shows the level under T
    **spotted** meter fills (the beam turns red, Tick glows red) and after about half a
    second you're caught; out of it the meter drains. The pillars cast real shadows in
    the beam to hide in, and right under the lantern is dark. One of three **sunset
-   crystals** glows at the edge: walk into it and carry it to the Warden's feet for a
-   hit, but while you carry it you shine, so the pillars don't hide you. Phase 2: the
+   crystals** glows at the edge: walk into it and carry it to the Warden's feet, but
+   while you carry it you shine, so the pillars don't hide you. At its feet the Warden
+   **swallows** the light: the lantern and its beam turn sunset orange and turn faster.
+   **Rewind** to before it swallowed and the light is torn back out (the Warden is gold,
+   so it can't go back in time with you to keep it): one hit. Wait more than 3 s (a full
+   rewind) and the light is spent, back in its crystal on the stand: go round again. Phase 2: the
    beam is faster and turns back now and then. Phase 3: a second beam on the far side.
    After three crystals the lantern burns gold and goes out, the Warden sinks into the
    ground, the night lifts a little and the exit rises.
@@ -1167,18 +1184,19 @@ boxes to plates, sweepers kill and rewind (gold ones don't), springs reach about
 phase blocks vanish and come back on rewind, clock switches open a door for a while.
 `boss_test` fights The Regulator (it also checks the gear train is built and each
 plate jams its branch): the pendulum smashes tiles and kills, rewinding
-doesn't turn it back, a box on a plate is a hit that survives a rewind, and three hits
+doesn't turn it back, a box on a plate is spat out (and rewinding before the spit
+does nothing), rewinding it back in is a hit that survives a further rewind, and three hits
 rebuild the floor, open the exit and bring the calm music back. `sentinel_test` fights
 The Sundial Sentinel: the shadow check agrees with rays to the sun, a flare kills you in
 the sun but not in the shadow, rewinding turns the sun back with you, the rim is out of
-jumping reach but a lift gets you up, a lit plate is only a hit once the shadow covers
-it, a hit shakes the camera and the arena and cracks it, the first two hits throw you back onto the dial
+jumping reach but a lift gets you up, standing on a lit plate in the shadow only asks
+you to rewind and the rewind is the hit (the throw waits until you let go), a hit shakes the camera and the arena and cracks it, the first two hits throw you back onto the dial
 (even holding a key against it), Tick gets up with no control while the fight waits and
 the next phase starts once he's up, the column breaks into chunks that then crumble away, and three hits set the sun and open the exit.
 `warden_test` fights The Night Warden: Tick starts hidden, a spot in the beam is seen but
 not behind a pillar (unless he carries a crystal), standing in the beam gets him caught
-and a rewind undoes it, picking up a crystal (and rewinding to before it), three crystals
-at its feet with the beam speeding up and then splitting in two, the exit opening, its
+and a rewind undoes it, picking up a crystal (and rewinding to before it), a crystal at its feet swallowed and
+torn back out by a rewind (or seeping back to its stand if you wait), three hits with the beam speeding up and then splitting in two, the exit opening, its
 introduction, and the editor staying open for players who had opened it.
 `pad_test` plays with a pretend controller: every action has its buttons, the keys on
 screen follow the device in use, and in a level the left stick walks, A jumps, the right

@@ -14,10 +14,14 @@ extends Node3D
 ##     behind the clock face drives three branches of gears that run down the
 ##     machine wall, along beds on the floor and around the arena's rim, one
 ##     branch to each of the 3 plates (`plates`).
-##   - Push a box onto a plate: the box jams that branch's last gear. The jam
-##     runs back along the branch (gears stop and turn red one by one) and the
-##     branch drops out of the crown: one hit. After each hit the pendulum
-##     swings faster and turns quicker.
+##   - Push a box onto a plate: the gear bites it, but the machine is too
+##     strong going forwards and SPITS THE BOX OUT, flinging it back into the
+##     arena (see _check_plates). Now REWIND: the box flies back along its path
+##     and lands on the plate again, while the gear (gold, time-immune) keeps
+##     turning forwards. Hit against its turn, the gear jams. The jam runs back
+##     along the branch (gears stop and turn red one by one) and the branch
+##     drops out of the crown: one hit. After each hit the pendulum swings
+##     faster and turns quicker.
 ##   - After 3 hits the defeat plays (see _defeat): the machine runs down and
 ##     ticks backwards, the clock hands spin back, the pendulum loses its swing
 ##     and is reeled up, the floor rebuilds in a ring from the centre outwards,
@@ -28,6 +32,9 @@ extends Node3D
 ##   not undo a hit. That is why this script has no Rewindable child and no
 ##   _rewind_capture(). Rewinding still rebuilds the tiles (they are normal,
 ##   rewindable objects) and brings you back, so it's your way out of a mistake.
+##   And it's your weapon: what the boss does to the world (spitting a box
+##   out) is NOT time-immune, so a rewind undoes it, while the boss itself
+##   carries on. Every boss is beaten this way: undo what it does.
 ##   The only time the boss waits is while you're dead (before you choose to
 ##   rewind), like every other object, so it doesn't swing at you while you
 ##   can't move.
@@ -56,6 +63,13 @@ const PHASES := [
 const START_DELAY := 2.0      ## seconds of calm when the level starts
 const KILL_HEIGHT := 1.9      ## bob lower than this (bottom above floor) can hit you
 const SMASH_HEIGHT := 0.6     ## bob bottom lower than this breaks the tile under it
+const BITE_TIME := 0.5        ## a box sits on a plate this long before the gear spits it out
+const SPIT_SPEED := 6.5       ## ...flung towards the middle of the arena (m/s)...
+const SPIT_UP := 10.0         ## ...and up (m/s): about 0.7 s in the air, 4.5 m away
+## After a spit, a rewind that brings the box back onto the plate within this
+## long is a hit. It's the rewind's 3 s plus a little: any rewind that can still
+## reach the moment of the spit counts.
+const SPIT_MEMORY := 3.5
 const MAT_GOLD := preload("res://materials/gold.tres")
 const MAT_METAL := preload("res://materials/metal.tres")
 const MAT_WALL := preload("res://materials/wall.tres")
@@ -113,6 +127,8 @@ var _reel := 0.0              ## 0..1: pulls the pendulum up after the defeat
 var _tiles: Array[Node] = []
 var _plates: Array[Area3D] = []
 var _jammed: Array[bool] = []
+var _bite: Array[float] = []           ## per plate: how long a box has sat on it
+var _since_spit: Array[float] = []     ## per plate: seconds since it spat a box out
 var _rim_points: Array[Vector3] = []   ## per plate: where its branch's last gear sits
 var _train: GearTrain
 var _hands: Array[MapMotion] = []      ## the clock's two hands
@@ -215,9 +231,13 @@ func _physics_process(delta: float) -> void:
 	_pose()
 
 	# During a rewind the tiles are being rebuilt by their own history, and you
-	# can't be hurt: just keep swinging.
+	# can't be hurt: just keep swinging. But a spat-out box flying back onto its
+	# plate is a hit (_check_rewound_boxes).
 	if TimeManager.is_rewinding:
+		_check_rewound_boxes()
 		return
+	for k in _since_spit.size():
+		_since_spit[k] += delta
 	_smash_tiles()
 	_hurt_player()
 	_check_plates()
@@ -277,15 +297,57 @@ func _hurt_player() -> void:
 		player.die()
 
 
-## A box sitting on a plate jams that plate's gear: one hit.
+## Time running forwards: a box sitting on a plate is bitten by the gear, then
+## spat out. That's not a hit yet (see _check_rewound_boxes).
 func _check_plates() -> void:
 	for k in _plates.size():
 		if _jammed[k]:
 			continue
-		for body in _plates[k].get_overlapping_bodies():
-			if body is PushableBox:
-				_hit(k, body)
-				break
+		var box := _box_on(k)
+		if box == null or box.is_flying():
+			_bite[k] = 0.0
+			continue
+		if _bite[k] == 0.0:
+			# The gear grabs it: a grinding noise and a few sparks.
+			Sfx.play_at("push", box.global_position, 2.0)
+			_burst(box.global_position + Vector3(0, box.size, 0), 10)
+		_bite[k] += get_physics_process_delta_time()
+		if _bite[k] >= BITE_TIME:
+			_spit(k, box)
+
+
+## The box on plate k, if there is one.
+func _box_on(k: int) -> PushableBox:
+	for body in _plates[k].get_overlapping_bodies():
+		if body is PushableBox:
+			return body
+	return null
+
+
+## The gear flings the box back into the arena. The fling is an ordinary,
+## rewindable movement of the box: rewinding plays it backwards.
+func _spit(k: int, box: PushableBox) -> void:
+	_bite[k] = 0.0
+	_since_spit[k] = 0.0
+	var inward := global_position - _plates[k].global_position
+	inward.y = 0.0
+	box.launch(inward.normalized() * SPIT_SPEED + Vector3.UP * SPIT_UP)
+	_burst(box.global_position + Vector3(0, box.size * 0.5, 0), 20)
+	Sfx.play_at("bounce", box.global_position, 2.0)
+	Sfx.play("crumble", -6.0)
+	GameState.show_hint("The gear spits the box out! Rewind to fly it back in")
+
+
+## Time running backwards: a box that the gear spat out comes flying back onto
+## its plate. The gear is gold, so it doesn't rewind: it's still turning
+## forwards when the box lands against its teeth. It jams: one hit.
+func _check_rewound_boxes() -> void:
+	for k in _plates.size():
+		if _jammed[k] or _since_spit[k] > SPIT_MEMORY:
+			continue
+		var box := _box_on(k)
+		if box:
+			_hit(k, box)
 
 
 func _hit(k: int, box: PushableBox) -> void:
@@ -482,6 +544,8 @@ func _build_machine() -> void:
 	for k in plates.size():
 		var plate := get_node(plates[k]) as Area3D
 		_plates.append(plate)
+		_bite.append(0.0)
+		_since_spit.append(INF)
 		_jammed.append(false)
 		var rel := to_local(plate.global_position)
 		# Which side of the arena is this plate nearest? Its gears end on that rim.

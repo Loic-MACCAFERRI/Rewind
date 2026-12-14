@@ -19,7 +19,7 @@
 script = ExtResource("level")
 level_title = "The Sundial Sentinel"
 kill_y = -15
-intro_hint = "When the sun flares, only the Sentinel's shadow is safe.\nStand on the glowing hour plate as the shadow points at it."
+intro_hint = "When the sun flares, only the Sentinel's shadow is safe.\nStand on the glowing hour plate in its shadow, then rewind to drag the sun back."
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("env")

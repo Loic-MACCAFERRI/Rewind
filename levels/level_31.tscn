@@ -21,7 +21,7 @@
 script = ExtResource("level")
 level_title = "The Regulator"
 kill_y = -15
-intro_hint = "Push a box onto each glowing plate to jam the clock.\nThe gold pendulum ignores your rewind, but the floor doesn't."
+intro_hint = "Push a box onto a glowing plate: the gear spits it out.\nRewind, and the box flies back in and jams the clock."
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("env")

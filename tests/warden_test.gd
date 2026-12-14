@@ -6,8 +6,11 @@ extends Node
 ##     carries a crystal (then he shines)
 ##   - standing in the beam fills the spotted meter and gets Tick caught
 ##   - picking up the glowing crystal, and rewinding to before it
-##   - three crystals brought to its feet: the beam speeds up, then two beams,
-##     then the defeat opens the exit
+##   - a crystal brought to its feet is swallowed (no hit); rewinding to before
+##     that tears the light out: a hit. Waiting too long, the light goes back
+##     into its crystal instead
+##   - three hits: the beam speeds up, then two beams, then the defeat opens
+##     the exit
 ##   - its introduction cutscene plays and hands the fight over
 ##   - the level editor stays open for players who had already opened it
 ##   Godot --headless --path . res://tests/warden_test.tscn
@@ -108,12 +111,17 @@ func _run() -> void:
 	boss._rewind_apply({"angle": boss._angle, "dir": 1.0, "carry": k})
 	_check("and forward again gives it back", boss.carrying() == k)
 
-	# Deliver: hit 1.
+	# Deliver: it swallows the light. Rewind: hit 1.
 	var lefts: Array[int] = []
 	boss.health_changed.connect(func(left: int, _m: int): lefts.append(left))
 	player.teleport(Transform3D(Basis(), boss.global_position + Vector3(0, 0.2, 2.4)))
 	await _frames(5)
-	_check("bringing it to its feet is a hit", boss.hits == 1 and lefts == [2], str(lefts))
+	_check("at its feet, it swallows the light (no hit)", boss.hits == 0 and boss._swallowed == k
+			and boss.carrying() == -1 and not boss._crystals[k].visible)
+	_check("its beam turns sunset orange", boss._lights[0].light_color.r > boss._lights[0].light_color.b)
+	await _frames(30)
+	await _rewind_until(func(): return boss.hits == 1)
+	_check("rewinding to before the swallow tears it out: a hit", boss.hits == 1 and lefts == [2], str(lefts))
 	_check("the crystal is spent", not boss._crystals[k].visible and boss.carrying() == -1)
 	_check("phase 2 turns faster", NightWarden.PHASES[1].turn > NightWarden.PHASES[0].turn)
 	await _wait(1.5)
@@ -125,12 +133,27 @@ func _run() -> void:
 			await _frames(5)
 		var c := boss.target()
 		boss._timer = 999.0
-		boss._angle = atan2(boss.crystal_position(c).z, boss.crystal_position(c).x) + PI
+		# Sideways to the crystal: in phase 3 the second beam points the
+		# opposite way, so "away" would be right at it.
+		boss._angle = atan2(boss.crystal_position(c).z, boss.crystal_position(c).x) + PI / 2.0
 		boss._aim()
 		player.teleport(Transform3D(Basis(), boss.crystal_position(c) + Vector3(0, 0.2, 0.8)))
 		await _frames(8)
 		player.teleport(Transform3D(Basis(), boss.global_position + Vector3(0, 0.2, 2.4)))
 		await _frames(5)
+		if n == 0:
+			# Too slow: the light goes back into its crystal, ready to carry again.
+			await _wait(NightWarden.GORGE_TIME + 0.3)
+			_check("waiting too long, the light seeps back into its crystal", boss._swallowed == -1
+					and boss.hits == 1 and boss.target() == c and boss._crystals[c].visible)
+			player.teleport(Transform3D(Basis(), boss.crystal_position(c) + Vector3(0, 0.2, 0.8)))
+			await _frames(8)
+			player.teleport(Transform3D(Basis(), boss.global_position + Vector3(0, 0.2, 2.4)))
+			await _frames(5)
+		await _rewind_until(func(): return boss.hits == n + 2)
+		_check("hit %d by rewinding" % (n + 2), boss.hits == n + 2)
+		# Wait for the next crystal in the dark at its feet.
+		player.teleport(Transform3D(Basis(), boss.global_position + Vector3(0, 0.2, 2.4)))
 		if n == 0:
 			_check("phase 3 has two beams", boss._beam_count() == 2 and boss._beams[1].visible)
 	_check("three crystals beat it", boss.is_defeated and boss.hits_left() == 0)
@@ -186,6 +209,18 @@ func _run() -> void:
 func _finish() -> void:
 	print("WARDEN TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	get_tree().quit(_fails)
+
+
+## Hold the rewind key until `done` returns true (or 2 s have passed).
+func _rewind_until(done: Callable) -> void:
+	TimeManager.meter = TimeManager.METER_MAX
+	Input.action_press("rewind")
+	for i in 120:
+		await _frames(1)
+		if done.call():
+			break
+	Input.action_release("rewind")
+	await _frames(3)
 
 
 func _check(what: String, ok: bool, detail := "") -> void:

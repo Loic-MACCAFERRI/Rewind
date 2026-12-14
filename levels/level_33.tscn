@@ -11,7 +11,7 @@
 script = ExtResource("level")
 level_title = "The Night Warden"
 kill_y = -15
-intro_hint = "Stay out of the Warden's beam: the pillars' shadows hide you.\nCarry the glowing crystal to its feet."
+intro_hint = "Stay out of the Warden's beam: the pillars' shadows hide you.\nCarry the glowing crystal to its feet, then rewind to tear its light back out."
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("env")

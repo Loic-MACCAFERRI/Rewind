@@ -69,11 +69,22 @@ func _run() -> void:
 	boss._used = [true, true, false]
 	boss._carrying = 2
 	boss._set_carrying(2)
+	# Just outside its reach first, so the rewind has some frames of Tick
+	# carrying the crystal to go back to.
+	player.teleport(Transform3D(Basis(), Vector3(0, 0.1, 4.0)))
+	await _wait(15)
 	player.teleport(Transform3D(Basis(), Vector3(0, 0.1, 2.6)))
 	_cam.current = true
 	_cam.global_position = Vector3(7, 5, 10)
 	_cam.look_at(Vector3(0, 5, 0))
 	await _wait(30)
+	await _shot("w7_swallowed")           # its lantern glows with the stolen light
+	TimeManager.meter = TimeManager.METER_MAX
+	Input.action_press("rewind")
+	while boss.hits < 3:
+		await _wait(1)
+	Input.action_release("rewind")
+	await _wait(6)
 	await _shot("w7_last_hit")
 	while not boss.is_finished:
 		await _wait(10)

@@ -464,11 +464,11 @@ msgstr "L'interrupteur est au fond de la fosse. La porte dorée se souvient.\nAp
 msgid "Everything, one last time."
 msgstr "Tout, une dernière fois."
 
-msgid "Push a box onto each glowing plate to jam the clock.\nThe gold pendulum ignores your rewind, but the floor doesn't."
-msgstr "Pousse une caisse sur chaque plaque lumineuse pour bloquer l'horloge.\nLe balancier doré ignore ton rembobinage, mais pas le sol."
+msgid "Push a box onto a glowing plate: the gear spits it out.\nRewind, and the box flies back in and jams the clock."
+msgstr "Pousse une caisse sur une plaque lumineuse : l'engrenage la recrache.\nRembobine, et la caisse revole dans l'engrenage et bloque l'horloge."
 
-msgid "When the sun flares, only the Sentinel's shadow is safe.\nStand on the glowing hour plate as the shadow points at it."
-msgstr "Quand le soleil flamboie, seule l'ombre de la Sentinelle te protège.\nTiens-toi sur la plaque horaire lumineuse quand l'ombre la désigne."
+msgid "When the sun flares, only the Sentinel's shadow is safe.\nStand on the glowing hour plate in its shadow, then rewind to drag the sun back."
+msgstr "Quand le soleil flamboie, seule l'ombre de la Sentinelle te protège.\nTiens-toi sur la plaque horaire lumineuse dans son ombre, puis rembobine pour tirer le soleil en arrière."
 
 msgid "Test room: every object type in one place."
 msgstr "Salle de test : chaque type d'objet au même endroit."
@@ -1628,8 +1628,20 @@ msgstr "Qu'on apporte cette lumière au Gardien, et sa lanterne s'éteindrait."
 msgid "The lantern turned. The Warden was watching."
 msgstr "La lanterne tourna. Le Gardien guettait."
 
-msgid "Stay out of the Warden's beam: the pillars' shadows hide you.\nCarry the glowing crystal to its feet."
-msgstr "Reste hors du faisceau du Gardien : l'ombre des piliers te cache.\nPorte le cristal lumineux à ses pieds."
+msgid "Stay out of the Warden's beam: the pillars' shadows hide you.\nCarry the glowing crystal to its feet, then rewind to tear its light back out."
+msgstr "Reste hors du faisceau du Gardien : l'ombre des piliers te cache.\nPorte le cristal lumineux à ses pieds, puis rembobine pour lui arracher sa lumière."
 
 msgid "Chases you when it sees you"
 msgstr "Te poursuit quand il te voit"
+
+msgid "The gear spits the box out! Rewind to fly it back in"
+msgstr "L'engrenage recrache la caisse ! Rembobine pour la renvoyer dedans"
+
+msgid "Now rewind: drag the sun back!"
+msgstr "Rembobine maintenant : tire le soleil en arrière !"
+
+msgid "It swallowed the light! Rewind to tear it back out"
+msgstr "Il a avalé la lumière ! Rembobine pour la lui arracher"
+
+msgid "The light seeps back into its crystal. Rewind sooner!"
+msgstr "La lumière retourne dans son cristal. Rembobine plus tôt !"

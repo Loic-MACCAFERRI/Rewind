@@ -14,8 +14,12 @@ extends Node3D
 ##   - Every few seconds the sun CHARGES (it hums and the light gets harsh) and
 ##     then FLARES: everything outside the column's shadow burns. Stay in the shadow.
 ##   - One hour plate on the rim glows gold, with a beam of light over it. Ride a
-##     lift up to the rim, and be standing on that plate at the moment the shadow
-##     points at it (covers it): one hit. Then another plate lights up.
+##     lift up to the rim, and be standing on that plate when the shadow points
+##     at it (covers it). That's the Sentinel's hour, and it holds it: nothing
+##     happens yet. Now REWIND: the sun goes back with you and the shadow slides
+##     back over the plate the wrong way. The Sentinel's whole job is holding
+##     the sun, and dragging it backwards cracks the column: one hit (see
+##     _check_rewound). Then another plate lights up.
 ##   - Each hit makes the sun turn faster and flare more often, and the first
 ##     two throw you off the rim, back down onto the dial (_throw_down). The
 ##     fight pauses while Tick picks himself up, then the next phase starts.
@@ -35,6 +39,8 @@ extends Node3D
 ##   while you rewind, so the shadow slides back to where it was when you were
 ##   there. (record_transform is off: only the sun is rewound, not this node.)
 ##   The rewind stops at the defeat, so the sunset can't be undone.
+##   And the rewind is your weapon here: the column only cracks when its sun
+##   is pulled backwards over the glowing plate with Tick standing on it.
 ##   Only death pauses it (while you decide to rewind), like every other object.
 
 signal health_changed(hits_left: int, max_hits: int)
@@ -89,6 +95,7 @@ var _target := -1             ## index of the glowing plate (-1 = none right now
 var _used: Array[bool] = []   ## plates already hit (never chosen again)
 var _intermission := false    ## between phases: sun stopped, no flares (see _intermission_until_up)
 var _turn_speed := 0.0        ## eases towards the phase's "turn" (and to 0 at the end)
+var _ready_to_pull := false   ## Tick has stood on the target in its shadow ("Now rewind!" shown)
 
 # Found or built in _ready:
 var _light: DirectionalLight3D
@@ -221,7 +228,11 @@ func _physics_process(delta: float) -> void:
 	_animate_target()
 
 	if TimeManager.is_rewinding:
-		return            # you can't be hurt (or score) while time runs backwards
+		# You can't be hurt while time runs backwards, but this is when you score.
+		var rp := get_tree().get_first_node_in_group("player") as Player
+		if rp and not rp.dead:
+			_check_rewound(rp)
+		return
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or player.dead:
 		return
@@ -265,21 +276,37 @@ func _run_flares(delta: float, ph: Dictionary) -> void:
 	_eye_mat.emission_energy_multiplier = 0.6 + 5.0 * heat
 
 
-## A player standing on the glowing plate while the shadow covers it: a hit.
+## Time running forwards: standing on the glowing plate while the shadow
+## covers it isn't a hit yet. It's the moment to rewind, so we say so.
 func _check_target(player: Player) -> void:
 	if _target < 0 or not player.is_on_floor():
 		return
+	if _on_target(player) and in_shadow(_plates[_target].global_position) and not _ready_to_pull:
+		_ready_to_pull = true
+		Sfx.play("chime")
+		GameState.show_hint("Now rewind: drag the sun back!")
+
+
+## Time running backwards: Tick (rewound too) is on the glowing plate while
+## the shadow, going back, covers it. The sun is being pulled backwards over
+## the Sentinel's hour: a hit.
+func _check_rewound(player: Player) -> void:
+	if _target >= 0 and _on_target(player) and in_shadow(_plates[_target].global_position):
+		_hit(player)
+
+
+func _on_target(player: Player) -> bool:
 	var plate := _plates[_target].global_position
 	var feet := player.global_position
 	var flat := Vector2(feet.x - plate.x, feet.z - plate.z)
-	if flat.length() < PLATE_SIZE and absf(feet.y - plate.y) < 0.6 and in_shadow(plate):
-		_hit(player)
+	return flat.length() < PLATE_SIZE and absf(feet.y - plate.y) < 0.6
 
 
 func _hit(player: Player) -> void:
 	var k := _target
 	_used[k] = true
 	_target = -1
+	_ready_to_pull = false
 	hits += 1
 	_plates[k].material_override = _spent_mat
 	_numerals[k].modulate = Color(0.45, 0.4, 0.35)
@@ -302,8 +329,14 @@ func _hit(player: Player) -> void:
 		is_defeated = true
 		_defeat()
 	else:
-		_throw_down(player, _plates[k].global_position)
 		GameState.show_hint("The Sentinel cracks and throws you down!")
+		# The hit lands mid-rewind. Rewinding moves Tick, so the throw waits
+		# until you let go (it would be undone frame by frame otherwise). If
+		# you rewound right off the rim meanwhile, there's nothing to throw.
+		if TimeManager.is_rewinding:
+			await TimeManager.rewind_stopped
+		if player.global_position.y > RIM_TOP - 1.0:
+			_throw_down(player, _plates[k].global_position)
 		await _intermission_until_up(player)
 		if is_defeated:
 			return

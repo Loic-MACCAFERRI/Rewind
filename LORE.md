@@ -35,6 +35,11 @@ without cutscenes.
 - **Bosses are time-immune**: you can't undo a hit on them, and rewinding doesn't
   move them back. The only time they wait is while Tick is dead.
 - One exception: the **Sundial Sentinel's sun does rewind** with Tick.
+- **So Tick beats them with the rewind**: a boss can't be rewound, but what it does
+  can. The Regulator's gear spits his box out, and rewinding flies it back against the
+  teeth. The Sentinel holds its sun, and rewinding drags the sun backwards. The Warden
+  swallows the sunset light, and rewinding tears it back out. Every boss fight is
+  "undo what the boss does".
 
 ### The six worlds: one day, in order
 The skies already tell a story: the worlds run from dawn to an eclipse.

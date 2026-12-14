@@ -18,8 +18,15 @@ extends Node3D
 ##     (the beam points outwards, never straight down).
 ##   - One SUNSET CRYSTAL glows at the edge of the courtyard: it holds the last
 ##     light of High Noon's sunset. Walk into it to pick it up, then carry it to
-##     the Warden's feet: one hit. But while you carry it, YOU shine: pillars
-##     don't hide you any more. Run in the beam's wake.
+##     the Warden's feet. But while you carry it, YOU shine: pillars don't
+##     hide you any more. Run in the beam's wake.
+##   - At its feet, the Warden SWALLOWS the crystal's light (see _swallow):
+##     the lantern glows orange and the beam turns faster. That's no hit yet.
+##     Now REWIND to before it swallowed: the light is torn back out of the
+##     lantern (the Warden is gold, so it can't rewind with you to keep it)
+##     and pours into a socket at its feet: one hit. Wait too long (GORGE_TIME,
+##     the length of a full rewind) and the light is spent: it seeps back into
+##     its crystal on the stand, and you go round again.
 ##   - Each hit makes the beam faster; from the 2nd phase it can turn back,
 ##     and in the last one the lantern opens a second beam on its far side.
 ##   - After 3 crystals the lantern fills with sunset light and goes out, the
@@ -36,6 +43,7 @@ extends Node3D
 ##   Like every boss, hits are never undone. The beam rewinds with you: a
 ##   Rewindable child records its angle and direction, and the crystal you
 ##   carry, so rewinding to before you picked it up puts it back on its stand.
+##   Rewinding to before it swallowed a crystal is how you hit it.
 ##   The spotted meter empties while you rewind. Dying (and not rewinding)
 ##   reloads the level, and with it the whole fight, like the other bosses.
 
@@ -73,6 +81,8 @@ const CRYSTAL_R := 12.3       ## the crystals' stands, near the edge
 const BODY_R := 1.5           ## the Warden's cloak at the bottom (its collision)
 const DELIVER_R := 2.9        ## this close to the centre with a crystal: a hit
 const PICK_R := 1.1           ## this close to a glowing crystal: you pick it up
+const GORGE_TIME := 3.0       ## how long a swallowed light can still be torn back out
+const GORGE_TURN := 1.5       ## the beam turns this much faster meanwhile
 
 const MOON_BLUE := Color(0.72, 0.84, 1.0)
 const ALARM_RED := Color(1.0, 0.3, 0.28)
@@ -91,6 +101,8 @@ var _timer := START_DELAY
 var _reverse_in := 4.0        ## seconds until it may turn back (phases 2 and 3)
 var _target := -1             ## the glowing crystal (-1 = none)
 var _carrying := -1           ## the crystal Tick carries (-1 = none)
+var _swallowed := -1          ## the crystal whose light is in the lantern (-1 = none)
+var _gorge := 0.0             ## seconds left before that light is spent
 var _used: Array[bool] = [false, false, false]
 var _was_seen := false        ## for the "spotted" sound, once per spotting
 var _started := false         ## the first crystal has lit up
@@ -216,6 +228,13 @@ func _rewind_apply(s: Dictionary) -> void:
 	# The crystal goes back to its stand if you rewind to before you took it
 	# (and comes back to you the other way round), unless it's already been used.
 	var c: int = s.carry
+	if c >= 0 and c == _swallowed:
+		# Back to before it swallowed this light: tear it out. (Deferred: we're
+		# in the middle of TimeManager's rewind step here.)
+		_swallowed = -1
+		_used[c] = true
+		_tear_out.call_deferred(c)
+		return
 	if c != _carrying and (c < 0 or not _used[c]):
 		_set_carrying(c)
 
@@ -236,6 +255,7 @@ func _physics_process(delta: float) -> void:
 		return            # the Rewindable turns the beam back (_rewind_apply)
 
 	_turn(delta)
+	_digest(delta)
 	_animate_crystals()
 	if not _started and not calm and _timer <= 0.0:
 		_started = true
@@ -270,6 +290,8 @@ func _physics_process(delta: float) -> void:
 func _turn(delta: float) -> void:
 	var ph: Dictionary = PHASES[mini(hits, PHASES.size() - 1)]
 	var want: float = 12.0 if calm else ph.turn
+	if _swallowed >= 0:
+		want *= GORGE_TURN         # full of stolen light, it hunts harder
 	if _timer > 0.0 and not calm:
 		_timer -= delta
 		want = 0.0
@@ -287,7 +309,8 @@ func _turn(delta: float) -> void:
 
 ## The spotted meter, shown on the beam (blue -> red) and on Tick (a red glow).
 func _show_spotted() -> void:
-	var c := MOON_BLUE.lerp(ALARM_RED, spotted)
+	var base := SUNSET if _swallowed >= 0 else MOON_BLUE
+	var c := base.lerp(ALARM_RED, spotted)
 	for l in _lights:
 		l.light_color = c
 	_cone_mat.albedo_color = Color(c, 0.06 + 0.08 * spotted)
@@ -308,7 +331,7 @@ func _check_crystals(player: Player) -> void:
 	elif _carrying >= 0:
 		var c := global_position
 		if Vector2(feet.x - c.x, feet.z - c.z).length() < DELIVER_R:
-			_hit(player)
+			_swallow()
 
 
 ## Tick carries crystal `k` (-1: none). The crystal leaves its stand and
@@ -316,7 +339,7 @@ func _check_crystals(player: Player) -> void:
 func _set_carrying(k: int) -> void:
 	_carrying = k
 	for i in _crystals.size():
-		_crystals[i].visible = not _used[i] and i != k
+		_crystals[i].visible = not _used[i] and i != k and i != _swallowed
 	_carried.visible = k >= 0
 
 
@@ -343,8 +366,42 @@ func _animate_crystals() -> void:
 
 # ---------------------------------------------------------------- hits
 
-func _hit(player: Player) -> void:
+## Tick reaches its feet with a crystal: the Warden drinks its light. A
+## stream of sparks flies up into the lantern, which turns sunset orange.
+func _swallow() -> void:
 	var k := _carrying
+	_swallowed = k
+	_gorge = GORGE_TIME
+	_set_carrying(-1)
+	_burst(global_position + Vector3(0, 2.5, 0), 30, SUNSET)
+	_flare_lantern()
+	Sfx.play("charge", 0.0, 0.0)
+	GameState.show_hint("It swallowed the light! Rewind to tear it back out")
+
+
+## While the light is in the lantern. Once GORGE_TIME has run out (time
+## running forwards only), a rewind can't reach back to the swallow any more:
+## the light is spent and seeps back into its crystal, ready to carry again.
+func _digest(delta: float) -> void:
+	if _swallowed < 0:
+		return
+	_gorge -= delta
+	if _gorge <= 0.0:
+		_swallowed = -1
+		_set_carrying(_carrying)       # shows the crystal on its stand again
+		Sfx.play("chime", -6.0)
+		GameState.show_hint("The light seeps back into its crystal. Rewind sooner!")
+
+
+## The rewind reached back to before the swallow: the light is torn out of
+## the lantern and pours into the next socket at its feet.
+func _tear_out(k: int) -> void:
+	_burst(lantern_position(), 50, SUNSET)
+	var player := get_tree().get_first_node_in_group("player") as Player
+	_hit(player, k)
+
+
+func _hit(player: Player, k: int) -> void:
 	_used[k] = true
 	_set_carrying(-1)
 	_target = -1
@@ -362,7 +419,8 @@ func _hit(player: Player) -> void:
 	health_changed.emit(MAX_HITS - hits, MAX_HITS)
 	# It reels: the lantern flares warm and the whole courtyard shudders.
 	quake(0.12, 0.8)
-	player.shake_camera(0.3, 0.7)
+	if player:
+		player.shake_camera(0.3, 0.7)
 	_flare_lantern()
 	var lean := create_tween()
 	lean.tween_property(_cloak, "rotation:x", 0.12, 0.15)

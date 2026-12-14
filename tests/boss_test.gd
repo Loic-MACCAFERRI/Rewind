@@ -3,7 +3,9 @@ extends Node
 ##   - the exit is hidden, the HUD shows a boss bar, boss music plays
 ##   - the pendulum smashes floor tiles and kills you
 ##   - rewinding does NOT turn the pendulum back (bosses are time-immune)
-##   - a box on a plate is a hit, and rewinding does not undo it
+##   - a box on a plate is spat out by the gear (no hit), and rewinding flies
+##     it back in: that's a hit, and rewinding further does not undo it
+##   - a rewind without a spit is no hit
 ##   - three hits: the boss stops, the floor is rebuilt, the exit appears
 ##   Godot --headless --path . res://tests/boss_test.tscn
 
@@ -94,13 +96,47 @@ func _run() -> void:
 	player.teleport(Transform3D(Basis(), Vector3(0, 0.1, 7)))
 	await _frames(10)
 
-	# --- Boxes on plates ---
+	# --- Boxes on plates: spat out, then rewound back in ---
 	var boxes := _level.find_children("*", "PushableBox", true, false)
 	for k in 3:
 		var plate := _level.find_child("Plate%d" % (k + 1), true, false) as Node3D
-		(boxes[k] as Node3D).global_position = plate.global_position + Vector3(0, 0.05, 0)
-		await _frames(20)
-		_check("box on plate %d is a hit" % (k + 1), boss.hits == k + 1 and not is_instance_valid(boxes[k]),
+		var box := boxes[k] as PushableBox
+		box.global_position = plate.global_position + Vector3(0, 0.05, 0)
+		box.rewindable.clear_history()       # it was teleported: no history before that
+		await _frames(15)
+		if k == 0:
+			# Rewinding while the gear only bites (no spit yet) does nothing.
+			TimeManager.meter = TimeManager.METER_MAX
+			Input.action_press("rewind")
+			await _frames(6)
+			Input.action_release("rewind")
+			await _frames(3)
+			_check("a rewind before the spit is no hit", boss.hits == 0)
+			box.global_position = plate.global_position + Vector3(0, 0.05, 0)
+		var flew := false
+		for f in 90:
+			await _frames(1)
+			if box.is_flying():
+				flew = true
+				break
+		for f in 90:
+			await _frames(1)
+			if not box.is_flying():
+				break
+		var away := Vector2(box.global_position.x - plate.global_position.x,
+				box.global_position.z - plate.global_position.z).length()
+		_check("the gear spits box %d out, into the arena" % (k + 1), flew and boss.hits == k and away > 3.0
+				and box.global_position.y > -0.5 and box.global_position.y < 0.5,
+				"%.1f m away, at %s, hits %d" % [away, box.global_position, boss.hits])
+		TimeManager.meter = TimeManager.METER_MAX
+		Input.action_press("rewind")
+		for f in 90:
+			await _frames(1)
+			if boss.hits == k + 1:
+				break
+		Input.action_release("rewind")
+		await _frames(3)
+		_check("rewinding it back onto plate %d is a hit" % (k + 1), boss.hits == k + 1 and not is_instance_valid(box),
 				"hits %d" % boss.hits)
 		_check("its gear branch is jammed", boss._train._branch_drive.has(k))
 		if k == 0:
