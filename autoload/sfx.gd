@@ -168,6 +168,17 @@ func _build_sounds() -> void:
 	# reversed so it swells instead of fading), then a hot burst of noise.
 	sounds.charge = _synth(1.4, 180.0, 620.0, "saw", 0.22, 0.25, 0.3, true)
 	sounds.flare = _synth(0.7, 900.0, 120.0, "noise", 0.5, 1.0, 0.35)
+	# The Night Warden: a sharp two-note alarm when its beam finds you, a bright
+	# rising chime when a sunset crystal lights up or is picked up, and a warm
+	# low chord when one is set into its feet.
+	sounds.spotted = _concat([
+		_synth(0.07, 1250.0, 1250.0, "square", 0.18, 0.0, 0.5),
+		_synth(0.12, 940.0, 940.0, "square", 0.18, 0.0, 0.5)])
+	sounds.chime = _concat([
+		_synth(0.08, 1046.0, 1046.0, "sine", 0.3, 0.0, 1.0),
+		_synth(0.08, 1318.0, 1318.0, "sine", 0.3, 0.0, 1.0),
+		_synth(0.3, 1568.0, 1568.0, "sine", 0.3, 0.0, 1.0)])
+	sounds.socket = _synth(0.9, 262.0, 196.0, "saw", 0.3, 0.1, 0.25)
 	sounds.rewind_start = _synth(0.35, 1400.0, 200.0, "saw", 0.22, 0.4, 0.3, true)
 	sounds.rewind_loop = _rewind_loop()
 	# The opening cutscene: a gear snapping (a sharp crack falling away), and the

@@ -398,9 +398,10 @@ func _decor_midnight(root: Node3D, th: Dictionary) -> void:
 	m.position = Vector3(16, -10, -46)
 	root.add_child(m)
 	_stars(root, Color(0.85, 0.85, 1), 3)
-	# Crystals (glowing, slightly see-through) and lanterns.
+	# Crystals (glowing, slightly see-through) and lanterns. None near
+	# BOSS_SPOT (15.5, -5): the Night Warden's pad is there.
 	var crystal := MapProps.mat(violet, 1.2, 0.0, 0.2)
-	for p in [Vector3(8, 0, -8), Vector3(9.3, 0, -7.2), Vector3(-12, 0, -7.5), Vector3(14.5, 0, -4.5)]:
+	for p in [Vector3(8, 0, -8), Vector3(9.3, 0, -7.2), Vector3(10.6, 0, -8.6), Vector3(-12, 0, -7.5)]:
 		var c := MapProps.cyl(0.35, 1.6 + fmod(p.x * 7.3, 1.2), crystal, Vector3.ZERO, 0.0, 5)
 		c.position = p + Vector3(0, c.mesh.get("height") / 2.0, 0)
 		c.rotation = Vector3(0.15 * signf(p.x), p.x, -0.12)
@@ -520,6 +521,15 @@ func _build_boss_marker(pad: Node3D, beaten: bool, w := 0) -> void:
 				ray.rotation.z = -a
 				sun.add_child(ray)
 			hover.add_child(sun)
+		2:   # The Night Warden: its lantern, a glowing ball in a gold cage,
+			# turning like its beam (it stops once the Warden is beaten)
+			var lantern := MapProps.motion(Vector3.UP, 0.0 if beaten else 0.9)
+			lantern.add_child(MapProps.ball(0.42, MapProps.mat(Color(0.72, 0.84, 1.0), 0.0 if beaten else 2.0)))
+			for k in 3:
+				var bar := MapProps.ring(0.5, 0.06, emblem_mat)
+				bar.rotation = Vector3(PI / 2.0, k * PI / 3.0, 0)
+				lantern.add_child(bar)
+			hover.add_child(lantern)
 		_:   # The Regulator: a gear
 			hover.add_child(MapProps.gear(0.9, 10, 0.25, emblem_mat, 0.0 if beaten else 0.8))
 

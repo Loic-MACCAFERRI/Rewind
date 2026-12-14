@@ -13,9 +13,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".godot", "tests", "tools", "addons", "launcher", "docs", "firebase"}
-# Strings in the code that players never see (node names, sound buses, ids...).
+# Strings in the code that players never see (node names, sound buses, ids...),
+# and controller button names, printed the same on every pad (View, Menu).
 IGNORE = set("""
-Master Music Sfx World Recorder Rewindable Mesh GeometryInstance3D MovingPlatform
+View Menu Master Music Sfx World Recorder Rewindable Mesh GeometryInstance3D MovingPlatform
 DirectionalLight3D WorldEnvironment Level Sun Geometry Objects Player Scenery Land
 Glow Horizon Decor GoalPortal PreviewNext PreviewPrev PreviousExit Base Ring Light
 CrumblingPlatform PushableBox Door PressurePlate Sand River Waterfall SandPiles Motes

@@ -233,7 +233,7 @@ func _key_row(parent: VBoxContainer, title: String, action: String, accent: bool
 	row.add_child(l)
 	if action == "":
 		# Movement uses four keys, so it is shown but not rebindable.
-		var fixed := UIKeycap.make(UIStyle.move_keys())
+		var fixed := UIKeycap.make(UIStyle.move_keys(true))
 		fixed.custom_minimum_size = Vector2(88, 40)
 		row.add_child(fixed)
 	else:

@@ -162,8 +162,15 @@ static func key_name(physical: Key) -> String:
 	return TranslationServer.translate(s)        # "Space" is "Espace" in French
 
 
-## Current key for an input action, e.g. key_for("jump") -> "Space".
-static func key_for(action: String) -> String:
+## Current key for an input action, e.g. key_for("jump") -> "Space". While a
+## controller is in use, its button instead ("A"), if the action has one;
+## `keyboard_only` always gives the key (the key-binding page needs that).
+static func key_for(action: String, keyboard_only := false) -> String:
+	if Settings.using_pad and not keyboard_only:
+		for e in InputMap.action_get_events(action):
+			var name := Settings.pad_name(e)
+			if name != "":
+				return name
 	for e in InputMap.action_get_events(action):
 		if e is InputEventKey:
 			return key_name(e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode)
@@ -171,7 +178,9 @@ static func key_for(action: String) -> String:
 
 
 ## The four movement keys as one string, e.g. "WASD" (or "ZQSD" on AZERTY).
-static func move_keys() -> String:
+static func move_keys(keyboard_only := false) -> String:
+	if Settings.using_pad and not keyboard_only:
+		return TranslationServer.translate("Left stick")
 	return key_for("move_forward") + key_for("move_left") + key_for("move_back") + key_for("move_right")
 
 

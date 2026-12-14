@@ -43,7 +43,23 @@ also offers the whole game as one zip, from the repository's latest GitHub relea
 (`releases/latest/download/RewindRunner-Windows.zip`). That copy is a normal release
 build: faster to start, no F3 save editor, and it doesn't update itself.
 
-To make a new one after changing the game:
+**The easy way: let GitHub build it.** `.github/workflows/release.yml` does steps 1-4
+below by itself on GitHub's computers. Raise the version (step 0), push, then push a
+tag with the same name:
+```
+git tag v0.3
+git push origin v0.3
+```
+In about 5 minutes the release "Rewind Runner v0.3" is published with the zip, and a
+list of the commits since the last one. The repository's **Actions** tab shows it
+running (and why, if it fails). It refuses a tag that doesn't match `config/version`,
+so the two can't drift apart. **Run workflow** in that tab builds the zip without
+publishing anything: it's kept for a week on the run's page, under Artifacts, to try.
+It downloads Godot and its export templates from Godot's own releases (the version in
+`launcher/godot_version.txt`, checked against Godot's published checksums), and writes
+the same export settings as below.
+
+By hand, after changing the game:
 0. **Raise the version number** in Project Settings → Application → Config →
    **Version** (`config/version` in `project.godot`), like `0.1` → `0.2`. It's the
    game's one version number: the title screen shows it, the launcher shows it next
@@ -78,6 +94,27 @@ The `export/` folder is in `.gitignore`: builds don't belong in the repository.
 | Restart the level | U |
 | Pause / settings | Esc |
 | Debug fly mode (debug builds) | F4 |
+
+**With a game controller** (Xbox names; PlayStation and Switch pads have the same
+buttons in the same places):
+
+| Action | Button |
+|---|---|
+| Move | Left stick or D-pad |
+| Look | Right stick (speed follows the Mouse sensitivity slider; Invert Y works too) |
+| Jump | A |
+| Rewind | **Hold RT** (or RB) |
+| Switch first/third person | Y |
+| Back to the last checkpoint | View |
+| Pause | Menu |
+| Menus | Left stick or D-pad, A to choose, B to go back |
+| World map | LB / RB change world |
+
+The keys on screen follow what you're using: touch the controller and the HUD says
+"hold RT"; touch the keyboard or the mouse and it says "hold Shift" again
+(`Settings.using_pad`, and its `device_changed` signal). The controller's buttons are
+added in code when the game starts (`Settings._add_pad_controls`), so they're all in
+one readable place; rebinding only changes keyboard keys, so it never touches them.
 
 Jump, Rewind, Switch camera, Last checkpoint, Restart level and Pause can be rebound in **Settings > Key bindings**
 (click a key, then press the new one). Key names follow your keyboard layout, so an AZERTY
@@ -602,6 +639,14 @@ the plates, jam them).
   fight swing (still harmless) in the last shot, and the fight starts the moment you
   get the controls: the cutscene replaces the usual 2-second calm start.
 
+### The Night Warden's introduction (World 3's boss)
+About 45 seconds: Tick comes into the courtyard; the Warden, close, from below; the
+beam sweeping the flagstones from high above; a pillar and its long shadow; a sunset
+crystal glowing on its stand; then back behind Tick as the lantern turns his way. It
+says who the Warden is (keeper of the night, the one that sends the patrols) and the
+fight's rules (its light sees, the pillars hide you, bring it the sunset).
+- **`NightWarden.calm`:** while it plays the beam turns slowly and sees nobody.
+
 ### Arriving at High Noon (2-1)
 About 40 seconds, and it answers "why am I suddenly in a desert?":
 1. Looking up from the sand, the sky is still First Light's. The sky, fog and sun
@@ -970,6 +1015,24 @@ padlock and block the path. The panel at the bottom left shows the level under T
 13. **Golden Gate**: three pit puzzles. The last gold door needs a gold box on one plate and you on the other.
 14. **Spike Garden**: weave between spike strips, then ride platforms over a floor of spikes.
 15. **Last Second**: crumbling steps, guards, a lift, a **gold ferry**, a gold-door pit and a spike strip.
+**3-B. Boss: The Night Warden** (`level_33`, `scripts/bosses/night_warden.gd`): a round
+   walled courtyard with six stone pillars. The Warden stands in the middle, a tall
+   hooded figure whose head is a lantern of moonlight; its beam (a `SpotLight3D` with
+   shadows, plus a faint see-through cone) sweeps round like a lighthouse. In the beam a
+   **spotted** meter fills (the beam turns red, Tick glows red) and after about half a
+   second you're caught; out of it the meter drains. The pillars cast real shadows in
+   the beam to hide in, and right under the lantern is dark. One of three **sunset
+   crystals** glows at the edge: walk into it and carry it to the Warden's feet for a
+   hit, but while you carry it you shine, so the pillars don't hide you. Phase 2: the
+   beam is faster and turns back now and then. Phase 3: a second beam on the far side.
+   After three crystals the lantern burns gold and goes out, the Warden sinks into the
+   ground, the night lifts a little and the exit rises.
+   - **Seen or not** (`in_beam`): the angle between "lantern to Tick" and the beam's
+     middle line, then a ray from the lantern to Tick (`intersect_ray`, world layer
+     only): a pillar in the way means its shadow. The shadow you see is drawn by the
+     same light, so the two agree. Tick's chest and feet are both checked.
+   - **Rewind:** the beam's angle and the carried crystal rewind with you (rewinding to
+     before you picked it up puts it back on its stand); hits are never undone.
 
 ### New mechanics (worlds 4-6)
 
@@ -1024,6 +1087,8 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/map_test.t
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/mechanics_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/boss_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/sentinel_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/warden_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn
@@ -1107,7 +1172,15 @@ the sun but not in the shadow, rewinding turns the sun back with you, the rim is
 jumping reach but a lift gets you up, a lit plate is only a hit once the shadow covers
 it, a hit shakes the camera and the arena and cracks it, the first two hits throw you back onto the dial
 (even holding a key against it), Tick gets up with no control while the fight waits and
-the next phase starts once he's up, the column breaks into chunks that then crumble away, and three hits set the sun and open the exit. `levels_test` beats
+the next phase starts once he's up, the column breaks into chunks that then crumble away, and three hits set the sun and open the exit.
+`warden_test` fights The Night Warden: Tick starts hidden, a spot in the beam is seen but
+not behind a pillar (unless he carries a crystal), standing in the beam gets him caught
+and a rewind undoes it, picking up a crystal (and rewinding to before it), three crystals
+at its feet with the beam speeding up and then splitting in two, the exit opening, its
+introduction, and the editor staying open for players who had opened it.
+`pad_test` plays with a pretend controller: every action has its buttons, the keys on
+screen follow the device in use, and in a level the left stick walks, A jumps, the right
+stick turns the camera and RT rewinds. `levels_test` beats
 each boss from code before trying its exit.
 `map_test` walks Tick on the world map: locked spots block, bridges cross worlds,
 Q / E jump, the arrow keys follow the path, Enter starts the level.
@@ -1124,6 +1197,12 @@ Q / E jump, the arrow keys follow the path, Enter starts the level.
   speed, seconds between flares, charge time), `SUN_HEIGHT` (lower = longer shadow)
   and `LEAD_TIME` (how far ahead of the shadow the lit plate is) in
   `scripts/bosses/sundial_sentinel.gd`, and the lifts' `period` in `level_32()`.
+
+- **The Night Warden is not play-tested by hand either.** Knobs, in
+  `scripts/bosses/night_warden.gd`: `PHASES` (beam speed, turning back, one or two
+  beams), `SEEN_TIME` (how long in the beam before you're caught), `BEAM_ANGLE` (how
+  wide the beam is) and `PILLAR_H` (taller pillars = longer shadows).
+- **Controllers are tested with pretend input only** (`pad_test`), not a real pad.
 
 - **Levels 16-30 are new and not play-tested by hand.** Every jump was sized against
   the measured reach (5.4 m long, 2.2 m high; a spring adds about 4.9 m of height), all

@@ -1,0 +1,143 @@
+# Builds the Windows game and publishes it as a GitHub release, by itself.
+#
+# How to release a new version:
+#   1. Raise the version in project.godot (config/version="0.3") and push.
+#   2. Push a tag named after it:
+#        git tag v0.3
+#        git push origin v0.3
+#   3. GitHub runs this (see the repository's Actions tab, about 5 minutes):
+#      it exports the game with Godot, zips it as RewindRunner-Windows.zip and
+#      publishes the release "Rewind Runner v0.3" with it. The website's
+#      "download the whole game" link always points at the latest release.
+#
+# "Run workflow" in the Actions tab builds the zip without publishing
+# anything: it's kept for a few days on the run's page (Artifacts), to try it.
+#
+# It runs on GitHub's Linux machines: Godot exports Windows games from any
+# system. Nothing here needs a password or key: GITHUB_TOKEN is made by GitHub
+# for each run and only works on this repository.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write          # to publish the release
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the game's version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but project.godot says version $version. Raise config/version first, or tag v$version."
+            exit 1
+          fi
+
+      - name: Get Godot and its export templates
+        run: |
+          V=$(tr -d '[:space:]' < launcher/godot_version.txt)        # like 4.7.2-stable
+          base=https://github.com/godotengine/godot-builds/releases/download/$V
+          curl -sSfL -o godot.zip "$base/Godot_v${V}_linux.x86_64.zip"
+          curl -sSfL -o templates.tpz "$base/Godot_v${V}_export_templates.tpz"
+          curl -sSfL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          # Godot's own checksums: a damaged or swapped download stops here.
+          grep -E " (Godot_v${V}_linux.x86_64.zip|Godot_v${V}_export_templates.tpz)$" SHA512-SUMS.txt \
+            | sed "s#Godot_v${V}_linux.x86_64.zip#godot.zip#; s#Godot_v${V}_export_templates.tpz#templates.tpz#" \
+            | sha512sum -c -
+          unzip -q godot.zip
+          mv "Godot_v${V}_linux.x86_64" godot
+          # Templates go where Godot looks for them: .../export_templates/4.7.2.stable
+          dest="$HOME/.local/share/godot/export_templates/${V/-/.}"
+          mkdir -p "$dest"
+          unzip -q templates.tpz
+          mv templates/* "$dest"/
+          rm -rf godot.zip templates.tpz templates
+
+      - name: Export settings
+        # The same as export_presets.cfg on the developer's computer (which
+        # stays out of the repository: export settings can hold signing keys).
+        run: |
+          cat > export_presets.cfg <<'EOF'
+          [preset.0]
+
+          name="Windows Desktop"
+          platform="Windows Desktop"
+          runnable=true
+          advanced_options=false
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter="locale/*.po"
+          exclude_filter="tests/*, tools/*, launcher/*, docs/*, firebase/*, reference/*"
+          export_path="export/windows/RewindRunner.exe"
+          patches=PackedStringArray()
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          seed=0
+          encrypt_pck=false
+          encrypt_directory=false
+          script_export_mode=2
+
+          [preset.0.options]
+
+          custom_template/debug=""
+          custom_template/release=""
+          debug/export_console_wrapper=0
+          binary_format/embed_pck=true
+          texture_format/s3tc_bptc=true
+          texture_format/etc2_astc=false
+          binary_format/architecture="x86_64"
+          codesign/enable=false
+          application/modify_resources=true
+          application/icon="res://launcher/icon.ico"
+          application/console_wrapper_icon=""
+          application/icon_interpolation=4
+          application/file_version=""
+          application/product_version=""
+          application/company_name=""
+          application/product_name="Rewind Runner"
+          application/file_description="Rewind Runner, a 3D platformer about three seconds"
+          application/copyright=""
+          application/trademarks=""
+          application/export_angle=0
+          application/export_d3d12=0
+          application/d3d12_agility_sdk_multiarch=true
+          ssh_remote_deploy/enabled=false
+          EOF
+
+      - name: Export the game
+        run: |
+          # First the import (textures, models... into .godot/), then the export.
+          ./godot --headless --path . --import || true
+          mkdir -p export/windows
+          ./godot --headless --path . --export-release "Windows Desktop" export/windows/RewindRunner.exe
+          test -s export/windows/RewindRunner.exe
+          cd export/windows && zip -9 RewindRunner-Windows.zip RewindRunner.exe
+          ls -la
+
+      - name: Keep the zip on this run's page
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RewindRunner-Windows
+          path: export/windows/RewindRunner-Windows.zip
+          retention-days: 7
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" export/windows/RewindRunner-Windows.zip \
+            --title "Rewind Runner $GITHUB_REF_NAME" \
+            --notes "The whole game for Windows, as one download (for when an antivirus blocks the launcher). Unzip it and run RewindRunner.exe. Changes since the last release are listed below." \
+            --generate-notes --latest

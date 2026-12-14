@@ -110,8 +110,12 @@ const LEVELS := [
 		"story": "res://scripts/ui/regulator_intro.gd"},
 	{"world": 1, "path": "res://levels/level_32.tscn", "name": "The Sundial Sentinel",
 		"desc": "Hide in its shadow when the sun flares", "boss": true},
+	{"world": 2, "path": "res://levels/level_33.tscn", "name": "The Night Warden",
+		"desc": "Keep out of its beam and bring it the sunset", "boss": true,
+		"story": "res://scripts/ui/warden_intro.gd"},
 ]
 
+var editor_open := false      ## the level editor has been opened once (see game_beaten)
 var current_level := -1        ## index into LEVELS (-1 = a scene run on its own, e.g. F6)
 var checkpoint_index := -1     ## -1 = start of level
 var run_time := 0.0            ## seconds since the level started (keeps counting across respawns)
@@ -277,12 +281,16 @@ func quit_label() -> String:
 
 
 ## Every level finished, bosses included: this opens the level editor.
+## Once open it stays open (`editor_open`, saved), even when a new level is
+## added to the game later: nobody loses the editor to an update.
 func game_beaten() -> bool:
-	if UNLOCK_ALL:
+	if UNLOCK_ALL or editor_open:
 		return true
 	for i in LEVELS.size():
 		if not best_times.has(i):
 			return false
+	editor_open = true
+	_save()
 	return true
 
 
@@ -390,6 +398,7 @@ func _save() -> void:
 	# play order (as the bosses were).
 	cfg.set_value("progress", "frontier", play_order[clampi(unlocked, 1, play_order.size()) - 1])
 	cfg.set_value("progress", "intro_seen", intro_seen)
+	cfg.set_value("progress", "editor_open", editor_open)
 	cfg.set_value("progress", "stories_seen", stories_seen.keys())
 	for k in best_times:
 		cfg.set_value("best_times", str(k), best_times[k])
@@ -407,6 +416,7 @@ func clear_save() -> void:
 	best_times = {}
 	unlocked = 1
 	intro_seen = false        # a cleared save is a first launch: the intro plays again
+	editor_open = false
 	stories_seen = {}         # ...and so do the level cutscenes
 	if save_enabled and FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
@@ -425,8 +435,16 @@ func _load() -> void:
 		unlocked = position_of(old - 1) + 1
 	unlocked = maxi(unlocked, 1)
 	intro_seen = cfg.get_value("progress", "intro_seen", false)
+	editor_open = cfg.get_value("progress", "editor_open", false)
 	for id in cfg.get_value("progress", "stories_seen", []):
 		stories_seen[id] = true
 	if cfg.has_section("best_times"):
 		for k in cfg.get_section_keys("best_times"):
 			best_times[int(k)] = cfg.get_value("best_times", k)
+	# A save from before `editor_open` existed: if its player had finished the
+	# 32 levels the game had then, the editor was open for them. Keep it open,
+	# even though the Night Warden (level 33) is new to them.
+	if not cfg.has_section_key("progress", "editor_open"):
+		editor_open = true
+		for i in 32:
+			editor_open = editor_open and best_times.has(i)

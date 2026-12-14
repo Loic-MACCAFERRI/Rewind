@@ -168,11 +168,17 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
    - The canyon leads to it (you see its arena getting closer).
    - When Tick beats it with its own shadow, **the sun finally sets**, and that sunset
      opens the way to Midnight.
-3. **Midnight: the Night Warden.**
+3. **Midnight: the Night Warden** (told in the game, by its cutscene).
    - Keeper of the night, of the moon and of sleep. It **sends patrols** (the red
      creatures of 3-1) and hides the way in darkness.
-   - Idea for the fight: it can see you only **under the moon**, so use its shadow and
-     the glowing crystals.
+   - It stands in a walled courtyard at the end of the basalt valley. Its head is a
+     **lantern of moonlight**, and it sees only what that light touches: whatever it
+     sees, it catches. The old pillars still throw long shadows to hide in.
+   - Round the courtyard, **the Sentinel's sunset** is still glowing, caught inside
+     three crystals. Night can't keep that light: carried to the Warden's feet, it
+     pours into its lantern. But a crystal makes Tick shine, so no shadow hides him.
+   - When the third crystal is in, the lantern fills with sunset light and **goes
+     out**, the Warden sinks into the ground, and the darkness lifts a little.
 4. **Clockwork: the Foreman.**
    - Inside the great clock itself, where the hours are made. The Foreman runs the
      machine: the belts, the sweepers, the molten metal.

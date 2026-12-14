@@ -33,6 +33,9 @@ var _pause: PauseMenu
 var _complete: Control
 
 
+var _view_key: UIKeycap      ## the camera key, top right
+var _rewind_key: UIKeycap    ## "hold Shift" (or "hold RT") under the rewind meter
+
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS   # must keep working while the game is paused
@@ -82,7 +85,8 @@ func _build_hud() -> void:
 	_view_label = _shadowed(UIStyle.caption("Third person", UIStyle.MUTED, 13))
 	_view_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tr.add_child(_view_label)
-	tr.add_child(UIKeycap.make(UIStyle.key_for("toggle_view")))
+	_view_key = UIKeycap.make(UIStyle.key_for("toggle_view"))
+	tr.add_child(_view_key)
 
 	# Bottom-centre: rewind meter with its label and key.
 	var meter_box := VBoxContainer.new()
@@ -98,7 +102,10 @@ func _build_hud() -> void:
 	_rewind_caption = _shadowed(UIStyle.caption("Rewind", UIStyle.MUTED, 12))
 	_rewind_caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	meter_row.add_child(_rewind_caption)
-	meter_row.add_child(UIKeycap.make(tr("hold %s") % UIStyle.key_for("rewind"), "accent"))
+	_rewind_key = UIKeycap.make(tr("hold %s") % UIStyle.key_for("rewind"), "accent")
+	meter_row.add_child(_rewind_key)
+	# Picking up a controller (or going back to the keyboard) changes the keys shown.
+	Settings.device_changed.connect(_refresh_keys)
 	meter_box.add_child(meter_row)
 
 	# Centre dot, first person only.
@@ -225,6 +232,12 @@ func _process(delta: float) -> void:
 	if _hint_timer > 0.0:
 		_hint_timer -= delta
 	_hint_panel.modulate.a = move_toward(_hint_panel.modulate.a, 1.0 if _hint_timer > 0.0 else 0.0, delta * 4.0)
+
+
+## Show the keys of what the player is using now: keyboard or controller.
+func _refresh_keys() -> void:
+	_view_key.set_text(UIStyle.key_for("toggle_view"))
+	_rewind_key.set_text(tr("hold %s") % UIStyle.key_for("rewind"))
 
 
 func _show_hint(text: String) -> void:

@@ -6,6 +6,9 @@ extends Node
 ## user://settings.cfg (on Windows: %APPDATA%/Godot/app_userdata/Rewind Runner/).
 
 signal changed
+## The player switched between keyboard + mouse and a game controller: the
+## key hints on screen change to match (UIStyle.key_for).
+signal device_changed
 
 const SAVE_PATH := "user://settings.cfg"
 const SENSITIVITY_PER_STEP := 0.006   ## degrees per pixel for each point on the 1-100 slider
@@ -36,10 +39,117 @@ var keys := {}                    ## action -> physical keycode (only rebound on
 var language := ""
 const LANGUAGES := ["en", "fr"]   ## the languages the game has
 
+## True while a game controller is what the player is using (the last thing
+## they touched was the pad, not the keyboard or the mouse).
+var using_pad := false
+const PAD_LOOK_SPEED := 3.0       ## radians per second, right stick all the way, at the default sensitivity
+
 
 func _ready() -> void:
+	_add_pad_controls()
 	load_settings()
 	apply()
+
+
+# ---------------------------------------------------------------- game controllers
+
+## A game controller works everywhere, as well as the keyboard: these are
+## added to the actions in project.godot when the game starts. (In code rather
+## than in project.godot so they're all in one readable place, and so
+## rebinding a key, which only replaces keyboard keys, never touches them.)
+## Xbox names; a PlayStation or Switch pad has the same buttons in the same
+## places (A is Cross on PlayStation, B on Switch...).
+##   left stick / D-pad   move              A      jump
+##   right stick          look around       RT, RB rewind (hold)
+##   Y                    switch camera     View   last checkpoint
+##   Menu                 pause             B      back, in menus
+func _add_pad_controls() -> void:
+	var pad := {
+		"move_left": [_axis(JOY_AXIS_LEFT_X, -1.0), _button(JOY_BUTTON_DPAD_LEFT)],
+		"move_right": [_axis(JOY_AXIS_LEFT_X, 1.0), _button(JOY_BUTTON_DPAD_RIGHT)],
+		"move_forward": [_axis(JOY_AXIS_LEFT_Y, -1.0), _button(JOY_BUTTON_DPAD_UP)],
+		"move_back": [_axis(JOY_AXIS_LEFT_Y, 1.0), _button(JOY_BUTTON_DPAD_DOWN)],
+		"jump": [_button(JOY_BUTTON_A)],
+		"rewind": [_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), _button(JOY_BUTTON_RIGHT_SHOULDER)],
+		"toggle_view": [_button(JOY_BUTTON_Y)],
+		"respawn": [_button(JOY_BUTTON_BACK)],
+		"pause": [_button(JOY_BUTTON_START)],
+		# Looking around: new actions, only for the right stick.
+		"look_left": [_axis(JOY_AXIS_RIGHT_X, -1.0)],
+		"look_right": [_axis(JOY_AXIS_RIGHT_X, 1.0)],
+		"look_up": [_axis(JOY_AXIS_RIGHT_Y, -1.0)],
+		"look_down": [_axis(JOY_AXIS_RIGHT_Y, 1.0)],
+		# Menus: Godot's ui_ actions have the D-pad already; the stick too.
+		"ui_left": [_axis(JOY_AXIS_LEFT_X, -1.0)],
+		"ui_right": [_axis(JOY_AXIS_LEFT_X, 1.0)],
+		"ui_up": [_axis(JOY_AXIS_LEFT_Y, -1.0)],
+		"ui_down": [_axis(JOY_AXIS_LEFT_Y, 1.0)],
+	}
+	for action: String in pad:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.2)
+		for e: InputEvent in pad[action]:
+			var known := false
+			for had in InputMap.action_get_events(action):
+				known = known or had.is_match(e)
+			if not known:
+				InputMap.action_add_event(action, e)
+
+
+static func _button(b: JoyButton) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = b
+	e.device = -1                            # any controller
+	return e
+
+
+static func _axis(axis: JoyAxis, way: float) -> InputEventJoypadMotion:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis
+	e.axis_value = way
+	e.device = -1
+	return e
+
+
+## Notice which one the player is using: a button or a real stick push means
+## the controller; a key, a click or a real mouse move means the keyboard.
+## (Small stick wobbles and mouse jitter don't count.)
+func _input(event: InputEvent) -> void:
+	var pad := using_pad
+	if event is InputEventJoypadButton and event.pressed:
+		pad = true
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		pad = true
+	elif (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
+		pad = false
+	elif event is InputEventMouseMotion and event.relative.length() > 6.0:
+		pad = false
+	if pad != using_pad:
+		using_pad = pad
+		device_changed.emit()
+
+
+## The name of a controller button or stick, as printed on an Xbox pad.
+static func pad_name(e: InputEvent) -> String:
+	if e is InputEventJoypadButton:
+		match e.button_index:
+			JOY_BUTTON_A: return "A"
+			JOY_BUTTON_B: return "B"
+			JOY_BUTTON_X: return "X"
+			JOY_BUTTON_Y: return "Y"
+			JOY_BUTTON_LEFT_SHOULDER: return "LB"
+			JOY_BUTTON_RIGHT_SHOULDER: return "RB"
+			JOY_BUTTON_BACK: return "View"
+			JOY_BUTTON_START: return "Menu"
+			JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+				return TranslationServer.translate("D-pad")
+	elif e is InputEventJoypadMotion:
+		match e.axis:
+			JOY_AXIS_TRIGGER_LEFT: return "LT"
+			JOY_AXIS_TRIGGER_RIGHT: return "RT"
+			JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y: return TranslationServer.translate("Left stick")
+			JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y: return TranslationServer.translate("Right stick")
+	return ""
 
 
 ## Push the current values to the engine, save them, and tell listeners.

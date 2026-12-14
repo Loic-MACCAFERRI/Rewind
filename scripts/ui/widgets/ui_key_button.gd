@@ -23,7 +23,7 @@ static func make(action_name: String, accent_style := false) -> UIKeyButton:
 
 
 func refresh() -> void:
-	text = "…" if waiting else UIStyle.key_for(action)
+	text = "…" if waiting else UIStyle.key_for(action, true)   # rebinding changes the keyboard key
 	var border := UIStyle.ACCENT if (accent or waiting) else UIStyle.KEY_BORDER
 	var rest := UIStyle.box(UIStyle.KEY_BG, border, 8, 1, 0)
 	var hot := UIStyle.box(UIStyle.SURFACE, UIStyle.ACCENT, 8, 1, 0)

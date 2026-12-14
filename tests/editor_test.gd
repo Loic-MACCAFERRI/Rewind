@@ -57,7 +57,9 @@ func _run() -> void:
 
 	# --- Unlocking ---
 	var saved_times := GameState.best_times
+	var saved_open := GameState.editor_open    # "opened once": would keep it open
 	GameState.best_times = {}
+	GameState.editor_open = false
 	_check("locked before the game is beaten", not GameState.game_beaten())
 	for i in GameState.LEVELS.size():
 		GameState.best_times[i] = 60.0
@@ -67,11 +69,13 @@ func _run() -> void:
 	await _frames(2)
 	_check("the title screen's editor button works when beaten", not _editor_button(title).disabled)
 	GameState.best_times = {}
+	GameState.editor_open = false
 	title = load(GameState.TITLE_SCENE).instantiate()
 	_swap(title)
 	await _frames(2)
 	_check("...and is greyed out before", _editor_button(title).disabled)
 	GameState.best_times = saved_times
+	GameState.editor_open = saved_open
 
 	# --- Saving and loading ---
 	var data := CustomLevels.new_level()

@@ -343,10 +343,26 @@ func _apply_view_blend() -> void:
 
 
 func _process(delta: float) -> void:
+	_pad_look(delta)
 	# A small FOV kick while rewinding sells the effect.
 	var kick := 8.0 if TimeManager.is_rewinding else 0.0
 	camera.fov = lerpf(camera.fov, Settings.fov + kick, 0.15)
 	_update_shake(delta)
+
+
+## The right stick of a game controller turns the camera, like the mouse:
+## a speed (all the way = PAD_LOOK_SPEED radians a second), not a distance,
+## so it's turned every frame by delta. The sensitivity slider scales it too.
+func _pad_look(delta: float) -> void:
+	if locked:
+		return
+	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if look == Vector2.ZERO:
+		return
+	var speed := Settings.PAD_LOOK_SPEED * Settings.mouse_sensitivity / 0.3 * delta
+	var y_sign := -1.0 if Settings.invert_y else 1.0
+	cam_yaw.rotation.y -= look.x * speed
+	cam_pitch.rotation.x = clampf(cam_pitch.rotation.x - look.y * speed * 0.7 * y_sign, PITCH_MIN, PITCH_MAX)
 
 
 ## Shake the camera (a boss hit, something heavy breaking). `strength` is how

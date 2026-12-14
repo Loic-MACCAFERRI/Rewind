@@ -373,6 +373,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_play()
 		return
+	# A controller's shoulder buttons switch worlds too.
+	if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		get_viewport().set_input_as_handled()
+		_switch_world(GameState.world_of(current) + (-1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1))
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		# Physical keys, so Q / E sit in the same place on any keyboard layout.
 		if event.physical_keycode == KEY_Q:

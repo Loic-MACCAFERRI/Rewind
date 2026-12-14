@@ -1473,3 +1473,60 @@ msgstr "Nom"
 
 msgid "Press again to delete it"
 msgstr "Appuie encore pour le supprimer"
+
+msgid "D-pad"
+msgstr "Croix"
+
+msgid "Left stick"
+msgstr "Stick gauche"
+
+msgid "Right stick"
+msgstr "Stick droit"
+
+msgid "The Night Warden"
+msgstr "Le Gardien de la Nuit"
+
+msgid "Keep out of its beam and bring it the sunset"
+msgstr "Évite son faisceau et apporte-lui le coucher de soleil"
+
+msgid "lantern out"
+msgstr "lanterne éteinte"
+
+msgid "You shine now: pillars won't hide you. Run to the Warden's feet!"
+msgstr "Tu brilles : les piliers ne te cachent plus. Cours aux pieds du Gardien !"
+
+msgid "Phase %d: the beam speeds up, and can turn back. %d to go"
+msgstr "Phase %d : le faisceau accélère et peut faire demi-tour. Encore %d"
+
+msgid "Phase %d: a second beam! %d to go"
+msgstr "Phase %d : un deuxième faisceau ! Encore %d"
+
+msgid "The Warden's lantern is out. The exit is open"
+msgstr "La lanterne du Gardien est éteinte. La sortie est ouverte"
+
+msgid "At the end of the basalt valley, the path ended in a walled courtyard under the moon."
+msgstr "Au bout de la vallée de basalte, le chemin s'arrêtait dans une cour fermée, sous la lune."
+
+msgid "In its middle stood the Night Warden: keeper of the night, of the moon and of sleep."
+msgstr "Au milieu se dressait le Gardien de la Nuit : gardien de la nuit, de la lune et du sommeil."
+
+msgid "It was the one that sent out the patrols."
+msgstr "C'était lui qui envoyait les patrouilles."
+
+msgid "Its lantern saw everything its light touched. And whatever it saw, it caught."
+msgstr "Sa lanterne voyait tout ce que sa lumière touchait. Et tout ce qu'elle voyait, il l'attrapait."
+
+msgid "But the old pillars still threw long shadows."
+msgstr "Mais les vieux piliers projetaient encore de longues ombres."
+
+msgid "And round the edge, the Sentinel's sunset still glowed, caught inside three crystals."
+msgstr "Et tout autour, le coucher de soleil de la Sentinelle brillait encore, pris dans trois cristaux."
+
+msgid "Bring that light to the Warden, and its lantern would go out."
+msgstr "Qu'on apporte cette lumière au Gardien, et sa lanterne s'éteindrait."
+
+msgid "The lantern turned. The Warden was watching."
+msgstr "La lanterne tourna. Le Gardien guettait."
+
+msgid "Stay out of the Warden's beam: the pillars' shadows hide you.\nCarry the glowing crystal to its feet."
+msgstr "Reste hors du faisceau du Gardien : l'ombre des piliers te cache.\nPorte le cristal lumineux à ses pieds."
