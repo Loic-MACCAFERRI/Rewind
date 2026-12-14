@@ -98,7 +98,7 @@ func _build_hud() -> void:
 	_rewind_caption = _shadowed(UIStyle.caption("Rewind", UIStyle.MUTED, 12))
 	_rewind_caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	meter_row.add_child(_rewind_caption)
-	meter_row.add_child(UIKeycap.make("hold " + UIStyle.key_for("rewind"), "accent"))
+	meter_row.add_child(UIKeycap.make(tr("hold %s") % UIStyle.key_for("rewind"), "accent"))
 	meter_box.add_child(meter_row)
 
 	# Centre dot, first person only.
@@ -165,7 +165,7 @@ func _build_boss_bar() -> void:
 	boss.defeated.connect(func():
 		# Each boss can say how it ends ("stopped", "sunset"...); "stopped" if not.
 		var how: String = boss.get("defeat_caption") if boss.get("defeat_caption") else "stopped"
-		name_l.text = "%s  ·  %s" % [boss.boss_name, how]
+		name_l.text = "%s  ·  %s" % [tr(boss.boss_name), tr(how)]
 		name_l.add_theme_color_override("font_color", UIStyle.GOLD)
 		var tw := box.create_tween()
 		tw.tween_interval(2.5)
@@ -204,23 +204,23 @@ func _process(delta: float) -> void:
 	elif _meter.locked:
 		cap_color = UIStyle.DANGER
 	_rewind_caption.add_theme_color_override("font_color", cap_color)
-	_rewind_caption.text = "RECHARGING" if TimeManager.cooldown > 0.0 else "REWIND"
+	_rewind_caption.text = "Recharging" if TimeManager.cooldown > 0.0 else "Rewind"   # a caption: shown in capitals
 
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player:
-		_view_label.text = "FIRST PERSON" if player.first_person else "THIRD PERSON"
+		_view_label.text = "First person" if player.first_person else "Third person"
 		_crosshair.visible = player.view_blend > 0.9
 
 	_death_box.visible = dying
 	if dying:
 		var can_rewind := TimeManager.meter > 0.0 and TimeManager.frames_available > 0
 		if TimeManager.cooldown > 0.0 and can_rewind:
-			_death_title.text = "REWIND RECHARGING"
+			_death_title.text = "Rewind recharging"          # a heading: shown in capitals
 		elif can_rewind:
-			_death_title.text = ("Hold %s to rewind" % UIStyle.key_for("rewind")).to_upper()
+			_death_title.text = tr("Hold %s to rewind") % UIStyle.key_for("rewind")
 		else:
-			_death_title.text = "OUT OF REWIND"
-		_death_sub.text = "Back to the last checkpoint in %.1f s" % maxf(TimeManager.death_timer, 0.0)
+			_death_title.text = "Out of rewind"
+		_death_sub.text = tr("Back to the last checkpoint in %.1f s") % maxf(TimeManager.death_timer, 0.0)
 
 	if _hint_timer > 0.0:
 		_hint_timer -= delta

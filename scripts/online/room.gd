@@ -159,7 +159,7 @@ func join(room_code: String) -> Dictionary:
 		return allowed
 	room_code = room_code.strip_edges().to_upper()
 	if not valid_code(room_code):
-		return _fail("A room code is %d letters and digits" % CODE_LENGTH)
+		return _fail(tr("A room code is %d letters and digits") % CODE_LENGTH)
 	code = room_code
 	_reset()
 	var token: String = await net._token()
@@ -172,14 +172,14 @@ func join(room_code: String) -> Dictionary:
 	var r: Dictionary = await net._request(HTTPClient.METHOD_POST, net._db_root() + ":commit", {"writes": [write]}, token)
 	if not r.ok:
 		if r.get("code", 0) in [403, 404]:
-			return _fail("No room with that code, or it's full (%d players at most)" % MAX_PLAYERS)
+			return _fail(tr("No room with that code, or it's full (%d players at most)") % MAX_PLAYERS)
 		return r
 	var got: Dictionary = await net._request(HTTPClient.METHOD_GET, net._doc_url("rooms/" + code), null, token)
 	if not got.ok:
 		return got
 	var fields: Dictionary = got.data.get("fields", {})
 	_read_members(fields)
-	level = {"id": "room_" + code, "name": "Shared level", "world": 0, "blocks": [], "items": []}
+	level = {"id": "room_" + code, "name": tr("Shared level"), "world": 0, "blocks": [], "items": []}
 	var old := CustomLevels.load_level(level.id)
 	if old.has("cleared"):
 		level["cleared"] = old.cleared        # a clear you got here before still counts if nothing changed

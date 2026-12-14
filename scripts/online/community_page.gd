@@ -59,7 +59,7 @@ func _ready() -> void:
 
 
 func _show_account() -> void:
-	_account.text = ("Signed in as %s" % Online.account_name) if Online.signed_in() else "Sign in"
+	_account.text = (tr("Signed in as %s") % Online.account_name) if Online.signed_in() else tr("Sign in")
 	_account.visible = Online.configured()
 
 
@@ -95,9 +95,11 @@ func _row(info: Dictionary) -> Control:
 	text.add_theme_constant_override("separation", 0)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(text)
-	text.add_child(UIStyle.label(info.name, "body_bold", 18))
+	var title := UIStyle.label(info.name, "body_bold", 18)
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED    # the maker's own words
+	text.add_child(title)
 	var world: Dictionary = GameState.WORLDS[info.world]
-	text.add_child(UIStyle.caption("by %s · %s · cleared in %s" % [info.author, world.name, UIStyle.time_text(info.clear_time)]))
+	text.add_child(UIStyle.caption(tr("by %s · %s · cleared in %s") % [info.author, tr(world.name), UIStyle.time_text(info.clear_time)]))
 	h.add_child(_small("Play", func(): _play(info.id)))
 	if info.owner == Online.uid and Online.signed_in():
 		h.add_child(_small("Sure?" if _confirm == info.id else "Remove", func(): _remove(info.id)))

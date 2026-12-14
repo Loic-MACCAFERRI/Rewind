@@ -56,7 +56,7 @@ func _draw() -> void:
 
 	var x := 16.0
 	var cap_color := accent if selected else UIStyle.DIM
-	draw_string(UIStyle.font("caption"), Vector2(x, 22), "WORLD %d" % (world + 1),
+	draw_string(UIStyle.font("caption"), Vector2(x, 22), tr("WORLD %d") % (world + 1),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cap_color)
 	if compact and not selected:
 		# Small tab: caption on top, dots (or the padlock) underneath.
@@ -71,7 +71,7 @@ func _draw() -> void:
 				draw_arc(d, 3.5, 0, TAU, 16, UIStyle.DIM, 1.2, true)
 		return
 	var name_color := UIStyle.TEXT if selected else (UIStyle.DIM if locked else UIStyle.MUTED)
-	draw_string(UIStyle.font("heading"), Vector2(x, 47), title, HORIZONTAL_ALIGNMENT_LEFT,
+	draw_string(UIStyle.font("heading"), Vector2(x, 47), tr(title), HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 90, 21, name_color)
 
 	# Right side: progress dots, or a padlock.
@@ -92,3 +92,8 @@ func _draw_lock(c: Vector2, col: Color) -> void:
 	draw_arc(c + Vector2(0, -3), 4.5, PI, TAU, 16, col, 2.0, true)
 	draw_line(c + Vector2(-4.5, -3), c + Vector2(-4.5, -2), col, 2.0)
 	draw_line(c + Vector2(4.5, -3), c + Vector2(4.5, -2), col, 2.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()                    # drawn by hand: draw it again in the new language

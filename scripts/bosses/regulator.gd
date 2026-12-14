@@ -315,7 +315,7 @@ func _hit(k: int, box: PushableBox) -> void:
 		await get_tree().create_timer(jam_time, false).timeout
 		_defeat()
 	else:
-		GameState.show_hint("A gear jams! %d to go. The pendulum speeds up" % (MAX_HITS - hits))
+		GameState.show_hint(tr("A gear jams! %d to go. The pendulum speeds up") % (MAX_HITS - hits))
 
 
 ## The defeat sequence. Each step waits for the one before (await), which

@@ -55,7 +55,7 @@ keyboard shows ZQSD. Dying sends you back to the last checkpoint.
 autoload/        global singletons (Project Settings > Globals)
   time_manager.gd  THE rewind clock: decides when to rewind, records, meter, death freeze
   game_state.gd    level flow, checkpoints, timer, best times (user://save.cfg)
-  settings.gd      sensitivity, FOV, camera, volumes, video, key bindings (user://settings.cfg)
+  settings.gd      sensitivity, FOV, camera, language, volumes, video, key bindings (user://settings.cfg)
   sfx.gd           all sounds and the music loop, synthesised in code (no audio files)
 scripts/
   time/rewindable.gd   reusable rewind component (ring buffer of 180 snapshots)
@@ -131,6 +131,37 @@ tools/levelgen.py  script used to generate the first version of the levels (opti
 tools/build_keeper.gd  builds assets/characters/Keeper.glb from code
 tools/keeper_sheet.py  draws the Keeper's reference sheet (reference/keeper_reference.svg)
 ```
+
+## Languages (English and French)
+
+The game is in English or French: **Settings → Gameplay → Language** (Auto follows
+the computer's language; anything other than French means English).
+
+- **The French is in `locale/fr.po`**, a standard translation file (Poedit and most
+  translation tools open it). Each entry is the English text exactly as written in the
+  code (`msgid`) and its French (`msgstr`). `project.godot` lists it under
+  Internationalization, and Godot reads it as it is (nothing to import).
+- **Most text translates itself.** Godot's "auto translate": a Label or Button whose
+  text is an English sentence from fr.po shows the French. That's how menus, level
+  hints (the `text` of each `HintTrigger`) and the story lines work, with no code.
+- **Text put together in code goes through `tr()` first**: `tr("Level %d-%d") % [2, 3]`
+  ("Niveau 2-3"). The whole sentence is translated with its blanks, not word by word,
+  because word order changes between languages. In static functions, where `tr()`
+  doesn't exist, it's `TranslationServer.translate()`.
+- **Counts**: `UIStyle.count(n, "%d block", "%d blocks")` picks the right form ("1
+  bloc", "3 blocs"; in French 0 is singular too).
+- **Capitals**: titles are made uppercase with the Label's `uppercase` setting, not
+  `.to_upper()` on the text, so the translation still finds "Settings" (it wouldn't
+  find "SETTINGS"). Menu buttons (`UIMenuButton`) translate, then capitalise, by hand.
+- **Names players type** (levels, accounts) are never translated: their labels have
+  `auto_translate_mode` switched off.
+- **One English word, two meanings** can't have two French ones. The editor's "Look"
+  (a block's appearance) became "Style", and the facing "Back" became "Towards you",
+  so "Look" and "Back" keep one meaning each.
+- **Adding text**: write it in English as usual, then run
+  `python tools/check_translations.py`: it lists every sentence fr.po doesn't have yet.
+  Add each one to fr.po with its French.
+- Not translated: the F3 debug menu (a tool for the developer), and the website.
 
 ## Key design choices (short version)
 

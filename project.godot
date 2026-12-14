@@ -24,6 +24,10 @@ TimeManager="*res://autoload/time_manager.gd"
 Sfx="*res://autoload/sfx.gd"
 Online="*res://scripts/online/online.gd"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/fr.po")
+
 [display]
 
 window/size/viewport_width=1280

@@ -31,6 +31,10 @@ var sfx_volume := 0.85
 var fullscreen := false
 var vsync := true
 var keys := {}                    ## action -> physical keycode (only rebound ones)
+## The game's language: "" follows the computer's (French if it's in French,
+## English otherwise), or "en" / "fr". The French text is in locale/fr.po.
+var language := ""
+const LANGUAGES := ["en", "fr"]   ## the languages the game has
 
 
 func _ready() -> void:
@@ -40,6 +44,7 @@ func _ready() -> void:
 
 ## Push the current values to the engine, save them, and tell listeners.
 func apply() -> void:
+	_apply_language()
 	_set_bus("Master", master_volume)
 	_set_bus("Music", music_volume)
 	_set_bus("Sfx", sfx_volume)
@@ -51,6 +56,24 @@ func apply() -> void:
 				DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	save_settings()
 	changed.emit()
+
+
+## Tell Godot which language to use. Every Label and Button then shows the
+## French for its text by itself (that's Godot's "auto translate"); text put
+## together in code (with numbers or names in it) goes through tr() first.
+func _apply_language() -> void:
+	var lang := language
+	if lang == "":
+		lang = OS.get_locale_language()           # the computer's: "fr", "en", "de"...
+	if lang not in LANGUAGES:
+		lang = "en"
+	if TranslationServer.get_locale() != lang:
+		TranslationServer.set_locale(lang)
+
+
+## The language actually in use ("en" or "fr").
+func current_language() -> String:
+	return TranslationServer.get_locale().left(2)
 
 
 func _set_bus(bus_name: String, volume: float) -> void:
@@ -110,6 +133,7 @@ func save_settings() -> void:
 	cfg.set_value("input", "invert_y", invert_y)
 	cfg.set_value("input", "keys", keys)
 	cfg.set_value("gameplay", "start_first_person", start_first_person)
+	cfg.set_value("gameplay", "language", language)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "vsync", vsync)
@@ -127,6 +151,7 @@ func load_settings() -> void:
 	invert_y = cfg.get_value("input", "invert_y", invert_y)
 	keys = cfg.get_value("input", "keys", {})
 	start_first_person = cfg.get_value("gameplay", "start_first_person", start_first_person)
+	language = cfg.get_value("gameplay", "language", language)
 	fov = cfg.get_value("video", "fov", fov)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 	vsync = cfg.get_value("video", "vsync", vsync)

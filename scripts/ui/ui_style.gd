@@ -117,11 +117,17 @@ static func label(text: String, kind := "body", size := 17, color := TEXT) -> La
 
 ## Small, tracked, uppercase section label ("GAMEPLAY", "CONTROLS"...).
 static func caption(text: String, color := DIM, size := 13) -> Label:
-	return label(text.to_upper(), "caption", size, color)
+	# Uppercase as a Label setting, not .to_upper() on the text: the text stays
+	# "Settings", which the translation knows (it wouldn't know "SETTINGS").
+	var l := label(text, "caption", size, color)
+	l.uppercase = true
+	return l
 
 
 static func heading(text: String, size := 52) -> Label:
-	return label(text.to_upper(), "heading", size, TEXT)
+	var l := label(text, "heading", size, TEXT)
+	l.uppercase = true
+	return l
 
 
 ## A filled circle as a texture (used for the slider knob).
@@ -136,6 +142,13 @@ static func circle_texture(d: int, color: Color) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## "1 block", "3 blocks": a count with its word, in the game's language. The
+## French has its own rule for when to use the plural (French: 0 and 1 are
+## singular). Both forms are in locale/fr.po.
+static func count(n: int, one: String, many: String) -> String:
+	return TranslationServer.translate_plural(one, many, n) % n
+
+
 ## The label for a physical key on THIS keyboard layout (W shows as Z on AZERTY).
 static func key_name(physical: Key) -> String:
 	var k := physical
@@ -144,9 +157,9 @@ static func key_name(physical: Key) -> String:
 		k = DisplayServer.keyboard_get_keycode_from_physical(physical)
 	var s := OS.get_keycode_string(k)
 	match s:
-		"Escape": return "Esc"
+		"Escape": s = "Esc"
 		"": return "?"
-	return s
+	return TranslationServer.translate(s)        # "Space" is "Espace" in French
 
 
 ## Current key for an input action, e.g. key_for("jump") -> "Space".

@@ -310,7 +310,7 @@ func _hit(player: Player) -> void:
 		# The next phase: faster sun, more flares (PHASES), and a new plate.
 		_sun = Sun.CALM
 		_timer = PHASES[mini(hits, PHASES.size() - 1)].gap
-		GameState.show_hint("Phase %d: the sun speeds up. %d to go" % [hits + 1, MAX_HITS - hits])
+		GameState.show_hint(tr("Phase %d: the sun speeds up. %d to go") % [hits + 1, MAX_HITS - hits])
 		Sfx.play("charge", -4.0, 0.0)
 		_pick_target()
 

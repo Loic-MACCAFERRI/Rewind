@@ -210,9 +210,9 @@ func _show_info(i: int) -> void:
 	var info: Dictionary = GameState.LEVELS[i]
 	var open := GameState.is_unlocked(i)
 	var done := GameState.best_times.has(i)
-	_caption.text = ("%s  ·  %s" % [GameState.level_label(i), GameState.WORLDS[w].name]).to_upper()
+	_caption.text = ("%s  ·  %s" % [GameState.level_label(i), tr(GameState.WORLDS[w].name)]).to_upper()
 	_caption.add_theme_color_override("font_color", GameState.WORLDS[w].accent)
-	_title.text = info.name.to_upper()
+	_title.text = tr(info.name).to_upper()
 	_desc.text = info.desc
 	_best.text = UIStyle.time_text(GameState.best_times.get(i, -1.0))
 	_best.add_theme_color_override("font_color", UIStyle.TEXT if done else UIStyle.DIM)

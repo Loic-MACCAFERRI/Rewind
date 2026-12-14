@@ -960,13 +960,13 @@ func _group_inspector() -> void:
 	var blocks := 0
 	for e in _group:
 		blocks += 1 if e.has("size") else 0
-	_inspector.add_child(UIStyle.label("%d selected" % _group.size(), "heading", 22))
+	_inspector.add_child(UIStyle.label(UIStyle.count(_group.size(), "%d selected", "%d selected"), "heading", 22))
 	var parts := []
 	if blocks > 0:
-		parts.append("%d block%s" % [blocks, "" if blocks == 1 else "s"])
+		parts.append(UIStyle.count(blocks, "%d block", "%d blocks"))
 	var things := _group.size() - blocks
 	if things > 0:
-		parts.append("%d thing%s" % [things, "" if things == 1 else "s"])
+		parts.append(UIStyle.count(things, "%d thing", "%d things"))
 	_inspector.add_child(UIStyle.label(" · ".join(parts), "body", 14, UIStyle.DIM))
 	var hint := UIStyle.label("Drag any of them to move them all. Shift+click adds or takes out one.", "body", 14, UIStyle.MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1064,7 +1064,7 @@ func _copy_selected() -> void:
 		return
 	var e := _sel_entry()
 	if CustomLevels.ITEMS.get(e.get("type", ""), {}).get("unique", false):
-		_show_toast("There's only one %s" % String(e.type))
+		_show_toast(tr("There's only one %s") % tr(CustomLevels.ITEMS[e.type].name))
 		return
 	_remember()
 	var copy: Dictionary = e.duplicate(true)
@@ -1255,9 +1255,12 @@ func _build_ui() -> void:
 	_status = UIStyle.label("", "body", 15, UIStyle.MUTED)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# A long line (longer in French) ends in "…" instead of pushing the buttons
+	# past the edge of the window.
+	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bar.add_child(_status)
 	var undo := UIMenuButton.make("Undo", _undo, "panel", "Ctrl Z")
-	undo.custom_minimum_size = Vector2(150, 44)
+	undo.custom_minimum_size = Vector2(190, 44)   # wide enough for "ANNULER" and its keycap
 	undo.focus_mode = Control.FOCUS_NONE
 	bar.add_child(undo)
 	var test := UIMenuButton.make("Test", _test, "panel", "T")
@@ -1365,7 +1368,7 @@ func _set_hints() -> void:
 	if _hints:
 		_hints.queue_free()
 	var pairs := [["LMB", "Place / drag a block"], ["RMB", "Erase · hold to look"],
-		["WASD QE", "Fly"], ["Wheel", "Height"], ["G", "Height of block"], ["R", "Turn"],
+		[_fly_keys(), "Fly"], ["Wheel", "Height"], ["G", "Height of block"], ["R", "Turn"],
 		["H", "Block height"], ["Tab", "Edit"], ["Ctrl Z", "Undo"], ["Esc", "Leave room" if _room != null else "Levels"]]
 	if _mode == "edit":
 		# (Shift to add to a selection is explained in the panel: the row is full.)
@@ -1392,6 +1395,15 @@ func _set_hints() -> void:
 	flow.grow_vertical = Control.GROW_DIRECTION_BEGIN     # a second line pushes it up, not off the screen
 	_hints = flow
 	_ui.add_child(_hints)
+
+
+## The flying keys as they're labelled on this keyboard: "WASD QE" on QWERTY,
+## "ZQSD AE" on a French AZERTY (the editor reads them by their place).
+func _fly_keys() -> String:
+	var k := ""
+	for key in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		k += UIStyle.key_name(key)
+	return k + " " + UIStyle.key_name(KEY_Q) + UIStyle.key_name(KEY_E)
 
 
 ## The Edit tab's panel, for what's selected: its name and where it is, its
@@ -1437,10 +1449,10 @@ func _build_inspector() -> void:
 			_sel_entry().mat = CustomLevels.ITEMS[mats[i]].mat
 			_changed()
 			_build_inspector())
-		_inspector.add_child(_row("Look", look))
+		_inspector.add_child(_row("Style", look))
 	else:
 		var facing := OptionButton.new()
-		var ways := ["Away", "Right", "Back", "Left"] + (["Up", "Down"] if _can_rise(type) else [])
+		var ways := ["Away", "Right", "Towards you", "Left"] + (["Up", "Down"] if _can_rise(type) else [])
 		for w in ways:
 			facing.add_item(w)
 		facing.select(int(e.get("dir", 0)))
@@ -1484,7 +1496,7 @@ func _update_sel_info() -> void:
 	var box := _sel_aabb()
 	var at := CustomLevels.vec(_sel_entry().pos)
 	var y: float = box.end.y if _sel.list == "blocks" else at.y
-	_sel_info.text = "x %.1f  ·  z %.1f  ·  height %+.1f m" % [at.x, at.z, y]
+	_sel_info.text = tr("x %.1f  ·  z %.1f  ·  height %+.1f m") % [at.x, at.z, y]
 
 
 ## A label and a control, side by side.
@@ -1529,18 +1541,24 @@ func _update_status() -> void:
 	if _status == null:
 		return
 	if _mode == "edit":
-		_status.text = "Edit  ·  %d blocks, %d things" % [_data.blocks.size(), _data.items.size()]
+		_status.text = "%s  ·  %s" % [tr("Edit"), _counts()]
 		return
-	var turn: String = ["away", "right", "back", "left", "up", "down"][_dir]
-	var extra := ", %d m tall" % int(HEIGHTS[_block_h]) if _is_block(_tool) else ", facing %s" % turn
+	var turn: String = tr(["away", "right", "towards you", "left", "up", "down"][_dir])
+	var extra := tr(", %d m tall") % int(HEIGHTS[_block_h]) if _is_block(_tool) else tr(", facing %s") % turn
 	# Cleared = finished in exactly this version: needed to upload it.
-	var cleared := "cleared" if CustomLevels.is_cleared(_data) else "not cleared yet"
-	_status.text = "%s%s  ·  height %+.1f m  ·  %d blocks, %d things  ·  %s" % [
-		CustomLevels.ITEMS[_tool].name, extra, _height, _data.blocks.size(), _data.items.size(), cleared]
+	var cleared := tr("cleared") if CustomLevels.is_cleared(_data) else tr("not cleared yet")
+	_status.text = "%s%s  ·  %s  ·  %s  ·  %s" % [
+		tr(CustomLevels.ITEMS[_tool].name), extra, tr("height %+.1f m") % _height, _counts(), cleared]
+
+
+## "12 blocks, 3 things", in the game's language.
+func _counts() -> String:
+	return "%s, %s" % [UIStyle.count(_data.blocks.size(), "%d block", "%d blocks"),
+		UIStyle.count(_data.items.size(), "%d thing", "%d things")]
 
 
 func _rename(t: String) -> void:
-	_data.name = t if t.strip_edges() != "" else "Untitled"
+	_data.name = t if t.strip_edges() != "" else tr("Untitled")
 	CustomLevels.save(_data)
 	if _room != null:
 		_room.local_changed(false)       # the name isn't a step of Undo
@@ -1710,7 +1728,7 @@ func _fill_players() -> void:
 		_players.add_child(row)
 	var spare := BuildRoom.MAX_PLAYERS - _room.members.size()
 	if spare > 0:
-		_players.add_child(UIStyle.caption("Room for %d more" % spare))
+		_players.add_child(UIStyle.caption(tr("Room for %d more") % spare))
 
 
 func _remove_player(uid: String) -> void:

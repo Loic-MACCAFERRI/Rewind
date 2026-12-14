@@ -351,10 +351,10 @@ func number_in_world(index: int) -> int:
 ## "Level 2-3" ("World 1 boss" for a boss), or `fallback` for a scene run on its own.
 func level_label(index := current_level, fallback := "Test") -> String:
 	if index < 0:
-		return "Your level" if custom_return != "" else fallback
+		return tr("Your level") if custom_return != "" else fallback
 	if is_boss(index):
-		return "World %d boss" % (world_of(index) + 1)
-	return "Level %d-%d" % [world_of(index) + 1, number_in_world(index)]
+		return tr("World %d boss") % (world_of(index) + 1)
+	return tr("Level %d-%d") % [world_of(index) + 1, number_in_world(index)]
 
 
 ## Short tag for maps and lists: "2-3", or "B" for a boss.
@@ -372,9 +372,11 @@ static func format_time(t: float) -> String:
 	return "%02d:%05.2f" % [int(t / 60.0), fmod(t, 60.0)]
 
 
-## Display name of the running level, e.g. "Crumble" (or the scene's own title).
+## Display name of the running level, e.g. "Crumble" (or the scene's own title),
+## in the game's language. (The fallback isn't translated: for a custom level
+## it's the name its maker gave it.)
 func level_name(fallback := "") -> String:
-	return LEVELS[current_level].name if current_level >= 0 else fallback
+	return tr(LEVELS[current_level].name) if current_level >= 0 else fallback
 
 
 # ---------------------------------------------------------------- save data

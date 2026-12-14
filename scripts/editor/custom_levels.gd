@@ -147,7 +147,7 @@ static func turns(type: String) -> bool:
 static func new_level() -> Dictionary:
 	return {
 		"id": "lvl_%d" % int(Time.get_unix_time_from_system()),
-		"name": "New level",
+		"name": TranslationServer.translate("New level"),   # in the player's language; theirs to rename
 		"world": 0,
 		"blocks": [{"pos": [0.0, -0.5, -2.0], "size": [6.0, 1.0, 8.0], "mat": "ground"}],
 		"items": [{"type": "start", "pos": [0.0, 0.0, 1.0], "dir": 0}],
@@ -399,7 +399,7 @@ static func build(data: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Level"
 	root.set_script(LEVEL_SCRIPT)
-	root.set("level_title", String(data.get("name", "Custom level")))
+	root.set("level_title", String(data.get("name", TranslationServer.translate("Custom level"))))
 
 	var env := WorldEnvironment.new()
 	env.name = "WorldEnvironment"

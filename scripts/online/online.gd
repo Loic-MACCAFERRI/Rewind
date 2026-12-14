@@ -406,7 +406,7 @@ func upload(data: Dictionary) -> Dictionary:
 		var oldest := _time_of(times.get("a", {}))
 		var wait := oldest + 3600.0 - Time.get_unix_time_from_system()
 		if wait > 0.0 and not skip_local_checks:
-			return _fail("You can upload %d levels an hour. The next one in %d min" % [UPLOADS_PER_HOUR, ceili(wait / 60.0)])
+			return _fail(tr("You can upload %d levels an hour. The next one in %d min") % [UPLOADS_PER_HOUR, ceili(wait / 60.0)])
 
 	# One request with both writes (a "commit"): the level, and the new entry in
 	# your upload record. The rules only accept the level together with it.
@@ -441,7 +441,7 @@ func upload(data: Dictionary) -> Dictionary:
 	if not r.ok:
 		if r.get("code", 0) == 403:
 			return {"ok": false, "code": 403,
-				"error": "The server refused the upload (the limit is %d an hour, and the email must be confirmed)" % UPLOADS_PER_HOUR}
+				"error": tr("The server refused the upload (the limit is %d an hour, and the email must be confirmed)") % UPLOADS_PER_HOUR}
 		return r
 	data["online_id"] = level_id
 	CustomLevels.save(data)
@@ -556,8 +556,14 @@ func _token_or_none() -> String:
 func _renew() -> Dictionary:
 	if not signed_in():
 		return _fail("Sign in first")
-	var body := "grant_type=refresh_token&refresh_token=" + _refresh_token.uri_encode()
+	var asked_for := _refresh_token
+	var body := "grant_type=refresh_token&refresh_token=" + asked_for.uri_encode()
 	var r := await _request(HTTPClient.METHOD_POST, _token_url + "/token?key=" + api_key, body, "", true)
+	# The answer takes a moment. If the sign-in changed meanwhile (signed out,
+	# another account, or the tests switching to the emulator), this answer is
+	# about an old sign-in: keeping it would sign that one back in.
+	if _refresh_token != asked_for:
+		return _fail("Sign in first")
 	if not r.ok:
 		if r.get("code", 0) == 400:
 			_forget(true)            # the account was deleted or its password changed
@@ -677,7 +683,7 @@ func _explain(answer: Variant, code: int) -> String:
 		return "Not allowed"
 	if code == 404:
 		return "Not found"
-	return "The server said no (%d)" % code if message == "" else message.left(120)
+	return tr("The server said no (%d)") % code if message == "" else message.left(120)
 
 
 func _db_root() -> String:

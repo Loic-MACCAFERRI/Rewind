@@ -1,0 +1,1436 @@
+# French translation of Rewind Runner.
+#
+# How it works: each msgid is the English text exactly as it is in the game's
+# code or scenes, and msgstr is the French. Godot swaps them by itself on
+# Labels and Buttons; text put together in code goes through tr() first (see
+# README, "Languages"). %d / %s / %.1f are filled in by the game: keep them,
+# in the same order.
+#
+# To check for English text that isn't translated yet:
+#   python tools/check_translations.py
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "First Light"
+msgstr "Premières Lueurs"
+
+msgid "Learn to bend three seconds"
+msgstr "Apprends à plier trois secondes"
+
+msgid "High Noon"
+msgstr "Plein Midi"
+
+msgid "Lifts, ferries and fragile ground"
+msgstr "Ascenseurs, navettes et sol fragile"
+
+msgid "Midnight"
+msgstr "Minuit"
+
+msgid "Everything at once, in the dark"
+msgstr "Tout à la fois, dans le noir"
+
+msgid "Clockwork"
+msgstr "Rouages"
+
+msgid "Belts and sweepers in the machine"
+msgstr "Tapis et balayeurs dans la machine"
+
+msgid "Skyward"
+msgstr "Vers le ciel"
+
+msgid "Springs and blocks that blink away"
+msgstr "Tremplins et blocs qui clignotent"
+
+msgid "Eclipse"
+msgstr "Éclipse"
+
+msgid "Race the countdown, then everything"
+msgstr "Course contre la montre, puis tout le reste"
+
+msgid "First Steps"
+msgstr "Premiers Pas"
+
+msgid "Movement and switching camera views"
+msgstr "Se déplacer et changer de vue"
+
+msgid "Second Chance"
+msgstr "Seconde Chance"
+
+msgid "Rewind to undo a bad jump"
+msgstr "Rembobine pour effacer un saut raté"
+
+msgid "Crumble"
+msgstr "Effondrement"
+
+msgid "Rewind falling platforms back into place"
+msgstr "Rembobine les plateformes qui tombent"
+
+msgid "Out of Time"
+msgstr "Hors du temps"
+
+msgid "Golden objects ignore the rewind"
+msgstr "Les objets dorés ignorent le rembobinage"
+
+msgid "Paradox"
+msgstr "Paradoxe"
+
+msgid "Everything you have learned"
+msgstr "Tout ce que tu as appris"
+
+msgid "Rush Hour"
+msgstr "Heure de pointe"
+
+msgid "Ferries and lifts that never wait"
+msgstr "Des navettes et ascenseurs qui n'attendent pas"
+
+msgid "Regrowth"
+msgstr "Repousse"
+
+msgid "Tiles that grow back by themselves"
+msgstr "Des dalles qui repoussent toutes seules"
+
+msgid "Clock Tower"
+msgstr "Tour de l'horloge"
+
+msgid "Climb, ride, and trust the golden lift"
+msgstr "Grimpe, monte à bord, et fais confiance à l'ascenseur doré"
+
+msgid "Relay"
+msgstr "Relais"
+
+msgid "Doors that need more than one plate"
+msgstr "Des portes qui demandent plus d'une plaque"
+
+msgid "Sundial"
+msgstr "Cadran solaire"
+
+msgid "A full turn of the clock"
+msgstr "Un tour d'horloge complet"
+
+msgid "Night Watch"
+msgstr "Ronde de nuit"
+
+msgid "Slip past the patrols"
+msgstr "Faufile-toi entre les patrouilles"
+
+msgid "Free Fall"
+msgstr "Chute libre"
+
+msgid "The only way is down"
+msgstr "Le seul chemin, c'est vers le bas"
+
+msgid "Golden Gate"
+msgstr "Porte dorée"
+
+msgid "Two pits, one door, three seconds"
+msgstr "Deux fosses, une porte, trois secondes"
+
+msgid "Spike Garden"
+msgstr "Jardin de pics"
+
+msgid "Mind your step"
+msgstr "Attention où tu mets les pieds"
+
+msgid "Last Second"
+msgstr "Dernière seconde"
+
+msgid "The final run of the night"
+msgstr "La dernière course de la nuit"
+
+msgid "Conveyor"
+msgstr "Tapis roulant"
+
+msgid "Belts carry you, for better or worse"
+msgstr "Les tapis te portent, pour le meilleur et pour le pire"
+
+msgid "Sweepers"
+msgstr "Balayeurs"
+
+msgid "Jump the red bars as they come round"
+msgstr "Saute les barres rouges quand elles passent"
+
+msgid "Assembly Line"
+msgstr "Chaîne de montage"
+
+msgid "Boxes ride the belts to the plates"
+msgstr "Les caisses vont aux plaques sur les tapis"
+
+msgid "Gearbox"
+msgstr "Boîte de vitesses"
+
+msgid "Sweepers on belts, belts against you"
+msgstr "Des balayeurs sur les tapis, des tapis contre toi"
+
+msgid "Overtime"
+msgstr "Heures sup'"
+
+msgid "A gold sweeper never stops for you"
+msgstr "Un balayeur doré ne s'arrête jamais pour toi"
+
+msgid "Spring Step"
+msgstr "Pas élastique"
+
+msgid "Green pads throw you high"
+msgstr "Les tremplins verts te propulsent haut"
+
+msgid "Blink"
+msgstr "Clignement"
+
+msgid "Teal blocks vanish, rewind brings them back"
+msgstr "Les blocs turquoise disparaissent, le rembobinage les ramène"
+
+msgid "Updraft"
+msgstr "Courant ascendant"
+
+msgid "Bounce up through blinking blocks"
+msgstr "Rebondis à travers les blocs clignotants"
+
+msgid "Flicker Bridge"
+msgstr "Pont vacillant"
+
+msgid "Gold blocks keep their own rhythm"
+msgstr "Les blocs dorés gardent leur propre rythme"
+
+msgid "Cloudbreak"
+msgstr "Percée des nuages"
+
+msgid "The highest climb"
+msgstr "L'ascension la plus haute"
+
+msgid "Countdown"
+msgstr "Compte à rebours"
+
+msgid "Clock switches hold doors open for a while"
+msgstr "Les interrupteurs à horloge gardent les portes ouvertes un moment"
+
+msgid "Race the Clock"
+msgstr "Contre la montre"
+
+msgid "Belts and springs to beat the timer"
+msgstr "Tapis et tremplins pour battre le chrono"
+
+msgid "Totality"
+msgstr "Totalité"
+
+msgid "Sweepers and blinking blocks in the dark"
+msgstr "Balayeurs et blocs clignotants dans le noir"
+
+msgid "Penumbra"
+msgstr "Pénombre"
+
+msgid "A switch, a gold door and three seconds"
+msgstr "Un interrupteur, une porte dorée et trois secondes"
+
+msgid "Zero Hour"
+msgstr "Heure zéro"
+
+msgid "Everything, one last time"
+msgstr "Tout, une dernière fois"
+
+msgid "The Regulator"
+msgstr "Le Régulateur"
+
+msgid "Jam its gears before the pendulum takes the floor"
+msgstr "Bloque ses engrenages avant que le balancier n'emporte le sol"
+
+msgid "The Sundial Sentinel"
+msgstr "La Sentinelle du Cadran"
+
+msgid "Hide in its shadow when the sun flares"
+msgstr "Cache-toi dans son ombre quand le soleil s'embrase"
+
+msgid "Back to editor"
+msgstr "Retour à l'éditeur"
+
+msgid "Back to my levels"
+msgstr "Retour à mes niveaux"
+
+msgid "Back to community levels"
+msgstr "Retour aux niveaux de la communauté"
+
+msgid "Quit to menu"
+msgstr "Quitter vers le menu"
+
+msgid "Test"
+msgstr "Tester"
+
+msgid "Your level"
+msgstr "Ton niveau"
+
+msgid "World %d boss"
+msgstr "Boss du monde %d"
+
+msgid "Level %d-%d"
+msgstr "Niveau %d-%d"
+
+msgid "Hold Space for a high jump, tap it for a short hop"
+msgstr "Maintiens Espace pour sauter haut, appuie brièvement pour un petit saut"
+
+msgid "Narrow beam ahead. First person (V) makes precise footing easier."
+msgstr "Poutre étroite devant. La vue à la première personne (V) aide à bien placer tes pieds."
+
+msgid "The blue ring under you shows exactly where you will land."
+msgstr "L'anneau bleu sous toi montre exactement où tu vas atterrir."
+
+msgid "Pillars hide the guards. Third person (V) shows more"
+msgstr "Les piliers cachent les gardes. La vue à la troisième personne (V) en montre plus"
+
+msgid "This door needs both plates. Gold remembers"
+msgstr "Cette porte demande les deux plaques. L'or se souvient"
+
+msgid "Ride across. The floor below is not friendly"
+msgstr "Traverse à bord. Le sol en dessous n'est pas accueillant"
+
+msgid "Golden ferry: it keeps moving while you rewind"
+msgstr "Navette dorée : elle continue de bouger pendant que tu rembobines"
+
+msgid "This belt pushes sideways. Steer against it"
+msgstr "Ce tapis pousse sur le côté. Va à contre-courant"
+
+msgid "This one runs against you"
+msgstr "Celui-ci va contre toi"
+
+msgid "Watch the bar, then jump as it passes under you"
+msgstr "Surveille la barre, puis saute quand elle passe sous toi"
+
+msgid "Push the box onto the belt"
+msgstr "Pousse la caisse sur le tapis"
+
+msgid "Box to the right, you on the left plate, then run"
+msgstr "La caisse à droite, toi sur la plaque de gauche, puis cours"
+
+msgid "Jump into the void, then hold Shift before the countdown ends."
+msgstr "Saute dans le vide, puis maintiens Maj avant la fin du compte à rebours."
+
+msgid "Red means danger. Touched the spikes? Rewind."
+msgstr "Le rouge, c'est le danger. Touché les pics ? Rembobine."
+
+msgid "Blue platforms move. Ride them to cross."
+msgstr "Les plateformes bleues bougent. Monte dessus pour traverser."
+
+msgid "Land on the pad, not the spikes"
+msgstr "Atterris sur le tremplin, pas sur les pics"
+
+msgid "Two lanes: hop across when yours fades"
+msgstr "Deux voies : change de côté quand la tienne s'efface"
+
+msgid "Teal blocks come back when you rewind. Gold ones don't wait"
+msgstr "Les blocs turquoise reviennent quand tu rembobines. Les dorés n'attendent pas"
+
+msgid "Too slow? Rewind: the clock winds back with you"
+msgstr "Trop lent ? Rembobine : le chrono recule avec toi"
+
+msgid "Wait on the orange tile for the blue platform. Too early? It breaks: rewind and try again."
+msgstr "Attends la plateforme bleue sur la dalle orange. Trop tôt ? Elle casse : rembobine et réessaie."
+
+msgid "Keep moving: these crumble fast."
+msgstr "Ne t'arrête pas : celles-ci s'effondrent vite."
+
+msgid "Last stretch. Rewind is your safety net."
+msgstr "Dernière ligne droite. Le rembobinage est ton filet de sécurité."
+
+msgid "Rewind while watching both platforms."
+msgstr "Rembobine en regardant les deux plateformes."
+
+msgid "The plate below opens this door. Once you drop down you can't climb back...\n...unless you rewind. Gold objects stay where you leave them."
+msgstr "La plaque en bas ouvre cette porte. Une fois descendu, impossible de remonter...\n...sauf si tu rembobines. Les objets dorés restent là où tu les laisses."
+
+msgid "Stuck down here? Hold Shift to rewind, or press R to go back to the last checkpoint."
+msgstr "Coincé en bas ? Maintiens Maj pour rembobiner, ou appuie sur R pour revenir au dernier point de contrôle."
+
+msgid "This door is GOLD: rewinding won't close it, and it closes very slowly."
+msgstr "Cette porte est DORÉE : rembobiner ne la fermera pas, et elle se ferme très lentement."
+
+msgid "Enemies hide behind pillars. Third person (V) lets you see around you."
+msgstr "Les ennemis se cachent derrière les piliers. La vue à la troisième personne (V) te laisse voir autour de toi."
+
+msgid "Tiny pillars: first person (V) helps you place your feet."
+msgstr "Minuscules piliers : la vue à la première personne (V) t'aide à placer tes pieds."
+
+msgid "One more golden puzzle. Mind the spikes down there."
+msgstr "Encore une énigme dorée. Attention aux pics en bas."
+
+msgid "Ferries slide side to side. Jump when one lines up"
+msgstr "Les navettes glissent d'un côté à l'autre. Saute quand l'une est alignée"
+
+msgid "Lifts go up and down. Step on at the bottom"
+msgstr "Les ascenseurs montent et descendent. Monte quand il est en bas"
+
+msgid "Too slow? Wait for the tiles to grow back, or rewind"
+msgstr "Trop lent ? Attends que les dalles repoussent, ou rembobine"
+
+msgid "Stepping stones over spikes. Don't stop"
+msgstr "Des pierres de gué au-dessus des pics. Ne t'arrête pas"
+
+msgid "This lift is golden: rewinding will not bring it back down"
+msgstr "Cet ascenseur est doré : rembobiner ne le fera pas redescendre"
+
+msgid "Two plates, one box. Stand on the other plate, then run"
+msgstr "Deux plaques, une caisse. Monte sur l'autre plaque, puis cours"
+
+msgid "A gear jams! %d to go. The pendulum speeds up"
+msgstr "Un engrenage se bloque ! Encore %d. Le balancier accélère"
+
+msgid "The Regulator stops. The exit is open"
+msgstr "Le Régulateur s'arrête. La sortie est ouverte"
+
+msgid "The Sentinel cracks and throws you down!"
+msgstr "La Sentinelle se fissure et te projette au sol !"
+
+msgid "Phase %d: the sun speeds up. %d to go"
+msgstr "Phase %d : le soleil accélère. Encore %d"
+
+msgid "The sun sets on the Sentinel. The exit is open"
+msgstr "Le soleil se couche sur la Sentinelle. La sortie est ouverte"
+
+msgid "stopped"
+msgstr "arrêté"
+
+msgid "sunset"
+msgstr "coucher de soleil"
+
+msgid "Checkpoint reached"
+msgstr "Point de contrôle atteint"
+
+msgid "Fly mode: WASD to fly where you look, Space up, Ctrl down, mouse wheel for speed. F4 to land."
+msgstr "Mode vol : ZQSD pour voler où tu regardes, Espace pour monter, Ctrl pour descendre, molette pour la vitesse. F4 pour atterrir."
+
+msgid "Fly mode off"
+msgstr "Mode vol désactivé"
+
+msgid "Third person"
+msgstr "Troisième personne"
+
+msgid "First person"
+msgstr "Première personne"
+
+msgid "Rewind"
+msgstr "Rembobiner"
+
+msgid "Recharging"
+msgstr "Recharge"
+
+msgid "hold %s"
+msgstr "maintiens %s"
+
+msgid "Hold Shift to rewind"
+msgstr "Maintiens Maj pour rembobiner"
+
+msgid "Hold %s to rewind"
+msgstr "Maintiens %s pour rembobiner"
+
+msgid "Rewind recharging"
+msgstr "Rembobinage en recharge"
+
+msgid "Out of rewind"
+msgstr "Plus de rembobinage"
+
+msgid "Back to the last checkpoint in %.1f s"
+msgstr "Retour au dernier point de contrôle dans %.1f s"
+
+msgid "This is the Great Clock."
+msgstr "Voici la Grande Horloge."
+
+msgid "Every day of the world turns on its gears. It lifts the sun at dawn, holds it high at noon, and lets the night fall when the day is done."
+msgstr "Chaque jour du monde tourne sur ses engrenages. Elle lève le soleil à l'aube, le tient haut à midi, et laisse tomber la nuit quand le jour est fini."
+
+msgid "Each hour of the day has a Keeper, who turns its gears. One turn at a time. Never faster."
+msgstr "Chaque heure du jour a un Gardien, qui en tourne les engrenages. Un tour à la fois. Jamais plus vite."
+
+msgid "But the Great Clock was winding down. One day the last night would fall, and no dawn would come after it."
+msgstr "Mais la Grande Horloge ralentissait. Un jour, la dernière nuit tomberait, et aucune aube ne viendrait après elle."
+
+msgid "Someone turned the gears back..."
+msgstr "Quelqu'un a fait tourner les engrenages à l'envers..."
+
+msgid "...and back..."
+msgstr "...encore et encore..."
+
+msgid "...too far."
+msgstr "...trop loin."
+
+msgid "And all across the world, the hands of the Great Clock spun backwards."
+msgstr "Et partout dans le monde, les aiguilles de la Grande Horloge ont tourné à rebours."
+
+msgid "The Great Clock broke. The day shattered into pieces, and the hours drifted apart."
+msgstr "La Grande Horloge s'est brisée. Le jour a volé en éclats, et les heures se sont éloignées les unes des autres."
+
+msgid "The last night never came. But noon never came either."
+msgstr "La dernière nuit n'est jamais venue. Mais midi non plus."
+
+msgid "Deep in the gorge, below the tower, something small was still ticking."
+msgstr "Au fond de la gorge, sous la tour, quelque chose de petit faisait encore tic-tac."
+
+msgid "It was Tick."
+msgstr "C'était Tick."
+
+msgid "Long ago, the Keeper of Dawn built him to look after the Great Clock."
+msgstr "Il y a longtemps, le Gardien de l'Aube l'avait construit pour veiller sur la Grande Horloge."
+
+msgid "Tick oiled its gears, wound its springs, and kept its smallest clocks on time."
+msgstr "Tick huilait ses engrenages, remontait ses ressorts et gardait ses plus petites horloges à l'heure."
+
+msgid "He had no time of his own. Only the key on his back, and whatever the Keeper wound into it."
+msgstr "Il n'avait pas de temps à lui. Seulement la clé dans son dos, et ce que le Gardien y remontait."
+
+msgid "On the day the clock broke, Tick was at the foot of the gears when the lamps went out."
+msgstr "Le jour où l'horloge s'est brisée, Tick était au pied des engrenages quand les lampes se sont éteintes."
+
+msgid "Someone was at the crank, turning it backwards. Tick ran to stop them..."
+msgstr "Quelqu'un tenait la manivelle et la tournait à l'envers. Tick a couru l'arrêter..."
+
+msgid "...too late."
+msgstr "...trop tard."
+
+msgid "A splinter of the Great Clock's spring had struck him, and stayed: three seconds of time, wound up tight."
+msgstr "Un éclat du ressort de la Grande Horloge l'avait frappé, et s'était logé en lui : trois secondes de temps, bien remontées."
+
+msgid "Three seconds isn't much. But it's enough to undo a mistake."
+msgstr "Trois secondes, ce n'est pas grand-chose. Mais c'est assez pour effacer une erreur."
+
+msgid "Up there, the Keepers have sealed their hours away in gold, where time can't touch them."
+msgstr "Là-haut, les Gardiens ont scellé leurs heures dans l'or, là où le temps ne peut pas les atteindre."
+
+msgid "The Keeper of Dawn was never seen again."
+msgstr "On n'a jamais revu le Gardien de l'Aube."
+
+msgid "Someone has to climb back up, mend the Great Clock, and find out who broke it."
+msgstr "Quelqu'un doit remonter là-haut, réparer la Grande Horloge, et découvrir qui l'a brisée."
+
+msgid "Tick was built to keep the clock wound. So off he went."
+msgstr "Tick avait été construit pour garder l'horloge remontée. Alors il s'est mis en route."
+
+msgid "At the end of the gorge, Tick reached the ruined tower: the foot of the Great Clock."
+msgstr "Au bout de la gorge, Tick a atteint la tour en ruine : le pied de la Grande Horloge."
+
+msgid "Inside, the Great Clock's pendulum was still swinging. They called it the Regulator."
+msgstr "À l'intérieur, le balancier de la Grande Horloge oscillait encore. On l'appelait le Régulateur."
+
+msgid "Its beat used to tell each hour when to hand over to the next."
+msgstr "Son battement disait à chaque heure quand passer le relais à la suivante."
+
+msgid "When the clock broke, it lost the count. Ever since, it had beaten out one hour, over and over: dawn, and only dawn."
+msgstr "Quand l'horloge s'est brisée, il a perdu le compte. Depuis, il battait une seule heure, encore et encore : l'aube, et seulement l'aube."
+
+msgid "As long as it swung, the morning could never come."
+msgstr "Tant qu'il oscillait, le matin ne pourrait jamais venir."
+
+msgid "Like the Keepers' hours, it was sealed in gold. Tick's rewind couldn't touch it."
+msgstr "Comme les heures des Gardiens, il était scellé dans l'or. Le rembobinage de Tick ne pouvait pas l'atteindre."
+
+msgid "But its gears ran all the way down to the floor."
+msgstr "Mais ses engrenages descendaient jusqu'au sol."
+
+msgid "Jam them, and the Regulator would have to stop."
+msgstr "En les bloquant, le Régulateur devrait s'arrêter."
+
+msgid "But the Regulator had heard Tick's spring, ticking out of step with its beat..."
+msgstr "Mais le Régulateur avait entendu le ressort de Tick, qui battait à contretemps..."
+
+msgid "With the Regulator stopped, the dawn let go at last, and the sun began to climb."
+msgstr "Le Régulateur arrêté, l'aube a enfin lâché prise, et le soleil a commencé à monter."
+
+msgid "The whole morning flew past in a moment. Its hours had been lost when the day shattered..."
+msgstr "Toute la matinée a filé en un instant. Ses heures s'étaient perdues quand le jour a volé en éclats..."
+
+msgid "...and at noon, the sun stopped."
+msgstr "...et à midi, le soleil s'est arrêté."
+
+msgid "The hour gate had carried Tick on, to the next piece of the broken day still in one piece: High Noon."
+msgstr "La porte des heures avait emmené Tick vers le morceau suivant du jour brisé encore intact : Plein Midi."
+
+msgid "Here, the sun hadn't moved since the clock broke."
+msgstr "Ici, le soleil n'avait pas bougé depuis que l'horloge s'était brisée."
+
+msgid "An hour that never ends had baked the land to sand, and dried every river to dust."
+msgstr "Une heure sans fin avait cuit la terre jusqu'au sable, et séché chaque rivière jusqu'à la poussière."
+
+msgid "And far down the canyon, something was holding the sun in place."
+msgstr "Et tout au fond du canyon, quelque chose retenait le soleil."
+
+msgid "Esc"
+msgstr "Échap"
+
+msgid "Skip"
+msgstr "Passer"
+
+msgid "Space"
+msgstr "Espace"
+
+msgid "Shift"
+msgstr "Maj"
+
+msgid "Enter"
+msgstr "Entrée"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Backspace"
+msgstr "Retour arrière"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "LMB"
+msgstr "Clic G"
+
+msgid "RMB"
+msgstr "Clic D"
+
+msgid "Wheel"
+msgstr "Molette"
+
+msgid "Hold + wheel"
+msgstr "Maintien + molette"
+
+msgid "Arrows"
+msgstr "Flèches"
+
+msgid "PgUp PgDn"
+msgstr "PgPréc PgSuiv"
+
+msgid "Ctrl Z"
+msgstr "Ctrl Z"
+
+msgid "Ctrl D"
+msgstr "Ctrl D"
+
+msgid "Drag empty"
+msgstr "Glisser à vide"
+
+msgid "A 3D platformer about three seconds"
+msgstr "Un jeu de plateforme 3D sur trois secondes"
+
+msgid "Play"
+msgstr "Jouer"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Level select"
+msgstr "Choix du niveau"
+
+msgid "Level editor"
+msgstr "Éditeur de niveaux"
+
+msgid "LEVEL EDITOR  ·  BEAT THE GAME TO UNLOCK"
+msgstr "ÉDITEUR DE NIVEAUX  ·  FINIS LE JEU POUR LE DÉBLOQUER"
+
+msgid "Community levels"
+msgstr "Niveaux de la communauté"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "Navigate"
+msgstr "Naviguer"
+
+msgid "Select"
+msgstr "Choisir"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "‹  BACK"
+msgstr "‹  RETOUR"
+
+msgid "Save editor"
+msgstr "Éditeur de sauvegarde"
+
+msgid "completed"
+msgstr "terminés"
+
+msgid "total best time"
+msgstr "meilleur temps total"
+
+msgid "best time"
+msgstr "meilleur temps"
+
+msgid "World"
+msgstr "Monde"
+
+msgid "Walk"
+msgstr "Marcher"
+
+msgid "Completed"
+msgstr "Terminé"
+
+msgid "Not beaten yet"
+msgstr "Pas encore terminé"
+
+msgid "Locked"
+msgstr "Verrouillé"
+
+msgid "WORLD %d"
+msgstr "MONDE %d"
+
+msgid "Paused"
+msgstr "Pause"
+
+msgid "Test room"
+msgstr "Salle de test"
+
+msgid "Resume"
+msgstr "Reprendre"
+
+msgid "Last checkpoint"
+msgstr "Dernier point de contrôle"
+
+msgid "Restart level"
+msgstr "Recommencer le niveau"
+
+msgid "Controls"
+msgstr "Commandes"
+
+msgid "Move"
+msgstr "Se déplacer"
+
+msgid "Jump"
+msgstr "Sauter"
+
+msgid "Switch camera"
+msgstr "Changer de vue"
+
+msgid "Gold objects are time-immune: they keep moving while you rewind"
+msgstr "Les objets dorés échappent au temps : ils continuent de bouger pendant que tu rembobines"
+
+msgid "Level complete"
+msgstr "Niveau terminé"
+
+msgid "your time"
+msgstr "ton temps"
+
+msgid "Not saved"
+msgstr "Non enregistré"
+
+msgid "flown in debug mode"
+msgstr "vol en mode débogage"
+
+msgid "New best"
+msgstr "Nouveau record"
+
+msgid "previous record beaten"
+msgstr "ancien record battu"
+
+msgid "Next world"
+msgstr "Monde suivant"
+
+msgid "Next level"
+msgstr "Niveau suivant"
+
+msgid "Retry"
+msgstr "Recommencer"
+
+msgid "Changes save automatically"
+msgstr "Les changements sont enregistrés automatiquement"
+
+msgid "Reset to defaults"
+msgstr "Valeurs par défaut"
+
+msgid "Gameplay"
+msgstr "Jeu"
+
+msgid "Mouse sensitivity"
+msgstr "Sensibilité de la souris"
+
+msgid "Field of view"
+msgstr "Champ de vision"
+
+msgid "Starting camera"
+msgstr "Vue de départ"
+
+msgid "Invert mouse Y"
+msgstr "Inverser l'axe Y de la souris"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Save data"
+msgstr "Sauvegarde"
+
+msgid "%d of %d levels completed"
+msgstr "%d niveaux terminés sur %d"
+
+msgid "Clear save"
+msgstr "Effacer"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Master volume"
+msgstr "Volume général"
+
+msgid "Music"
+msgstr "Musique"
+
+msgid "Sound effects"
+msgstr "Effets sonores"
+
+msgid "Video"
+msgstr "Vidéo"
+
+msgid "Fullscreen"
+msgstr "Plein écran"
+
+msgid "V-Sync"
+msgstr "V-Sync"
+
+msgid "Key bindings"
+msgstr "Touches"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Click a key, then press the new one"
+msgstr "Clique sur une touche, puis appuie sur la nouvelle"
+
+msgid "Press again"
+msgstr "Appuie encore"
+
+msgid "Block"
+msgstr "Bloc"
+
+msgid "Stone block"
+msgstr "Bloc de pierre"
+
+msgid "Wall"
+msgstr "Mur"
+
+msgid "Crumbling tile"
+msgstr "Dalle friable"
+
+msgid "Moving platform"
+msgstr "Plateforme mobile"
+
+msgid "Gold lift"
+msgstr "Ascenseur doré"
+
+msgid "Blinking block"
+msgstr "Bloc clignotant"
+
+msgid "Box"
+msgstr "Caisse"
+
+msgid "Gold box"
+msgstr "Caisse dorée"
+
+msgid "Spikes"
+msgstr "Pics"
+
+msgid "Spring pad"
+msgstr "Tremplin"
+
+msgid "Sweeper"
+msgstr "Balayeur"
+
+msgid "Patrol"
+msgstr "Patrouilleur"
+
+msgid "Checkpoint"
+msgstr "Point de contrôle"
+
+msgid "Start"
+msgstr "Départ"
+
+msgid "Exit"
+msgstr "Sortie"
+
+msgid "Distance"
+msgstr "Distance"
+
+msgid "Trip time"
+msgstr "Durée du trajet"
+
+msgid "Head start"
+msgstr "Avance"
+
+msgid "Width"
+msgstr "Largeur"
+
+msgid "Depth"
+msgstr "Profondeur"
+
+msgid "Solid for"
+msgstr "Solide pendant"
+
+msgid "Gone for"
+msgstr "Absent pendant"
+
+msgid "Falls after"
+msgstr "Tombe après"
+
+msgid "Comes back after (0 = never)"
+msgstr "Revient après (0 = jamais)"
+
+msgid "Speed"
+msgstr "Vitesse"
+
+msgid "Length"
+msgstr "Longueur"
+
+msgid "Arm length"
+msgstr "Longueur du bras"
+
+msgid "Starting angle"
+msgstr "Angle de départ"
+
+msgid "Arm on both sides"
+msgstr "Bras des deux côtés"
+
+msgid "Launch power"
+msgstr "Puissance"
+
+msgid "Patrol distance"
+msgstr "Distance de patrouille"
+
+msgid "New level"
+msgstr "Nouveau niveau"
+
+msgid "Place the start first"
+msgstr "Place d'abord le départ"
+
+msgid "Place the exit first"
+msgstr "Place d'abord la sortie"
+
+msgid "Custom level"
+msgstr "Niveau perso"
+
+msgid "The room ended while you were testing. Your copy is in your levels"
+msgstr "Le salon s'est terminé pendant ton test. Ta copie est dans tes niveaux"
+
+msgid "Nothing of yours to undo"
+msgstr "Rien de toi à annuler"
+
+msgid "Nothing to undo"
+msgstr "Rien à annuler"
+
+msgid "The start and the exit aren't copied: there's only one of each"
+msgstr "Le départ et la sortie ne sont pas copiés : il n'y en a qu'un de chaque"
+
+msgid "Drag any of them to move them all. Shift+click adds or takes out one."
+msgstr "Fais glisser l'un d'eux pour tous les déplacer. Maj+clic en ajoute ou en retire un."
+
+msgid "Turn"
+msgstr "Tourner"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "There's only one %s"
+msgstr "Il ne peut y avoir qu'un « %s »"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Place"
+msgstr "Placer"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Place / drag a block"
+msgstr "Placer / tracer un bloc"
+
+msgid "Erase · hold to look"
+msgstr "Effacer · maintenir pour regarder"
+
+msgid "Fly"
+msgstr "Voler"
+
+msgid "Height"
+msgstr "Hauteur"
+
+msgid "Height of block"
+msgstr "Hauteur du bloc"
+
+msgid "Block height"
+msgstr "Taille du bloc"
+
+msgid "Leave room"
+msgstr "Quitter le salon"
+
+msgid "Levels"
+msgstr "Niveaux"
+
+msgid "Select · drag"
+msgstr "Choisir · glisser"
+
+msgid "Box select"
+msgstr "Sélection par zone"
+
+msgid "Up / down"
+msgstr "Monter / descendre"
+
+msgid "Look"
+msgstr "Regarder"
+
+msgid "Let go"
+msgstr "Lâcher"
+
+msgid "Click something in the level to select it, then drag it to move it. Drag a box over empty space to select several (Shift adds to what's selected)."
+msgstr "Clique sur un élément du niveau pour le choisir, puis fais-le glisser pour le déplacer. Trace une zone dans le vide pour en choisir plusieurs (Maj ajoute à la sélection)."
+
+msgid "Style"
+msgstr "Style"
+
+msgid "Towards you"
+msgstr "Vers toi"
+
+msgid "towards you"
+msgstr "vers toi"
+
+msgid "Away"
+msgstr "En avant"
+
+msgid "Right"
+msgstr "Droite"
+
+msgid "Left"
+msgstr "Gauche"
+
+msgid "Up"
+msgstr "Haut"
+
+msgid "Down"
+msgstr "Bas"
+
+msgid "Facing"
+msgstr "Orientation"
+
+msgid "away"
+msgstr "en avant"
+
+msgid "right"
+msgstr "à droite"
+
+msgid "left"
+msgstr "à gauche"
+
+msgid "up"
+msgstr "vers le haut"
+
+msgid "down"
+msgstr "vers le bas"
+
+msgid "x %.1f  ·  z %.1f  ·  height %+.1f m"
+msgstr "x %.1f  ·  z %.1f  ·  hauteur %+.1f m"
+
+msgid ", %d m tall"
+msgstr ", %d m de haut"
+
+msgid ", facing %s"
+msgstr ", orienté %s"
+
+msgid "cleared"
+msgstr "réussi"
+
+msgid "not cleared yet"
+msgstr "pas encore réussi"
+
+msgid "height %+.1f m"
+msgstr "hauteur %+.1f m"
+
+msgid "Untitled"
+msgstr "Sans titre"
+
+msgid "Room code"
+msgstr "Code du salon"
+
+msgid "Code copied"
+msgstr "Code copié"
+
+msgid "Close room"
+msgstr "Fermer le salon"
+
+msgid "  · host"
+msgstr "  · hôte"
+
+msgid "  · you"
+msgstr "  · toi"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Room for %d more"
+msgstr "Encore %d places"
+
+msgid "Press again to close the room for everyone"
+msgstr "Appuie encore pour fermer le salon pour tout le monde"
+
+msgid "Press again to leave the room"
+msgstr "Appuie encore pour quitter le salon"
+
+msgid ". Your copy is in your levels"
+msgstr ". Ta copie est dans tes niveaux"
+
+msgid "Sign in to upload"
+msgstr "Connecte-toi pour publier"
+
+msgid "Build your own levels"
+msgstr "Crée tes propres niveaux"
+
+msgid "Build together"
+msgstr "Construire ensemble"
+
+msgid "No levels yet. Make one with New level."
+msgstr "Pas encore de niveau. Crées-en un avec Nouveau niveau."
+
+msgid "cleared in %s"
+msgstr "réussi en %s"
+
+msgid "online"
+msgstr "en ligne"
+
+msgid "Upload"
+msgstr "Publier"
+
+msgid "UPLOADED"
+msgstr "PUBLIÉ"
+
+msgid "To change it online: remove it on the community page, then upload again"
+msgstr "Pour le modifier en ligne : retire-le sur la page de la communauté, puis publie-le à nouveau"
+
+msgid "Finish a test run of this version first (Play, or Test in the editor)"
+msgstr "Termine d'abord un essai de cette version (Jouer, ou Tester dans l'éditeur)"
+
+msgid "Sure?"
+msgstr "Sûr ?"
+
+msgid "\"%s\" deleted"
+msgstr "« %s » supprimé"
+
+msgid "Uploading…"
+msgstr "Publication…"
+
+msgid "Uploaded! It's on the community page now"
+msgstr "Publié ! Il est maintenant sur la page de la communauté"
+
+msgid "Signed in as %s"
+msgstr "Connecté en tant que %s"
+
+msgid "Create account"
+msgstr "Créer un compte"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Delete my account"
+msgstr "Supprimer mon compte"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Online levels aren't set up in this copy of the game yet. FIREBASE_SETUP.md explains how."
+msgstr "Les niveaux en ligne ne sont pas encore configurés dans cette copie du jeu. FIREBASE_SETUP.md explique comment faire."
+
+msgid "The Terms of Use or the Privacy Policy are new or have changed. Accept them to use the online features."
+msgstr "Les Conditions d'utilisation ou la Politique de confidentialité sont nouvelles ou ont changé. Accepte-les pour utiliser les fonctions en ligne."
+
+msgid "I agree with the [url=terms]Terms of Use[/url] and the [url=privacy]Privacy Policy[/url]"
+msgstr "J'accepte les [url=terms]Conditions d'utilisation[/url] et la [url=privacy]Politique de confidentialité[/url]"
+
+msgid "Accept"
+msgstr "Accepter"
+
+msgid "Tick the box first"
+msgstr "Coche d'abord la case"
+
+msgid "Thanks: accepted"
+msgstr "Merci : accepté"
+
+msgid "Email confirmed: you can upload levels"
+msgstr "E-mail confirmé : tu peux publier des niveaux"
+
+msgid "Confirm your email to upload: open the link in the email we sent you, then press the button below."
+msgstr "Confirme ton e-mail pour publier : ouvre le lien dans l'e-mail qu'on t'a envoyé, puis appuie sur le bouton ci-dessous."
+
+msgid "I've confirmed it"
+msgstr "C'est confirmé"
+
+msgid "Send the email again"
+msgstr "Renvoyer l'e-mail"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Name others will see (3 to 20 letters)"
+msgstr "Nom visible par les autres (3 à 20 lettres)"
+
+msgid "I'm at least 15, or 13 with parental consent"
+msgstr "J'ai au moins 15 ans, ou 13 ans avec l'accord d'un parent"
+
+msgid "By creating an account, I agree with the [url=terms]Terms of Use[/url] and the [url=privacy]Privacy Policy[/url]"
+msgstr "En créant un compte, j'accepte les [url=terms]Conditions d'utilisation[/url] et la [url=privacy]Politique de confidentialité[/url]"
+
+msgid "Account made. Check your email for the link that confirms it."
+msgstr "Compte créé. Regarde tes e-mails pour le lien de confirmation."
+
+msgid "Signed in"
+msgstr "Connecté"
+
+msgid "I already have an account"
+msgstr "J'ai déjà un compte"
+
+msgid "Create an account"
+msgstr "Créer un compte"
+
+msgid "Forgot your password?"
+msgstr "Mot de passe oublié ?"
+
+msgid "If that email has an account, a link to set a new password is on its way"
+msgstr "Si cet e-mail a un compte, un lien pour choisir un nouveau mot de passe est en route"
+
+msgid "You must be at least 15, or 13 with parental consent"
+msgstr "Tu dois avoir au moins 15 ans, ou 13 ans avec l'accord d'un parent"
+
+msgid "Terms of Use"
+msgstr "Conditions d'utilisation"
+
+msgid "Privacy Policy"
+msgstr "Politique de confidentialité"
+
+msgid "Password, to delete your account"
+msgstr "Mot de passe, pour supprimer ton compte"
+
+msgid "Press again: delete everything for good"
+msgstr "Appuie encore : tout supprimer définitivement"
+
+msgid "Type your password first"
+msgstr "Tape d'abord ton mot de passe"
+
+msgid "This deletes your account, your uploaded levels and your reports. It can't be undone. Your levels stay on this computer."
+msgstr "Cela supprime ton compte, tes niveaux publiés et tes signalements. C'est définitif. Tes niveaux restent sur cet ordinateur."
+
+msgid "Your account and its data are deleted"
+msgstr "Ton compte et ses données sont supprimés"
+
+msgid "One moment…"
+msgstr "Un instant…"
+
+msgid "Not confirmed yet. Open the link in the email (check the spam folder too)"
+msgstr "Pas encore confirmé. Ouvre le lien dans l'e-mail (regarde aussi dans les spams)"
+
+msgid "Sent. Check your email (and the spam folder)"
+msgstr "Envoyé. Regarde tes e-mails (et les spams)"
+
+msgid "Signed out"
+msgstr "Déconnecté"
+
+msgid "Up to %d players build one level at the same time. Everyone keeps a copy in their own levels."
+msgstr "Jusqu'à %d joueurs construisent un niveau en même temps. Chacun en garde une copie dans ses niveaux."
+
+msgid "Online building isn't set up in this copy of the game yet. FIREBASE_SETUP.md explains how."
+msgstr "La construction en ligne n'est pas encore configurée dans cette copie du jeu. FIREBASE_SETUP.md explique comment faire."
+
+msgid "You need an account to build with others (the same one as for uploading)."
+msgstr "Il te faut un compte pour construire avec d'autres (le même que pour publier)."
+
+msgid "Back to room %s"
+msgstr "Retour au salon %s"
+
+msgid "Host a room"
+msgstr "Ouvrir un salon"
+
+msgid "Host"
+msgstr "Ouvrir"
+
+msgid "No levels yet: make one first"
+msgstr "Pas encore de niveau : crées-en un d'abord"
+
+msgid "Join a room"
+msgstr "Rejoindre un salon"
+
+msgid "Join"
+msgstr "Rejoindre"
+
+msgid "Opening a room…"
+msgstr "Ouverture du salon…"
+
+msgid "Joining…"
+msgstr "Connexion…"
+
+msgid "Levels made by players"
+msgstr "Des niveaux créés par les joueurs"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "No levels yet. Make one in the level editor and upload it!"
+msgstr "Pas encore de niveau. Crées-en un dans l'éditeur et publie-le !"
+
+msgid "by %s · %s · cleared in %s"
+msgstr "par %s · %s · réussi en %s"
+
+msgid "Report"
+msgstr "Signaler"
+
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+msgid "Reported. Thanks"
+msgstr "Signalé. Merci"
+
+msgid "Removed"
+msgstr "Retiré"
+
+msgid "Tick the box to accept the Terms of Use and the Privacy Policy"
+msgstr "Coche la case pour accepter les Conditions d'utilisation et la Politique de confidentialité"
+
+msgid "Pick a name of 3 to 20 letters"
+msgstr "Choisis un nom de 3 à 20 lettres"
+
+msgid "Sign in first"
+msgstr "Connecte-toi d'abord"
+
+msgid "That account doesn't exist any more"
+msgstr "Ce compte n'existe plus"
+
+msgid "Finish a test run of this version of the level first"
+msgstr "Termine d'abord un essai de cette version du niveau"
+
+msgid "Accept the Terms of Use and the Privacy Policy first (on the Account page)"
+msgstr "Accepte d'abord les Conditions d'utilisation et la Politique de confidentialité (sur la page Compte)"
+
+msgid "Confirm your email address first: open the link in the email we sent"
+msgstr "Confirme d'abord ton adresse e-mail : ouvre le lien dans l'e-mail qu'on t'a envoyé"
+
+msgid "Sign in again"
+msgstr "Reconnecte-toi"
+
+msgid "You can upload %d levels an hour. The next one in %d min"
+msgstr "Tu peux publier %d niveaux par heure. Le prochain dans %d min"
+
+msgid "The server refused the upload (the limit is %d an hour, and the email must be confirmed)"
+msgstr "Le serveur a refusé la publication (la limite est de %d par heure, et l'e-mail doit être confirmé)"
+
+msgid "That level doesn't exist"
+msgstr "Ce niveau n'existe pas"
+
+msgid "That level isn't online any more"
+msgstr "Ce niveau n'est plus en ligne"
+
+msgid "That level is broken and can't be played"
+msgstr "Ce niveau est cassé et ne peut pas être joué"
+
+msgid "You've already reported this level"
+msgstr "Tu as déjà signalé ce niveau"
+
+msgid "Please sign in again"
+msgstr "Reconnecte-toi, s'il te plaît"
+
+msgid "Couldn't reach the server"
+msgstr "Impossible de joindre le serveur"
+
+msgid "No connection to the server. Are you online?"
+msgstr "Pas de connexion au serveur. Es-tu connecté à Internet ?"
+
+msgid "There's already an account with that email"
+msgstr "Il existe déjà un compte avec cet e-mail"
+
+msgid "That email address doesn't look right"
+msgstr "Cette adresse e-mail ne semble pas correcte"
+
+msgid "The password needs at least 6 characters"
+msgstr "Le mot de passe doit faire au moins 6 caractères"
+
+msgid "Type a password"
+msgstr "Tape un mot de passe"
+
+msgid "Wrong email or password"
+msgstr "E-mail ou mot de passe incorrect"
+
+msgid "This account has been switched off"
+msgstr "Ce compte a été désactivé"
+
+msgid "Too many tries. Wait a few minutes"
+msgstr "Trop d'essais. Attends quelques minutes"
+
+msgid "Email accounts aren't switched on in the Firebase project"
+msgstr "Les comptes par e-mail ne sont pas activés dans le projet Firebase"
+
+msgid "Today's free online allowance is used up. It comes back tomorrow"
+msgstr "Le quota gratuit du jour est épuisé. Il revient demain"
+
+msgid "Not allowed"
+msgstr "Non autorisé"
+
+msgid "Not found"
+msgstr "Introuvable"
+
+msgid "The server said no (%d)"
+msgstr "Le serveur a refusé (%d)"
+
+msgid "Online levels aren't set up in this copy of the game (see FIREBASE_SETUP.md)"
+msgstr "Les niveaux en ligne ne sont pas configurés dans cette copie du jeu (voir FIREBASE_SETUP.md)"
+
+msgid "This level is too big to share"
+msgstr "Ce niveau est trop grand pour être partagé"
+
+msgid "Couldn't open a room. Try again"
+msgstr "Impossible d'ouvrir un salon. Réessaie"
+
+msgid "A room code is %d letters and digits"
+msgstr "Un code de salon fait %d lettres et chiffres"
+
+msgid "No room with that code, or it's full (%d players at most)"
+msgstr "Aucun salon avec ce code, ou il est plein (%d joueurs au plus)"
+
+msgid "Shared level"
+msgstr "Niveau partagé"
+
+msgid "Only the host can remove players"
+msgstr "Seul l'hôte peut retirer des joueurs"
+
+msgid "The room was closed, or the host removed you"
+msgstr "Le salon a été fermé, ou l'hôte t'a retiré"
+
+msgid "The host removed you from the room"
+msgstr "L'hôte t'a retiré du salon"
+
+msgid "The server refused (the email must be confirmed)"
+msgstr "Le serveur a refusé (l'e-mail doit être confirmé)"
+
+msgid "%d block"
+msgid_plural "%d blocks"
+msgstr[0] "%d bloc"
+msgstr[1] "%d blocs"
+
+msgid "%d thing"
+msgid_plural "%d things"
+msgstr[0] "%d objet"
+msgstr[1] "%d objets"
+
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] "%d sélectionné"
+msgstr[1] "%d sélectionnés"
+
+msgid "Test Room"
+msgstr "Salle de test"

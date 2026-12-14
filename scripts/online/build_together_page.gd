@@ -28,7 +28,7 @@ func _ready() -> void:
 	add_child(col)
 	col.add_child(UIStyle.caption("Level editor"))
 	col.add_child(UIStyle.heading("Build together", 44))
-	var intro := UIStyle.label("Up to %d players build one level at the same time. Everyone keeps a copy in their own levels." \
+	var intro := UIStyle.label(tr("Up to %d players build one level at the same time. Everyone keeps a copy in their own levels.") \
 			% BuildRoom.MAX_PLAYERS, "body", 16, UIStyle.MUTED)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.custom_minimum_size = Vector2(620, 0)
@@ -64,7 +64,7 @@ func _show() -> void:
 		_body.add_child(_wide("Sign in", _open_account))
 		return
 	if Online.room != null and Online.room.active:
-		_body.add_child(_wide("Back to room %s" % Online.room.code, _enter))
+		_body.add_child(_wide(tr("Back to room %s") % Online.room.code, _enter))
 		return
 
 	# Host: one of your levels.
@@ -104,7 +104,7 @@ func _show() -> void:
 	_code.text_submitted.connect(func(_t): _join())
 	join_row.add_child(_code)
 	join_row.add_child(_small("Join", _join))
-	_say("Signed in as %s" % Online.account_name, UIStyle.DIM)
+	_say(tr("Signed in as %s") % Online.account_name, UIStyle.DIM)
 
 
 func _host() -> void:

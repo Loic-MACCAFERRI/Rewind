@@ -109,7 +109,26 @@ func _gameplay_card() -> void:
 	cam.add_child(seg)
 	v.add_child(cam)
 	_toggle(v, "Invert mouse Y", Settings.invert_y, func(on): Settings.invert_y = on)
+	_language_row(v)
 	_save_section(v)
+
+
+## Language: Auto (the computer's), English or Français. The names of the
+## languages are written in their own language, so you can always find yours.
+func _language_row(v: VBoxContainer) -> void:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(UIStyle.label("Language", "body", 16))
+	var choices := ["", "en", "fr"]
+	var seg := UISegmented.make(["Auto", "English", "Français"], maxi(choices.find(Settings.language), 0))
+	seg.selected.connect(func(i):
+		Settings.language = choices[i]
+		Settings.apply()
+		# Labels change language by themselves; text made in code (with
+		# numbers in it) is made again by rebuilding the page.
+		_build.call_deferred())
+	row.add_child(seg)
+	v.add_child(row)
 
 
 ## "Save data": how much progress there is, and a button to erase it.
@@ -122,7 +141,7 @@ func _save_section(v: VBoxContainer) -> void:
 	v.add_child(UIStyle.caption("Save data"))
 	var row := HBoxContainer.new()
 	var done := GameState.best_times.size()
-	var info := UIStyle.label("%d of %d levels completed" % [done, GameState.LEVELS.size()], "body", 15, UIStyle.MUTED)
+	var info := UIStyle.label(tr("%d of %d levels completed") % [done, GameState.LEVELS.size()], "body", 15, UIStyle.MUTED)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(info)

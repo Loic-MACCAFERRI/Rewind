@@ -10,11 +10,14 @@ extends Button
 
 var _marker: Control
 var _key: UIKeycap
+var _source := ""         ## the text as written in the code (English), before translating
 
 
 static func make(text: String, on_press: Callable, variant := "menu", key := "") -> UIMenuButton:
 	var b := UIMenuButton.new()
-	b.text = text.to_upper()
+	b._source = text
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # done by hand, below
+	b._show_text()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -65,6 +68,8 @@ func _on_focus(on: bool) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _source != "":
+		_show_text()                      # the language was changed in the settings
 	# Keep the keycap pinned to the right edge whatever the button's width.
 	if what == NOTIFICATION_RESIZED and _key:
 		_key.position = Vector2(size.x - _key.get_combined_minimum_size().x - 16,
@@ -76,3 +81,9 @@ class _Marker extends Control:
 	func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(11, 7), Vector2(0, 14)]),
 				UIStyle.ON_ACCENT)
+
+
+## Buttons have no "uppercase" setting: translate, then make it capitals.
+func _show_text() -> void:
+	text = tr(_source).to_upper()
+

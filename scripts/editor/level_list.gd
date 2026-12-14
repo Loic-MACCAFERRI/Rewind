@@ -96,15 +96,18 @@ func _row(data: Dictionary) -> Control:
 	text.add_theme_constant_override("separation", 0)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(text)
-	text.add_child(UIStyle.label(String(data.name), "body_bold", 18))
+	var title := UIStyle.label(String(data.name), "body_bold", 18)
+	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED    # the maker's own words
+	text.add_child(title)
 	var world: Dictionary = GameState.WORLDS[clampi(int(data.get("world", 0)), 0, GameState.WORLDS.size() - 1)]
 	# Cleared = finished in this exact version (CustomLevels.is_cleared): only
 	# then can it be uploaded.
-	var cleared := "cleared in %s" % UIStyle.time_text(CustomLevels.clear_time(data)) \
-			if CustomLevels.is_cleared(data) else "not cleared yet"
-	var online := " · online" if data.has("online_id") else ""
-	text.add_child(UIStyle.caption("%s · %d blocks, %d things · %s%s" % [
-		world.name, data.blocks.size(), data.items.size(), cleared, online]))
+	var cleared := tr("cleared in %s") % UIStyle.time_text(CustomLevels.clear_time(data)) \
+			if CustomLevels.is_cleared(data) else tr("not cleared yet")
+	var online := " · " + tr("online") if data.has("online_id") else ""
+	text.add_child(UIStyle.caption("%s · %s, %s · %s%s" % [tr(world.name),
+		UIStyle.count(data.blocks.size(), "%d block", "%d blocks"),
+		UIStyle.count(data.items.size(), "%d thing", "%d things"), cleared, online]))
 	h.add_child(_small("Edit", func(): _edit(data)))
 	var play := _small("Play", func(): _play(data))
 	play.disabled = CustomLevels.problem(data) != ""
@@ -133,7 +136,7 @@ func _undo_row() -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	panel.add_child(h)
-	var text := UIStyle.label("\"%s\" deleted" % String(_deleted.name), "body", 17, UIStyle.MUTED)
+	var text := UIStyle.label(tr("\"%s\" deleted") % String(_deleted.name), "body", 17, UIStyle.MUTED)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	h.add_child(text)
@@ -183,7 +186,7 @@ func _open_account() -> void:
 
 
 func _show_account() -> void:
-	_account.text = ("Signed in as %s" % Online.account_name) if Online.signed_in() else "Sign in to upload"
+	_account.text = (tr("Signed in as %s") % Online.account_name) if Online.signed_in() else tr("Sign in to upload")
 
 
 func _say(text: String, color: Color) -> void:

@@ -54,10 +54,10 @@ func _actions_panel() -> Control:
 	head.add_child(UIStyle.heading("Paused", 44))
 	v.add_child(head)
 
-	var where := "%s · %s · %s" % [GameState.level_label(), GameState.level_name("Test room"),
+	var where := "%s · %s · %s" % [GameState.level_label(), GameState.level_name(tr("Test room")),
 			UIStyle.time_text(GameState.run_time)]
 	if GameState.current_level < 0:
-		where = "%s · %s" % [GameState.level_name("Test room"), UIStyle.time_text(GameState.run_time)]
+		where = "%s · %s" % [GameState.level_name(tr("Test room")), UIStyle.time_text(GameState.run_time)]
 	v.add_child(UIStyle.label(where, "body", 15, UIStyle.MUTED))
 
 	var gap := Control.new()
@@ -84,7 +84,7 @@ func _controls_panel() -> Control:
 	v.add_child(UIStyle.caption("Controls"))
 	_control_row(v, "Move", UIStyle.move_keys())
 	_control_row(v, "Jump", UIStyle.key_for("jump"))
-	_control_row(v, "Rewind", "hold " + UIStyle.key_for("rewind"), true)
+	_control_row(v, "Rewind", tr("hold %s") % UIStyle.key_for("rewind"), true)
 	_control_row(v, "Switch camera", UIStyle.key_for("toggle_view"))
 	_control_row(v, "Last checkpoint", UIStyle.key_for("respawn"))
 	_control_row(v, "Restart level", UIStyle.key_for("restart"))
