@@ -28,6 +28,15 @@ var _push_sound_cd := 0.0
 ## it down until it lands. It's part of the rewind snapshot (_rewind_capture),
 ## so a box rewound back into the air flies on the same way when time resumes.
 var _flying := false
+## 1 = full size, less = squashed flat (by the Foreman's hammer): the box is
+## that fraction of its height, standing on the same floor. It's part of the
+## rewind snapshot, so rewinding a crushed box makes it grow back.
+var squash := 1.0:
+	set(v):
+		squash = v
+		if is_inside_tree():
+			_apply_squash()
+var _shape: BoxShape3D
 
 
 func _ready() -> void:
@@ -46,10 +55,20 @@ func _build() -> void:
 	mesh.position.y = size * 0.5
 	var immune: bool = has_node("Rewindable") and $Rewindable.time_immune
 	mesh.material_override = MAT_GOLD if immune else MAT_BLUE
-	var shape := BoxShape3D.new()
-	shape.size = Vector3.ONE * (size - 0.02)
-	$CollisionShape3D.shape = shape
-	$CollisionShape3D.position.y = size * 0.5
+	_shape = BoxShape3D.new()
+	$CollisionShape3D.shape = _shape
+	_apply_squash()
+
+
+## Mesh and collision at `squash` of the full height, still sitting on the floor.
+func _apply_squash() -> void:
+	if _shape == null:
+		return
+	var mesh := $Mesh as MeshInstance3D
+	mesh.scale.y = squash
+	mesh.position.y = size * 0.5 * squash
+	_shape.size = Vector3(size - 0.02, (size - 0.02) * squash, size - 0.02)
+	$CollisionShape3D.position.y = size * 0.5 * squash
 
 
 ## Called by the player every frame it walks into us.
@@ -70,11 +89,13 @@ func is_flying() -> bool:
 
 
 func _rewind_capture() -> Dictionary:
-	return {"fly": _flying}
+	return {"fly": _flying, "sq": squash}
 
 
 func _rewind_apply(s: Dictionary) -> void:
 	_flying = s.fly
+	if s.sq != squash:
+		squash = s.sq
 
 
 func _physics_process(delta: float) -> void:

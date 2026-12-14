@@ -317,7 +317,8 @@ the world can. Each boss undoes your attack, and you rewind its move to land the
 the Regulator's gear spits your box out, and rewinding flies the box back against its
 teeth; the Sentinel holds its sun, and rewinding drags the sun backwards over its
 hour; the Warden swallows the crystal's light, and rewinding to before the swallow
-tears the light back out. In code, each boss checks for its hit *while*
+tears the light back out; the Foreman's hammer crushes your crate flat, and rewinding
+while the hammer is still down makes the crate spring back and crack it. In code, each boss checks for its hit *while*
 `TimeManager.is_rewinding` (in the other levels, objects mostly sit still then). Boss levels were added after all 30 levels existed,
 so they sit at the **end** of `GameState.LEVELS` (old saves stay valid) but are
 **played** as the 6th level of their world: `GameState.play_order` gives the real
@@ -1078,6 +1079,26 @@ accept it in their `plates` list without any change.
 18. **Assembly Line**: belts deliver boxes to plates; in room 2 you are the second weight.
 19. **Gearbox**: a sweeper riding a belt, a belt against you with a sweeper on it, two sideways belts.
 20. **Overtime**: a **gold sweeper**, a box-on-a-belt door, a gold sweeper on a fast belt.
+
+**4-B. Boss: The Foreman** (`level_34`, `scripts/bosses/foreman.gd`): a foundry floor
+   over molten metal, with a rail all round. The Foreman, a hulking iron smith with a
+   furnace for a chest, holds a giant **gold hammer** over an anvil. A crate drops from a
+   chute onto a belt that runs *away* from the anvil: push it up the belt, against it.
+   The hammer has a rhythm: it rests, winds up (the anvil's rim glows red), **slams**,
+   stays down 1.6 s, then lifts. Tick on the anvil is crushed; a crate is squashed
+   flat. When the hammer lifts, the flat crate is gold, it slides away, and a new one
+   comes down the chute. But **rewind while the hammer is down**: the crate grows back
+   (how flat it is, `PushableBox.squash`, is in its rewind snapshot), the gold hammer
+   can't go back with it, and the crate springs up inside the shut press: one hit.
+   Each hit makes the slams quicker and the belt faster and starts a **gold sweeper**
+   (two in the last phase). Gold doesn't rewind, so after a rewind the sweepers are
+   not where they were. After three hits the hammer shatters, the furnace goes cold,
+   the Foreman sinks to its knees, the machine stops and the exit rises.
+   - **The hit check** (`_check_sprung`) runs only while rewinding, and only while the
+     hammer is down on the crate it crushed (`_crushed`) and that crate is back above
+     60 % of its height.
+   - **Squashing** (`PushableBox.squash`) scales the mesh and the collision box down
+     towards the floor, so the crate stays standing on the same spot.
 
 **World 5, Skyward** (high, bright morning): springs and phase blocks.
 

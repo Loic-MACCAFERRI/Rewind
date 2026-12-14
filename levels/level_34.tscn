@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_4_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/foreman.tscn" id="scn_foreman"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "The Foreman"
+kill_y = -15
+intro_hint = "Push a crate up the belt onto the anvil, and let the hammer crush it.\nThen rewind while the hammer is down: the crate springs back and cracks it."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.2868, 0.4967, 0, 0.866, 0.5, -0.5736, -0.4096, 0.7094, 0, 20, 0)
+light_color = Color(1, 0.72, 0.48, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 8.5)
+
+[node name="Goal" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 7)
+
+[node name="Foreman" parent="Objects" instance=ExtResource("scn_foreman")]
+goal = NodePath("../Goal")
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 34
+theme = "machine"
+extra_area = AABB(-13, -1, -13, 26, 14, 24)

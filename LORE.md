@@ -189,6 +189,13 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      machine: the belts, the sweepers, the molten metal.
    - It's the one that **made the gold**. Its "workers" are the gold sweepers that
      never stop.
+   - A hulking iron smith with a furnace for a chest, standing at its anvil over the
+     molten metal. Its **gold hammer** turns whatever it flattens into gold: a crate
+     hammered flat is gold the moment the hammer lifts.
+   - Gold can't go back in time. So while the hammer is still down, Tick rewinds the
+     crate: it grows back, the hammer can't, and the crate cracks it from below.
+   - When the hammer shatters, the furnace goes cold, the Foreman sinks to its knees
+     and the machine stops: the clock's hours stop being made into gold.
 5. **Skyward: the Stormcaller.**
    - Above the clouds, where **the shards of the day** drift. The Stormcaller gathers
      them and holds them up in the sky with its winds (the springs, the blinking

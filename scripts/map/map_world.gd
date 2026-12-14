@@ -619,6 +619,15 @@ func _build_boss_marker(pad: Node3D, beaten: bool, w := 0) -> void:
 				bar.rotation = Vector3(PI / 2.0, k * PI / 3.0, 0)
 				lantern.add_child(bar)
 			hover.add_child(lantern)
+		3:   # The Foreman: its hammer, tipped over, slowly turning
+			var hammer := MapProps.motion(Vector3.UP, 0.0 if beaten else 0.7)
+			var tilt := Node3D.new()
+			tilt.rotation.z = 0.5
+			tilt.add_child(MapProps.box(Vector3(0.95, 0.5, 0.5), emblem_mat, Vector3(0, 0.45, 0)))
+			tilt.add_child(MapProps.cyl(0.09, 1.1, MapProps.mat(Color(0.25, 0.22, 0.2), 0.0, 0.6, 0.45),
+					Vector3(0, -0.3, 0)))
+			hammer.add_child(tilt)
+			hover.add_child(hammer)
 		_:   # The Regulator: a gear
 			hover.add_child(MapProps.gear(0.9, 10, 0.25, emblem_mat, 0.0 if beaten else 0.8))
 

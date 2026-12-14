@@ -113,6 +113,8 @@ const LEVELS := [
 	{"world": 2, "path": "res://levels/level_33.tscn", "name": "The Night Warden",
 		"desc": "Keep out of its beam and bring it the sunset", "boss": true,
 		"story": "res://scripts/ui/warden_intro.gd"},
+	{"world": 3, "path": "res://levels/level_34.tscn", "name": "The Foreman",
+		"desc": "Let its hammer crush the crate, then rewind", "boss": true},
 ]
 
 var editor_open := false      ## the level editor has been opened once (see game_beaten)

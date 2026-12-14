@@ -1648,3 +1648,30 @@ msgstr "La lumière retourne dans son cristal. Rembobine plus tôt !"
 
 msgid "Back to the map"
 msgstr "Retour à la carte"
+
+msgid "The Foreman"
+msgstr "Le Contremaître"
+
+msgid "Let its hammer crush the crate, then rewind"
+msgstr "Laisse son marteau écraser la caisse, puis rembobine"
+
+msgid "Push a crate up the belt onto the anvil, and let the hammer crush it.\nThen rewind while the hammer is down: the crate springs back and cracks it."
+msgstr "Pousse une caisse sur le tapis jusqu'à l'enclume, et laisse le marteau l'écraser.\nPuis rembobine pendant que le marteau est baissé : la caisse se redresse et le fend."
+
+msgid "hammer broken"
+msgstr "marteau brisé"
+
+msgid "Crushed! Rewind while the hammer is down"
+msgstr "Écrasée ! Rembobine pendant que le marteau est baissé"
+
+msgid "Too late: it's gold now. Rewind while the hammer is down"
+msgstr "Trop tard : elle est en or. Rembobine pendant que le marteau est baissé"
+
+msgid "The hammer cracks! A gold sweeper starts up. %d to go"
+msgstr "Le marteau se fend ! Un balayeur d'or démarre. Encore %d"
+
+msgid "Two gold sweepers now. They don't rewind! %d to go"
+msgstr "Deux balayeurs d'or maintenant. Ils ne rembobinent pas ! Encore %d"
+
+msgid "The Foreman's hammer is broken. The exit is open"
+msgstr "Le marteau du Contremaître est brisé. La sortie est ouverte"
