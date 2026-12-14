@@ -1434,3 +1434,42 @@ msgstr[1] "%d sélectionnés"
 
 msgid "Test Room"
 msgstr "Salle de test"
+
+msgid "Custom objects"
+msgstr "Objets perso"
+
+msgid "Save as custom object"
+msgstr "Enregistrer comme objet perso"
+
+msgid "You can keep %d custom objects at most. Delete one first"
+msgstr "Tu peux garder %d objets perso au maximum. Supprimes-en un d'abord"
+
+msgid "Too big for a custom object (%d pieces at most)"
+msgstr "Trop grand pour un objet perso (%d pièces au maximum)"
+
+msgid "Object %d"
+msgstr "Objet %d"
+
+msgid "The start and the exit can't be part of a custom object"
+msgstr "Le départ et la sortie ne peuvent pas faire partie d'un objet perso"
+
+msgid "Saved in Custom objects"
+msgstr "Enregistré dans Objets perso"
+
+msgid "Pick a custom object first"
+msgstr "Choisis d'abord un objet perso"
+
+msgid "No custom objects yet"
+msgstr "Pas encore d'objet perso"
+
+msgid "Select pieces in the Edit tab (drag a box around them), then press Save as custom object. You can place it again in all your levels."
+msgstr "Sélectionne des pièces dans l'onglet Modifier (trace une zone autour), puis appuie sur Enregistrer comme objet perso. Tu pourras le placer à nouveau dans tous tes niveaux."
+
+msgid "Pick one, then click in the level to place it"
+msgstr "Choisis-en un, puis clique dans le niveau pour le placer"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Press again to delete it"
+msgstr "Appuie encore pour le supprimer"

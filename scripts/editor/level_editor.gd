@@ -31,6 +31,11 @@ extends Node3D
 ##     speed, timings and size for the things that have them (see
 ##     CustomLevels.SETTINGS)
 ##
+## A third tab, CUSTOM OBJECTS: groups of pieces you saved (select them in
+## Edit, then "Save as custom object") to place again, in any level. Pick one,
+## then click to place it; R turns it, the wheel and G set the height as for
+## everything else. They're kept in user://custom_objects.json (CustomObjects).
+##
 ## Building together (BuildRoom, in Online.room): when you're in a room, the
 ## level is the room's. Every change still goes through _changed(), which also
 ## tells the room (room.local_changed() works out what's different and sends
@@ -90,10 +95,19 @@ var _band_from := Vector2.INF     ## the left button went down on empty space he
 var _band_add := false            ## ...with Shift: add to what's selected
 var _band: Panel                  ## the box being drawn on the screen
 
+# Custom objects (the third tab; see CustomObjects).
+var _objects: Array[Dictionary] = []   ## the saved objects
+var _obj_thumbs: Array = []       ## a picture of each (same order), drawn when first shown
+var _obj := -1                    ## the one picked to place (-1: none)
+var _obj_turns := 0               ## quarter turns R gave it
+var _obj_ghost: Node3D            ## a see-through box for each of its pieces, following the mouse
+var _custom_panel: VBoxContainer  ## the tab's panel: the objects, and the picked one's name
+var _obj_armed := -1              ## Delete was pressed once on this object
+
 # The interface
 var _ui: Control
 var _palette: Array[Button] = []
-var _tabs: Array[Button] = []     ## Place, Edit
+var _tabs: Array[Button] = []     ## Place, Edit, Custom objects
 var _palette_grid: GridContainer
 var _inspector: VBoxContainer     ## the Edit tab's panel: what's selected and its settings
 var _sel_info: Label
@@ -129,6 +143,7 @@ func _ready() -> void:
 		_data = CustomLevels.new_level()
 		GameState.editor_level = _data
 	_keep_clear()
+	_objects = CustomObjects.load_all()
 	_build_world()
 	_build_ui()
 	_rebuild()
@@ -210,6 +225,9 @@ func _build_world() -> void:
 	add_child(_sel_box)
 	_group_boxes = Node3D.new()
 	add_child(_group_boxes)
+	_obj_ghost = Node3D.new()
+	_obj_ghost.visible = false
+	add_child(_obj_ghost)
 
 
 ## The chosen world's sky and sun (the same as its levels).
@@ -247,30 +265,41 @@ func _rebuild() -> void:
 	for c in _content.get_children():
 		c.queue_free()
 	for b in _data.blocks:
-		var mi := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = CustomLevels.vec(b.size)
-		mi.mesh = mesh
-		mi.material_override = CustomLevels.MATERIALS.get(b.get("mat", "ground"), CustomLevels.MATERIALS.ground)
-		mi.position = CustomLevels.vec(b.pos)
-		_content.add_child(mi)
+		_content.add_child(_block_node(b))
 	for it in _data.items:
-		var node: Node3D
-		if it.type == "start":
-			node = MapTick.new()
-			node.position = CustomLevels.vec(it.pos)
-			node.rotation.y = -PI / 2.0 * int(it.get("dir", 0))
-		else:
-			node = CustomLevels.make_item(it)
+		var node := _item_node(it)
 		if node == null:
 			continue
-		node.process_mode = Node.PROCESS_MODE_DISABLED     # hold still: it's a picture
 		_content.add_child(node)
 		var travel := CustomLevels.travel_of(it)
 		if travel > 0.0:
 			_content.add_child(_path_line(CustomLevels.vec(it.pos), CustomLevels.facing(int(it.get("dir", 0))) * travel))
 	_update_status()
 	_update_sel_box()
+
+
+func _block_node(b: Dictionary) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = CustomLevels.vec(b.size)
+	mi.mesh = mesh
+	mi.material_override = CustomLevels.MATERIALS.get(b.get("mat", "ground"), CustomLevels.MATERIALS.ground)
+	mi.position = CustomLevels.vec(b.pos)
+	return mi
+
+
+## A thing as the game's own object, held still (the start: a little Tick).
+func _item_node(it: Dictionary) -> Node3D:
+	var node: Node3D
+	if it.type == "start":
+		node = MapTick.new()
+		node.position = CustomLevels.vec(it.pos)
+		node.rotation.y = -PI / 2.0 * int(it.get("dir", 0))
+	else:
+		node = CustomLevels.make_item(it)
+	if node != null:
+		node.process_mode = Node.PROCESS_MODE_DISABLED     # hold still: it's a picture
+	return node
 
 
 ## A thin bright line from a mover or patrol to where it travels.
@@ -332,6 +361,9 @@ func _plane_point(mouse: Vector2) -> Vector3:
 
 
 func _update_ghost() -> void:
+	_obj_ghost.visible = _mode == "custom" and _obj >= 0 and _cursor != Vector3.INF and not _looking and not _mouse_on_ui()
+	if _obj_ghost.visible:
+		_obj_ghost.position = _object_spot(_cursor)
 	_ghost.visible = _mode == "place" and _cursor != Vector3.INF and not _looking and not _mouse_on_ui()
 	if not _ghost.visible:
 		return
@@ -373,7 +405,9 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 				get_viewport().gui_release_focus()   # clicking the level stops typing the name
 				if _cursor == Vector3.INF:
 					return
-				if _is_block(_tool):
+				if _mode == "custom":
+					_place_object()
+				elif _is_block(_tool):
 					_drag_from = _cursor           # drawn: placed when the button is let go
 				else:
 					_place_item(_cursor)
@@ -387,7 +421,7 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 				_right_moved = 0.0
 			else:
 				_looking = false
-				if _right_moved < CLICK_SLOP and _mode == "place":
+				if _right_moved < CLICK_SLOP and _mode != "edit":
 					_erase(e.position)             # a click, not a look: erase
 		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 			var up := e.button_index == MOUSE_BUTTON_WHEEL_UP
@@ -410,7 +444,7 @@ func _key(e: InputEventKey) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if e.physical_keycode == KEY_TAB:
-		_set_mode("edit" if _mode == "place" else "place")
+		_set_mode({"place": "edit", "edit": "custom", "custom": "place"}[_mode])
 		get_viewport().set_input_as_handled()
 		return
 	if _mode == "edit" and _edit_key(e):
@@ -425,8 +459,12 @@ func _key(e: InputEventKey) -> void:
 			_set_mode("place")
 			_select(tools[9])
 		KEY_R:
-			# Movers also go up and down (a lift): six ways for them, four for the rest.
-			_dir = (_dir + 1) % (6 if _can_rise(_tool) else 4)
+			if _mode == "custom":
+				_obj_turns = (_obj_turns + 1) % 4
+				_build_obj_ghost()
+			else:
+				# Movers also go up and down (a lift): six ways for them, four for the rest.
+				_dir = (_dir + 1) % (6 if _can_rise(_tool) else 4)
 			_update_status()
 		KEY_H:
 			_block_h = (_block_h + 1) % HEIGHTS.size()
@@ -434,7 +472,7 @@ func _key(e: InputEventKey) -> void:
 		KEY_G:
 			_pick_height(get_viewport().get_mouse_position())
 		KEY_X:
-			if _mode == "place":
+			if _mode != "edit":
 				_erase(get_viewport().get_mouse_position())
 		KEY_F:
 			_frame_start()
@@ -608,11 +646,15 @@ func _set_mode(mode: String) -> void:
 	_end_move()
 	_tabs[0].button_pressed = mode == "place"
 	_tabs[1].button_pressed = mode == "edit"
+	_tabs[2].button_pressed = mode == "custom"
 	_palette_grid.visible = mode == "place"
 	_inspector.visible = mode == "edit"
-	if mode == "place":
+	_custom_panel.visible = mode == "custom"
+	if mode != "edit":
 		_set_sel({})
 		_cancel_band()
+	if mode == "custom":
+		_build_custom_panel()
 	_set_hints()
 	_update_status()
 
@@ -978,6 +1020,7 @@ func _group_inspector() -> void:
 	buttons.add_child(_small_button("Copy", _copy_selected))
 	buttons.add_child(_small_button("Delete", _delete_selected))
 	_inspector.add_child(buttons)
+	_inspector.add_child(_save_object_button())
 
 
 ## The Edit tab's keys. Returns false for keys it doesn't use (so the
@@ -1140,6 +1183,11 @@ const THUMB := 128               ## palette pictures are drawn this many pixels 
 ## of its own, so only this object (and its light and camera) is in it. It's
 ## drawn for a moment, then frozen: the texture keeps the last picture.
 func _thumbnail(type: String) -> Texture2D:
+	return _thumbnail_of(_sample(type))
+
+
+## The same picture, of any node (a custom object is several pieces in one).
+func _thumbnail_of(thing: Node3D) -> Texture2D:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(THUMB, THUMB)
 	vp.own_world_3d = true
@@ -1148,7 +1196,6 @@ func _thumbnail(type: String) -> Texture2D:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
 
-	var thing := _sample(type)
 	thing.process_mode = Node.PROCESS_MODE_DISABLED       # hold still, like in the level
 	vp.add_child(thing)
 	var sun := DirectionalLight3D.new()
@@ -1284,7 +1331,7 @@ func _build_ui() -> void:
 	tabs.add_theme_constant_override("separation", 4)
 	column.add_child(tabs)
 	var tab_group := ButtonGroup.new()
-	for t in [["Place", "place"], ["Edit", "edit"]]:
+	for t in [["Place", "place"], ["Edit", "edit"], ["Custom objects", "custom"]]:
 		var tab := Button.new()
 		tab.text = t[0]
 		tab.toggle_mode = true
@@ -1292,7 +1339,8 @@ func _build_ui() -> void:
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.custom_minimum_size.y = 36
-		tab.add_theme_font_size_override("font_size", 15)
+		tab.add_theme_font_size_override("font_size", 14)
+		tab.clip_text = true                 # "Custom objects" is the longest; the three share the width
 		tab.add_theme_stylebox_override("normal", UIStyle.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 8, 0, 6))
 		tab.add_theme_stylebox_override("hover", UIStyle.box(UIStyle.SURFACE, Color(0, 0, 0, 0), 8, 0, 6))
 		tab.add_theme_stylebox_override("pressed", UIStyle.box(UIStyle.ACCENT, Color(0, 0, 0, 0), 8, 0, 6))
@@ -1316,6 +1364,12 @@ func _build_ui() -> void:
 	_inspector.custom_minimum_size.x = 332      # as wide as the palette, so the panel doesn't jump
 	_inspector.visible = false
 	column.add_child(_inspector)
+
+	_custom_panel = VBoxContainer.new()
+	_custom_panel.add_theme_constant_override("separation", 8)
+	_custom_panel.custom_minimum_size.x = 332
+	_custom_panel.visible = false
+	column.add_child(_custom_panel)
 	var group := ButtonGroup.new()
 	var keys := CustomLevels.ITEMS.keys()
 	var clear := Color(0, 0, 0, 0)
@@ -1374,7 +1428,11 @@ func _set_hints() -> void:
 		# (Shift to add to a selection is explained in the panel: the row is full.)
 		pairs = [["LMB", "Select · drag"], ["Drag empty", "Box select"], ["Hold + wheel", "Height"], ["Arrows", "Move"],
 			["PgUp PgDn", "Up / down"], ["R", "Turn"], ["Ctrl D", "Copy"], ["X", "Delete"], ["RMB", "Look"],
-			["Tab", "Place"], ["Ctrl Z", "Undo"], ["Esc", "Let go"]]
+			["Tab", "Custom objects"], ["Ctrl Z", "Undo"], ["Esc", "Let go"]]
+	elif _mode == "custom":
+		pairs = [["LMB", "Place"], ["RMB", "Erase · hold to look"], [_fly_keys(), "Fly"], ["Wheel", "Height"],
+			["G", "Height of block"], ["R", "Turn"], ["Tab", "Place"], ["Ctrl Z", "Undo"],
+			["Esc", "Leave room" if _room != null else "Levels"]]
 	# A row that wraps onto a second line when the window is too narrow for
 	# all of them (the editor has more keys than any other screen).
 	var flow := HFlowContainer.new()
@@ -1480,6 +1538,7 @@ func _build_inspector() -> void:
 	buttons.add_child(_small_button("Copy", _copy_selected))
 	buttons.add_child(_small_button("Delete", _delete_selected))
 	_inspector.add_child(buttons)
+	_inspector.add_child(_save_object_button())
 
 
 ## Which palette entry a block is (by its material).
@@ -1543,6 +1602,11 @@ func _update_status() -> void:
 	if _mode == "edit":
 		_status.text = "%s  ·  %s" % [tr("Edit"), _counts()]
 		return
+	if _mode == "custom":
+		var what: String = _objects[_obj].name if _obj >= 0 else tr("Custom objects")
+		var facing := tr(", facing %s") % tr(["away", "right", "towards you", "left"][_obj_turns]) if _obj >= 0 else ""
+		_status.text = "%s%s  ·  %s  ·  %s" % [what, facing, tr("height %+.1f m") % _height, _counts()]
+		return
 	var turn: String = tr(["away", "right", "towards you", "left", "up", "down"][_dir])
 	var extra := tr(", %d m tall") % int(HEIGHTS[_block_h]) if _is_block(_tool) else tr(", facing %s") % turn
 	# Cleared = finished in exactly this version: needed to upload it.
@@ -1564,12 +1628,226 @@ func _rename(t: String) -> void:
 		_room.local_changed(false)       # the name isn't a step of Undo
 
 
-func _show_toast(text: String) -> void:
+## A message for a moment, over the level: red for "that didn't work", blue
+## for "done" (`ok`).
+func _show_toast(text: String, ok := false) -> void:
+	_toast.add_theme_color_override("font_color", UIStyle.ACCENT if ok else UIStyle.DANGER)
 	_toast.text = text
 	var t := create_tween()
 	t.tween_property(_toast, "modulate:a", 1.0, 0.15)
 	t.tween_interval(1.8)
 	t.tween_property(_toast, "modulate:a", 0.0, 0.4)
+
+
+# ================================================================= custom objects
+
+## "Save as custom object", under what's selected in the Edit tab.
+func _save_object_button() -> Button:
+	var b := _small_button("Save as custom object", _save_object)
+	b.size_flags_horizontal = Control.SIZE_FILL
+	return b
+
+
+## Keep what's selected as a new custom object. Its anchor (the point it's
+## placed by) is the middle of its bottom, rounded to whole metres so blocks
+## stay on the grid wherever it goes.
+func _save_object() -> void:
+	var entries := _selected()
+	if entries.is_empty():
+		return
+	if _objects.size() >= CustomObjects.MAX_OBJECTS:
+		_show_toast(tr("You can keep %d custom objects at most. Delete one first") % CustomObjects.MAX_OBJECTS)
+		return
+	if entries.size() > CustomObjects.MAX_PIECES:
+		_show_toast(tr("Too big for a custom object (%d pieces at most)") % CustomObjects.MAX_PIECES)
+		return
+	var all := AABB()
+	for i in entries.size():
+		all = _box_of(entries[i]) if i == 0 else all.merge(_box_of(entries[i]))
+	var c := all.get_center()
+	var anchor := Vector3(roundf(c.x), all.position.y, roundf(c.z))
+	var obj := CustomObjects.make(tr("Object %d") % (_objects.size() + 1), entries, anchor)
+	if obj.is_empty():
+		_show_toast("The start and the exit can't be part of a custom object")
+		return
+	_objects.append(obj)
+	CustomObjects.save_all(_objects)
+	_obj = _objects.size() - 1             # ready to place when you open the tab
+	_obj_turns = 0
+	_build_obj_ghost()
+	_show_toast("Saved in Custom objects", true)
+
+
+## Where an object's anchor goes for the mouse at `p`: whole metres, on the
+## work plane (its bottom stands on it, like things do).
+func _object_spot(p: Vector3) -> Vector3:
+	return Vector3(roundf(p.x), _height, roundf(p.z))
+
+
+func _place_object() -> void:
+	if _obj < 0:
+		_show_toast("Pick a custom object first")
+		return
+	var pieces := CustomObjects.placed(_objects[_obj], _object_spot(_cursor), _obj_turns)
+	_remember()
+	_data.blocks.append_array(pieces.blocks)
+	_data.items.append_array(pieces.items)
+	_changed()
+
+
+func _choose_object(i: int) -> void:
+	_obj = i
+	_obj_turns = 0
+	_obj_armed = -1
+	_build_obj_ghost()
+	_build_custom_panel()
+	_update_status()
+
+
+## The ghost of the picked object: a see-through box for each piece, turned as
+## it will be placed, around (0, 0, 0). _update_ghost moves it to the mouse.
+func _build_obj_ghost() -> void:
+	for c in _obj_ghost.get_children():
+		c.queue_free()
+	if _obj < 0:
+		return
+	var pieces := CustomObjects.placed(_objects[_obj], Vector3.ZERO, _obj_turns)
+	for e in pieces.blocks + pieces.items:
+		var box := _box_of(e)
+		var mi := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = box.size + Vector3.ONE * 0.04
+		mi.mesh = mesh
+		mi.material_override = _ghost_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = box.get_center()
+		_obj_ghost.add_child(mi)
+
+
+## The Custom objects tab: a tile for each saved object (its picture and
+## name, like the Place tab), then the picked one's name and Delete.
+func _build_custom_panel() -> void:
+	for c in _custom_panel.get_children():
+		_custom_panel.remove_child(c)
+		c.queue_free()
+	if _objects.is_empty():
+		_custom_panel.add_child(UIStyle.label("No custom objects yet", "heading", 22))
+		var hint := UIStyle.label("Select pieces in the Edit tab (drag a box around them), then press Save as custom object. You can place it again in all your levels.",
+				"body", 15, UIStyle.MUTED)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x = 320
+		_custom_panel.add_child(hint)
+		return
+	while _obj_thumbs.size() < _objects.size():
+		_obj_thumbs.append(_thumbnail_of(_object_sample(_objects[_obj_thumbs.size()])))
+	# Many objects: the grid scrolls instead of growing past the screen.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# A row of tiles is 96 px and the gap 4: room for up to four rows, then it scrolls.
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.custom_minimum_size = Vector2(332, minf(ceilf(_objects.size() / 4.0), 4.0) * 104.0)
+	_custom_panel.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	scroll.add_child(grid)
+	var clear := Color(0, 0, 0, 0)
+	for i in _objects.size():
+		var b := Button.new()
+		b.text = _objects[i].name
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # the player's own name
+		b.icon = _obj_thumbs[i]
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("icon_max_width", 56)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.toggle_mode = true
+		b.button_pressed = i == _obj
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(80, 96)
+		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_stylebox_override("normal", UIStyle.box(clear, clear, 8, 0, 6))
+		b.add_theme_stylebox_override("hover", UIStyle.box(UIStyle.SURFACE, clear, 8, 0, 6))
+		b.add_theme_stylebox_override("pressed", UIStyle.box(UIStyle.SURFACE, UIStyle.ACCENT, 8, 2, 6))
+		b.add_theme_stylebox_override("hover_pressed", UIStyle.box(UIStyle.SURFACE, UIStyle.ACCENT, 8, 2, 6))
+		b.add_theme_color_override("font_color", UIStyle.MUTED)
+		b.add_theme_color_override("font_pressed_color", UIStyle.TEXT)
+		b.add_theme_color_override("font_hover_pressed_color", UIStyle.TEXT)
+		b.pressed.connect(_choose_object.bind(i))
+		grid.add_child(b)
+	if _obj < 0:
+		var pick := UIStyle.label("Pick one, then click in the level to place it", "body", 14, UIStyle.MUTED)
+		pick.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pick.custom_minimum_size.x = 320
+		_custom_panel.add_child(pick)
+		return
+	var obj := _objects[_obj]
+	var name_box := LineEdit.new()
+	name_box.text = obj.name
+	name_box.max_length = CustomObjects.MAX_NAME
+	name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_box.text_changed.connect(_rename_object)
+	name_box.text_submitted.connect(func(_t): name_box.release_focus(); _build_custom_panel())
+	name_box.focus_exited.connect(_refresh_tile_names)
+	_custom_panel.add_child(_row("Name", name_box))
+	var parts := []
+	if not obj.blocks.is_empty():
+		parts.append(UIStyle.count(obj.blocks.size(), "%d block", "%d blocks"))
+	if not obj.items.is_empty():
+		parts.append(UIStyle.count(obj.items.size(), "%d thing", "%d things"))
+	_custom_panel.add_child(UIStyle.label(" · ".join(parts), "body", 14, UIStyle.DIM))
+	var del := _small_button("Press again to delete it" if _obj_armed == _obj else "Delete", _delete_object)
+	if _obj_armed == _obj:
+		del.add_theme_color_override("font_color", UIStyle.DANGER)
+	_custom_panel.add_child(del)
+
+
+func _rename_object(t: String) -> void:
+	if _obj < 0:
+		return
+	_objects[_obj].name = t.strip_edges() if t.strip_edges() != "" else tr("Object %d") % (_obj + 1)
+	CustomObjects.save_all(_objects)
+	_update_status()
+
+
+## The tiles show the new name (without rebuilding the panel while you type).
+func _refresh_tile_names() -> void:
+	for grid in _custom_panel.find_children("*", "GridContainer", true, false):
+		for i in grid.get_child_count():
+			(grid.get_child(i) as Button).text = _objects[i].name
+
+
+## Pressed once: asks. Pressed again: the object is gone (from the list only:
+## pieces already placed with it stay in their levels).
+func _delete_object() -> void:
+	if _obj < 0:
+		return
+	if _obj_armed != _obj:
+		_obj_armed = _obj
+		_build_custom_panel()
+		return
+	_objects.remove_at(_obj)
+	if _obj < _obj_thumbs.size():
+		_obj_thumbs.remove_at(_obj)
+	CustomObjects.save_all(_objects)
+	_obj = -1
+	_obj_armed = -1
+	_build_obj_ghost()
+	_build_custom_panel()
+	_update_status()
+
+
+## What an object looks like, for its tile: its pieces, as in the level.
+func _object_sample(obj: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	for b in obj.blocks:
+		root.add_child(_block_node(b))
+	for it in obj.items:
+		var node := _item_node(it)
+		if node != null:
+			root.add_child(node)
+	return root
 
 
 # ================================================================= building together

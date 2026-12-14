@@ -16,6 +16,10 @@ Levels unlock one by one. To unlock all of them while testing, set `UNLOCK_ALL :
 
 `launcher/RewindLauncher.exe` is a small debug launcher. Copy it to any Windows PC (or
 download it from the repository on GitHub) and run it: nothing else needs installing.
+It's in English, or French when Windows is (`--lang fr` / `--lang en` to choose).
+When something goes wrong it says what to do in plain words ("Can't reach GitHub.
+Check your internet connection...") instead of Windows' own message, which still goes
+in its log, and offers the website's direct download.
 Each time it starts, it checks GitHub for a newer version of the game and downloads it
 if there is one. The first time, it also downloads Godot (about 70 MB, from Godot's
 official releases). Then:
@@ -40,6 +44,11 @@ also offers the whole game as one zip, from the repository's latest GitHub relea
 build: faster to start, no F3 save editor, and it doesn't update itself.
 
 To make a new one after changing the game:
+0. **Raise the version number** in Project Settings → Application → Config →
+   **Version** (`config/version` in `project.godot`), like `0.1` → `0.2`. It's the
+   game's one version number: the title screen shows it, the launcher shows it next
+   to the exact commit, and the export writes it into the `.exe`'s properties. Name
+   the release after it (step 4), so "v0.2" means the same thing everywhere.
 1. Godot needs its **export templates** once (Editor → Manage Export Templates →
    Download, or the `.tpz` from Godot's releases). They go in
    `%APPDATA%\Godot\export_templates\4.7.2.stable`.
@@ -51,7 +60,7 @@ To make a new one after changing the game:
    filter `locale/*.po` (the translations).
 3. Zip `RewindRunner.exe` as `RewindRunner-Windows.zip` (keep that exact name: the
    website's link asks GitHub for the file with that name in the latest release).
-4. On GitHub: Releases → **Draft a new release**, a new tag (like `v0.2`), drop the
+4. On GitHub: Releases → **Draft a new release**, a new tag `v` + the version (`v0.2`), drop the
    zip in, **Publish release**. The website's link moves to it by itself.
 
 The `export/` folder is in `.gitignore`: builds don't belong in the repository.
@@ -186,7 +195,12 @@ the computer's language; anything other than French means English).
 - **Adding text**: write it in English as usual, then run
   `python tools/check_translations.py`: it lists every sentence fr.po doesn't have yet.
   Add each one to fr.po with its French.
-- Not translated: the F3 debug menu (a tool for the developer), and the website.
+- **The website** has a French copy, `docs/fr.html`, linked from the top of each page
+  ("Français" / "English"): change both when you change one. The Privacy Policy and
+  Terms of Use stay in English only.
+- **The launcher** has its own English and French (`T("...", "...")` in
+  `RewindLauncher.cs`).
+- Not translated: the F3 debug menu (a tool for the developer).
 
 ## Key design choices (short version)
 
@@ -616,7 +630,7 @@ The editor (`scenes/menus/level_editor.tscn`, `scripts/editor/level_editor.gd`):
 | WASD, Q / E | move, down / up (Shift: faster) |
 | Mouse wheel | move the work plane (the see-through grid) up or down by half a metre |
 | G | put the work plane on top of the block under the mouse, to build on it |
-| Tab | switch between the Place and Edit tabs |
+| Tab | the next tab: Place → Edit → Custom objects |
 | 1 to 0 | pick from the palette (blocks, stone, walls, crumbling tiles, movers, gold lifts, blinking blocks, conveyors, boxes, spikes, springs, sweepers, patrols, checkpoints, the start, the exit) |
 | R | turn what you place (movers and patrols travel that way, conveyors run that way); movers can also go up and down, like a lift |
 | H | block height: 1, 2, 4 or 8 m |
@@ -654,6 +668,25 @@ In code (`level_editor.gd`, "selecting several"), the group is kept as the piece
 entries themselves, not their numbers in the lists, since numbers change when
 something is deleted. In a room, the entries are found again by their ids after
 others' changes.
+
+**Custom objects** (the third tab) are groups you keep, to place again in any level:
+a staircase, a jump section, a little house. Select the pieces in the Edit tab, press
+**Save as custom object** in the panel, and it appears in the Custom objects tab with
+a picture. There, pick one: a see-through copy follows the mouse; click to place it, R
+to turn it first, the wheel and G for the height (its bottom stands on the work plane).
+Right-click erases, as in Place. Below the pictures: its name (type to rename it) and
+Delete (press twice; what you already placed stays).
+
+They're saved once for the computer, not in a level: `user://custom_objects.json`
+(`CustomObjects`, `scripts/editor/custom_objects.gd`). Each is a little level of its
+own (blocks and things, like a level's) whose positions are relative to its
+**anchor**: the middle of its bottom, rounded to whole metres. Placing adds where the
+anchor goes to every position. Whole metres matter: blocks sit on the metre grid, and
+moving them by whole metres, or turning them a quarter around a whole-metre point,
+keeps them on it. The start and the exit are never part of one (a level has only one
+of each). The file is read through the same checks as a level from the internet
+(`CustomLevels.clean_block` / `clean_item`), so a broken or hand-edited file can't make
+the editor build something it shouldn't.
 
 The panel has number boxes for its settings: a block's width, depth, height and look;
 a mover's distance, trip time, head start (where in its trip it starts) and size; a

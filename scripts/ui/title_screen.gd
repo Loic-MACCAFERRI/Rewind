@@ -96,7 +96,10 @@ func _build_main() -> void:
 	var hints := UIStyle.footer_hints(pairs)
 	UIStyle.pin(hints, Vector2(0, 1), Vector2(104, -40), Control.GROW_DIRECTION_END, Control.GROW_DIRECTION_BEGIN)
 	_main.add_child(hints)
-	var version := UIStyle.label("v0.1", "body", 14, UIStyle.DIM)
+	# The one version number (Project Settings > Application > Config >
+	# Version): the launcher and the exported .exe read the same one, and the
+	# GitHub release that carries a build is named after it ("v0.1").
+	var version := UIStyle.label("v" + str(ProjectSettings.get_setting("application/config/version", "?")), "body", 14, UIStyle.DIM)
 	UIStyle.pin(version, Vector2(1, 1), Vector2(-104, -40), Control.GROW_DIRECTION_BEGIN, Control.GROW_DIRECTION_BEGIN)
 	_main.add_child(version)
 

@@ -6,9 +6,11 @@
 <title>Rewind Runner</title>
 <meta name="description" content="A 3D platformer about three seconds. Download the launcher for Windows.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="fr" href="fr.html">
 <!--
   The download page for Rewind Runner, served by GitHub Pages from the docs/
   folder of the repository. One file, no build step: edit it and push.
+  fr.html is the same page in French: change both when you change one.
   Colours are the game's own (scripts/ui/ui_style.gd).
 -->
 <style>
@@ -48,6 +50,8 @@
   nav .links { display: flex; gap: 24px; }
   nav .links a { color: var(--muted); text-decoration: none; font-size: 15px; }
   nav .links a:hover { color: var(--text); }
+  /* The other language: a quiet outlined link, the one link kept on phones. */
+  nav .links a.lang { border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; }
 
   /* Hero: text on the left, the real title screen on the right */
   .hero { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; padding: 48px 0 96px; }
@@ -110,7 +114,7 @@
   footer a { color: var(--muted); }
 
   @media (max-width: 860px) {
-    nav .links { display: none; }
+    nav .links a:not(.lang) { display: none; }
     .hero, .split { grid-template-columns: 1fr; gap: 32px; }
     .hero { padding: 24px 0 64px; }
     .steps, .notes { grid-template-columns: 1fr; }
@@ -128,6 +132,7 @@
       <a href="#install">Install</a>
       <a href="#worlds">Worlds</a>
       <a href="https://github.com/Loic-MACCAFERRI/Rewind">GitHub</a>
+      <a class="lang" href="fr.html" hreflang="fr" lang="fr">Français</a>
     </div>
   </nav>
 
@@ -143,7 +148,7 @@
         </a>
         <a class="button secondary" href="#install">How to install</a>
       </div>
-      <p class="meta">Launcher, 34 KB · Windows 10 or 11 · updates itself</p>
+      <p class="meta">Launcher, 42 KB · Windows 10 or 11 · English and French · updates itself</p>
       <p class="meta alt">Antivirus blocking the launcher? <a href="https://github.com/Loic-MACCAFERRI/Rewind/releases/latest/download/RewindRunner-Windows.zip">Download the whole game instead</a> (zip, 40 MB)</p>
     </div>
     <div class="shot"><img src="img/title.webp" width="1280" height="720" alt="The title screen: the Rewind logo and menu beside a clock whose hand sweeps backwards past Tick, the little robot"></div>

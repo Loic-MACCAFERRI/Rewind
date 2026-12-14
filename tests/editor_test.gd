@@ -26,6 +26,9 @@ func _run() -> void:
 	var dummy := Node.new()             # keeps this test alive across scene changes
 	tree.root.add_child(dummy)
 	tree.current_scene = dummy
+	# Custom objects go to a file of the test's own (not the player's).
+	CustomObjects.path = "user://custom_objects_test.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CustomObjects.path))
 
 	# --- Previews ---
 	GameState.start_level(1)
@@ -288,6 +291,62 @@ func _run() -> void:
 		ed._click_select(ed._cam.unproject_position(ed._box_of(trio[0]).end - Vector3(1, 0, 1)), true)
 		_check("...and with one left, it's a normal selection, with its settings",
 				ed._group.is_empty() and ed._sel.get("list", "") == "items")
+
+		# --- Custom objects (the third tab) ---
+		ed._select_entries(trio.duplicate())            # two blocks and the spikes
+		ed._save_object()
+		_check("Save as custom object keeps the group, in its file",
+				ed._objects.size() == 1 and CustomObjects.load_all().size() == 1)
+		var obj: Dictionary = ed._objects[0]
+		_check("...its blocks and things, without the room's ids",
+				obj.blocks.size() == 2 and obj.items.size() == 1 and not obj.blocks[0].has("pid"), str(obj))
+		ed._set_mode("custom")
+		_check("the Custom objects tab shows it (and not the palette)",
+				ed._custom_panel.visible and not ed._palette_grid.visible and not ed._inspector.visible
+				and ed._custom_panel.get_child_count() > 1)
+		ed._choose_object(0)
+		var nb: int = data.blocks.size()
+		var ni: int = data.items.size()
+		ed._cursor = Vector3(40.3, 0, 7.8)
+		ed._place_object()
+		_check("a click places all its pieces", data.blocks.size() == nb + 2 and data.items.size() == ni + 1)
+		var placed_ok := true
+		for b in data.blocks.slice(nb):
+			var corner := CustomLevels.vec(b.pos) - CustomLevels.vec(b.size) / 2.0
+			placed_ok = placed_ok and is_equal_approx(corner.x, roundf(corner.x)) and is_equal_approx(corner.z, roundf(corner.z))
+		_check("...with its blocks on the grid", placed_ok)
+		var off_was := CustomLevels.vec(trio[1].pos) - CustomLevels.vec(trio[0].pos)
+		var off_now := CustomLevels.vec(data.blocks[nb + 1].pos) - CustomLevels.vec(data.blocks[nb].pos)
+		_check("...in the same shape", off_now.is_equal_approx(off_was), "%s vs %s" % [off_now, off_was])
+		ed._undo()
+		_check("one undo takes the whole object back", data.blocks.size() == nb and data.items.size() == ni)
+		var turn_key := InputEventKey.new()
+		turn_key.pressed = true
+		turn_key.physical_keycode = KEY_R
+		ed._key(turn_key)
+		ed._place_object()
+		var off_turned := CustomLevels.vec(data.blocks[nb + 1].pos) - CustomLevels.vec(data.blocks[nb].pos)
+		_check("R turns it before it's placed", off_turned.is_equal_approx(Vector3(-off_was.z, off_was.y, off_was.x)),
+				str(off_turned))
+		ed._undo()
+		ed._set_mode("edit")
+		ed._select_entries([CustomLevels.find_item(data, "exit")])
+		ed._save_object()
+		_check("the exit alone can't be a custom object (only one per level)", ed._objects.size() == 1)
+		ed._set_mode("custom")
+		ed._choose_object(0)
+		ed._delete_object()
+		_check("Delete asks first", ed._objects.size() == 1)
+		ed._delete_object()
+		_check("...then removes it from the list and the file", ed._objects.is_empty() and CustomObjects.load_all().is_empty())
+		var f := FileAccess.open(CustomObjects.path, FileAccess.WRITE)
+		f.store_string('[{"name": "odd", "blocks": [{"pos": [0, 0, 0], "size": [1, 1, 1], "mat": "lava"}], '
+				+ '"items": [{"type": "exit", "pos": [0, 0, 0]}, {"type": "rocket", "pos": [1, 0, 0]}]}, 7, "x"]')
+		f.close()
+		var odd := CustomObjects.load_all()
+		_check("a broken file is cleaned: unknown materials replaced, no exit, unknown things dropped",
+				odd.size() == 1 and odd[0].blocks[0].mat == "ground" and odd[0].items.is_empty(), str(odd))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CustomObjects.path))
 		ed._set_sel({})
 		ed._set_mode("place")
 
