@@ -50,13 +50,16 @@ func _ready() -> void:
 	var buttons := VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
 	v.add_child(buttons)
-	if GameState.has_next_level():
-		# Crossing into a new world gets its own label.
-		var next_world := GameState.world_of(GameState.next_of(GameState.current_level)) != GameState.world_of(GameState.current_level)
-		buttons.add_child(UIMenuButton.make("Next world" if next_world else "Next level",
-				GameState.next_level, "panel", "Enter"))
-	buttons.add_child(UIMenuButton.make("Retry", GameState.restart_level, "panel", UIStyle.key_for("restart")))
-	buttons.add_child(UIMenuButton.make(GameState.quit_label(), GameState.goto_title, "panel"))
+	if GameState.current_level >= 0:
+		# A level of the game always ends on the world map: there's no "next
+		# level" button. You walk to the next level yourself, and the map
+		# shows it unlocking (WorldMap._play_unlock).
+		buttons.add_child(UIMenuButton.make("Back to the map", GameState.goto_map, "panel", "Enter"))
+		buttons.add_child(UIMenuButton.make("Retry", GameState.restart_level, "panel", UIStyle.key_for("restart")))
+	else:
+		# Your own levels go back where they came from (editor, lists).
+		buttons.add_child(UIMenuButton.make("Retry", GameState.restart_level, "panel", UIStyle.key_for("restart")))
+		buttons.add_child(UIMenuButton.make(GameState.quit_label(), GameState.goto_title, "panel"))
 	_first = buttons.get_child(0)
 	_first.grab_focus.call_deferred()
 

@@ -174,7 +174,7 @@ scripts/
     debug_menu.gd      debug save editor (F3 on the title page, debug builds only)
     settings_menu.gd   three cards: gameplay, audio + video, key bindings
     pause_menu.gd      pause over a blurred game
-    level_complete.gd  time, best time, next level
+    level_complete.gd  time, best time, back to the map
     game_ui.gd         HUD, rewind meter, death prompt, hints, post-process
     widgets/           keycap, menu button, toggle, segmented control, key button,
                        world tab, logo, title illustration (all drawn in code)
@@ -886,19 +886,17 @@ list, so add new levels at the end.
   vanishes into it in a flash. The "Level complete" screen comes up half a second
   later.
 
-**The neighbouring levels, both ways.** From the end of each level you can see where
-the next one begins, and from its start, turning round, where the previous one ended,
-its exit ring and all (`Scenery._previews`). Each is 22 m of that level's platforms,
-14 m past this level's end. The next level's start is lined up with this level's
-exit; the previous level's exit is lined up with this level's start. They are copies
-of the other level's `Geometry` boxes, read from its scene without adding it to the
-tree (so none of its scripts run), with no collision. The ring behind you is the exit's
-model with its script taken off, so it can't finish anything. They're added before the landscape is built,
-so the canyon, the rock spires and the world's stone treat them like the level's own.
-This only happens inside a world, and never before or after a boss. The last level
-of a world already shows the boss's lair in the distance. The next world is a
-different piece of the broken day, reached through the hour gate (see "Arriving at
-High Noon").
+**Between levels, always the map.** A level never leads straight into the next one:
+the "Level complete" screen has **Back to the map** (and Retry), nothing else
+(`GameState.goto_map`). The map opens on the level you just played. If that run opened
+a new level, `GameState.just_unlocked` says which, and the map plays its unlock once
+(`WorldMap._play_unlock`, `MapWorld.play_unlock`): the map is built with that level
+still locked, then the path to it lights up tile by tile, the padlock shakes and pops
+off spinning, and the pad flashes pale with a ring of light. After a boss the new level
+is across a bridge, so the camera glides over to watch and comes back. Then Tick walks
+there by himself, ready for Enter. Nothing can be pressed meanwhile but Esc (it lasts
+under 3 s). For the same reason the levels no longer show the next and previous levels
+past their ends: you reach them by the map.
 
 The level select is a world map. Tick walks from spot to spot with the arrow keys
 (or WASD), or to a spot you click. Walking past the last level of an island crosses a
@@ -1206,7 +1204,10 @@ screen follow the device in use, and in a level the left stick walks, A jumps, t
 stick turns the camera and RT rewinds. `levels_test` beats
 each boss from code before trying its exit.
 `map_test` walks Tick on the world map: locked spots block, bridges cross worlds,
-Q / E jump, the arrow keys follow the path, Enter starts the level.
+Q / E jump, the arrow keys follow the path, Enter starts the level. Then it
+finishes that level: the end screen only offers the map, which opens on that level
+with the next one still padlocked, unlocks it (no walking off meanwhile) and walks
+Tick there.
 
 ## Known bugs and limitations
 

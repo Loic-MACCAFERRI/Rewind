@@ -91,12 +91,6 @@ var tower_position := Vector3.INF
 ## in the desert: for the cutscene's camera. INF elsewhere.
 var landmark_position := Vector3.INF
 
-## The neighbouring levels, shown past each end (see _previews): how far
-## beyond this level's ends they begin, and how much of them is shown. The gap
-## is wider than CLIFF_GAP, so it never looks close enough to jump to.
-const PREVIEW_GAP := 14.0
-const PREVIEW_LENGTH := 22.0
-
 ## Closest a cliff face gets, sideways, to anything you can stand on. Your
 ## longest jump is about 5.4 m, so 12 m is clearly out of reach.
 const CLIFF_GAP := 12.0
@@ -290,7 +284,6 @@ func _ready() -> void:
 	river_y = minf(river_y, _kill_y - 14.0)
 	if theme == "sky":
 		river_y = _kill_y - 10.0
-	_previews(level)                      # before reading the blocks: the canyon makes room for them
 	var blocks := _blocks(level)
 	var area := _bounds(blocks, level)
 	if area.size == Vector3.ZERO:
@@ -376,158 +369,6 @@ func _blocks(level: Node) -> Array[AABB]:
 			continue
 		out.append(AABB(box.global_position - box.size / 2.0, box.size))
 	return out
-
-
-## The neighbouring levels, seen from this one: the next level's start past
-## our exit, and the previous level's end behind our start (turn the camera
-## round at the start of 1-2 and you see where 1-1 ended, its exit ring and
-## all). Each is the first or last PREVIEW_LENGTH metres of that level's
-## platforms, PREVIEW_GAP beyond our own end, lined up with us: the next
-## level's start at our exit's height and on its line, the previous level's
-## exit at our start's.
-##
-## They're copies of the other level's Geometry blocks, added to our own
-## Geometry before the landscape is built, so everything treats them like
-## ours: the theme's stone (_restyle), rock spires under them (_spires) and a
-## canyon long enough to hold them. They have no collision: you never reach
-## them (you leave through the exit, and the gap is wider than any jump).
-##
-## Only inside a world, and not for bosses: the last level of a world already
-## shows the boss's lair in the distance (the clock tower, the Sentinel's
-## arena), and the next world is a different piece of the broken day, reached
-## through the hour gate (see NoonArrival).
-func _previews(level: Node) -> void:
-	var here := -1
-	for i in GameState.LEVELS.size():
-		if GameState.LEVELS[i].path == level.scene_file_path:
-			here = i
-	if here < 0 or GameState.is_boss(here):
-		return
-	var geo := level.get_node_or_null("Geometry") as Node3D
-	var goals := level.find_children("*", "GoalPortal", true, false)
-	var spawn := level.get_node_or_null("Player") as Node3D
-	var ours := _blocks(level)
-	if geo == null or goals.is_empty() or spawn == null or ours.is_empty():
-		return
-	var front := INF                      # our far end (levels run towards -Z)...
-	var back := -INF                      # ...and our near end, behind the start
-	for b in ours:
-		front = minf(front, b.position.z)
-		back = maxf(back, b.end.z)
-	var exit := (goals[0] as Node3D).global_position
-	var start := spawn.global_position
-
-	var next := GameState.next_of(here)
-	if _neighbour(here, next):
-		var them := _read_level(next)
-		if not them.is_empty():
-			# Their first metres: from their start on. Their near end goes
-			# PREVIEW_GAP beyond our far end.
-			var kept := _cut(them.boxes, them.start.z - PREVIEW_LENGTH, INF)
-			var near := -INF
-			for k in kept:
-				near = maxf(near, (k[1] as AABB).end.z)
-			var shift := Vector3(exit.x - them.start.x, exit.y - them.start.y, front - PREVIEW_GAP - near)
-			_place(geo, kept, shift, "PreviewNext")
-
-	var prev := GameState.prev_of(here)
-	if _neighbour(here, prev):
-		var them := _read_level(prev)
-		if not them.is_empty() and them.exit != Vector3.INF:
-			# Their last metres, up to their far end. That end goes PREVIEW_GAP
-			# behind our near end, with their exit lined up with our start.
-			var far := INF
-			for k in them.boxes:
-				far = minf(far, (k[1] as AABB).position.z)
-			var kept := _cut(them.boxes, -INF, far + PREVIEW_LENGTH)
-			var shift := Vector3(start.x - them.exit.x, start.y - them.exit.y, back + PREVIEW_GAP - far)
-			_place(geo, kept, shift, "PreviewPrev")
-			_ring(them.exit + shift)
-
-
-## true if `other` is a level we show from `here`: same world, no boss.
-func _neighbour(here: int, other: int) -> bool:
-	return other >= 0 and not GameState.is_boss(other) \
-			and GameState.world_of(other) == GameState.world_of(here)
-
-
-## What we need of another level, read without adding it to the tree (none
-## of its scripts' _ready run, so no landscape is built): its blocks
-## ([name, AABB, material], in its own coordinates), where Tick starts and
-## where its exit is. {} if it can't be read.
-func _read_level(index: int) -> Dictionary:
-	var other: Node = (load(GameState.LEVELS[index].path) as PackedScene).instantiate()
-	var their_geo := other.get_node_or_null("Geometry") as Node3D
-	var spawn := other.get_node_or_null("Player") as Node3D
-	if their_geo == null or spawn == null:
-		other.free()
-		return {}
-	var boxes: Array = []
-	for n in their_geo.get_children():
-		var box := n as CSGBox3D
-		if box == null or String(box.name).begins_with("Decor") or not box.basis.is_equal_approx(Basis()):
-			continue
-		boxes.append([box.name, AABB(their_geo.position + box.position - box.size / 2.0, box.size), box.material])
-	var exit := Vector3.INF
-	var goals := other.find_children("*", "GoalPortal", true, false)
-	if not goals.is_empty():
-		# Not in the tree: add up the positions of the goal and its parents.
-		var p := goals[0] as Node3D
-		exit = Vector3.ZERO
-		while p != null and p != other:
-			exit = p.transform * exit
-			p = p.get_parent() as Node3D
-	var out := {"boxes": boxes, "start": spawn.position, "exit": exit}
-	other.free()
-	return out
-
-
-## The boxes between z_min and z_max, a long walkway cut at the limit.
-func _cut(boxes: Array, z_min: float, z_max: float) -> Array:
-	var out: Array = []
-	for k in boxes:
-		var b: AABB = k[1]
-		if b.end.z <= z_min or b.position.z >= z_max:
-			continue
-		var lo := maxf(b.position.z, z_min)
-		var hi := minf(b.end.z, z_max)
-		b.position.z = lo
-		b.size.z = hi - lo
-		out.append([k[0], b, k[2]])
-	return out
-
-
-## Add copies of `kept`, moved by `shift`, to our Geometry (no collision).
-func _place(geo: Node3D, kept: Array, shift: Vector3, prefix: String) -> void:
-	for k in kept:
-		var b: AABB = k[1]
-		var copy := CSGBox3D.new()
-		copy.name = prefix + String(k[0])
-		copy.size = b.size
-		copy.position = b.get_center() + shift - geo.position
-		copy.material = k[2]
-		copy.use_collision = false
-		geo.add_child(copy)
-
-
-## The previous level's exit ring, behind the start: the real exit's model
-## with its script taken off (so it can't finish anything), still spinning.
-func _ring(at: Vector3) -> void:
-	# Only the exit's LOOK: its base, ring and light are moved onto a plain
-	# Node3D and the rest is thrown away. The exit itself is an Area3D (a
-	# collision object), which has no business out here in the scenery.
-	var exit: Node3D = preload("res://scenes/objects/goal_portal.tscn").instantiate()
-	var gate := Node3D.new()
-	gate.name = "PreviousExit"
-	for part in ["Base", "Ring", "Light"]:
-		var n := exit.get_node(part)
-		exit.remove_child(n)
-		n.owner = null                 # it belonged to the exit's scene; not any more
-		gate.add_child(n)
-	exit.free()
-	add_child(gate)
-	gate.global_position = at
-	_spinners.append([gate.get_node("Ring"), -5.0, "y"])   # GoalPortal.SPIN: a lap in about 5 s
 
 
 ## One box around the whole playable area (blocks, plus moving things).

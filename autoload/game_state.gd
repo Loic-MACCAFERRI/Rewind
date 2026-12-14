@@ -140,6 +140,13 @@ var play_stories := true
 ## "" = the title screen as usual, "editor" = back into the level editor
 ## (with `editor_level` loaded), "levels" = the list of your own levels.
 var custom_return := ""
+## Levels end on the world map, never straight in the next level: you walk
+## there yourself. `open_map` tells the title screen to open the map at once
+## (it's the map's home), and `just_unlocked` is the level a finished run has
+## just opened (-1: none). The map plays its unlock animation once for it,
+## then sets it back to -1.
+var open_map := false
+var just_unlocked := -1
 var editor_level := {}          ## the custom level being edited (not saved here: see CustomLevels)
 var custom_playing := {}        ## your own custom level being played: finishing it marks it cleared
 
@@ -230,7 +237,10 @@ func complete_level() -> void:
 		best = minf(run_time, prev)
 		best_times[current_level] = best
 		# Open the level that comes after this one in play order.
+		var was := unlocked
 		unlocked = maxi(unlocked, mini(position_of(current_level) + 2, LEVELS.size()))
+		if unlocked > was and not UNLOCK_ALL:
+			just_unlocked = play_order[unlocked - 1]
 		_save()
 	# Your own level, finished without flying: it's possible, so it may be uploaded.
 	if current_level < 0 and not flew_this_run and not custom_playing.is_empty():
@@ -247,6 +257,14 @@ func next_level() -> void:
 		start_level(next_of(current_level))
 	else:
 		goto_title()
+
+
+## Back to the world map, where Tick stands on the level just played. A
+## level that run unlocked opens there with a little animation (see
+## WorldMap._play_unlock).
+func goto_map() -> void:
+	open_map = true
+	goto_title()
 
 
 func goto_title() -> void:

@@ -1645,3 +1645,6 @@ msgstr "Il a avalé la lumière ! Rembobine pour la lui arracher"
 
 msgid "The light seeps back into its crystal. Rewind sooner!"
 msgstr "La lumière retourne dans son cristal. Rembobine plus tôt !"
+
+msgid "Back to the map"
+msgstr "Retour à la carte"

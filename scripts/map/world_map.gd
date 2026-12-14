@@ -10,6 +10,10 @@ extends Control
 ##   click a spot    walk there (click the spot Tick is on to play it)
 ##   Esc             back to the title
 ##
+## Every level of the game ends here (GameState.goto_map): Tick stands on the
+## level he just finished, and if that opened a new one, the map plays its
+## unlock (_play_unlock), then Tick walks over to it.
+##
 ## This node is the 2D overlay (tabs, info panel, hints) and the controller.
 ## The 3D scene is MapWorld (map_world.gd), Tick is MapTick (map_tick.gd).
 ## A Node3D inside a Control draws in the same window, behind the 2D UI.
@@ -27,6 +31,9 @@ const DIRS := {
 }
 
 var current := 0              ## level index of the spot Tick stands on (or is walking to)
+## Set before adding the map: the level just played, where Tick starts (-1:
+## the suggested level, as when opened from the title screen).
+var start_at := -1
 
 var _map: MapWorld
 var _tick: MapTick
@@ -42,6 +49,8 @@ var _hop := -1.0              ## time since Enter was pressed (-1 = not hopping)
 var _starting := false        ## the fade to the level has begun
 var _cam_rate := 5.0
 var _snap := true
+var _unlocking := false       ## the unlock animation plays: no walking, no playing
+var _look := Vector3.INF      ## the camera looks here instead of at Tick (INF: at Tick)
 
 # Overlay
 var _tabs: Array[UIWorldTab] = []
@@ -60,6 +69,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP   # clicks on empty space reach _gui_input
 
 	_map = MapWorld.new()
+	_map.pending_unlock = GameState.just_unlocked   # built locked, opened by _play_unlock
+	GameState.just_unlocked = -1                    # it plays once
 	add_child(_map)
 	_tick = MapTick.new()
 	_tick.scale = Vector3.ONE * 1.6   # a bit bigger than life, like a game piece
@@ -67,7 +78,7 @@ func _ready() -> void:
 
 	_build_overlay()
 
-	current = _suggested_level()
+	current = start_at if start_at >= 0 else _suggested_level()
 	_tick.position = _map.pad_position(current)
 	_tick.face_camera()
 	_map.select(current)
@@ -76,6 +87,31 @@ func _ready() -> void:
 	# Fade in from black.
 	_fade.color.a = 1.0
 	create_tween().tween_property(_fade, "color:a", 0.0, 0.35)
+	if _map.pending_unlock >= 0:
+		_play_unlock.call_deferred()
+
+
+## A level was just unlocked: a short pause, the camera glides to it if it's
+## far (across a bridge, after a boss), the map opens it (MapWorld.play_unlock:
+## the path lights up, the padlock pops off), the camera comes back, and Tick
+## walks over to it, ready to play.
+func _play_unlock() -> void:
+	_unlocking = true
+	var target := _map.pending_unlock
+	await get_tree().create_timer(0.5).timeout
+	var far := _map.pad_position(target).distance_to(_tick.position) > 14.0
+	if far:
+		_look = _map.pad_position(target)
+		_cam_rate = 2.5
+		await get_tree().create_timer(1.0).timeout
+	await _map.play_unlock()
+	if far:
+		_look = Vector3.INF
+		_cam_rate = 2.5
+		await get_tree().create_timer(0.6).timeout
+	_unlocking = false
+	if GameState.next_of(current) == target:
+		_step(1)
 
 
 ## The first level that is playable but not beaten yet (or the last unlocked one).
@@ -235,7 +271,7 @@ func _process(delta: float) -> void:
 			_starting = true
 			_start_level()
 	_tick.speed = _speed if _moving else 0.0
-	_map.follow(_tick.position, delta, _cam_rate, _snap)
+	_map.follow(_tick.position if _look == Vector3.INF else _look, delta, _cam_rate, _snap)
 	_snap = false
 	# After a long glide, go back to the normal follow speed.
 	_cam_rate = lerpf(_cam_rate, 5.0, 1.0 - exp(-1.5 * delta))
@@ -245,7 +281,7 @@ func _process(delta: float) -> void:
 ## (dir = +1 forwards, -1 backwards).
 func _step(dir: int) -> bool:
 	var target := GameState.next_of(current) if dir > 0 else GameState.prev_of(current)
-	if _moving or _hop >= 0.0 or target < 0:
+	if _moving or _hop >= 0.0 or target < 0 or _unlocking:
 		return false
 	if not GameState.is_unlocked(target):
 		_deny()
@@ -325,7 +361,7 @@ func _deny() -> void:
 ## Jump to world w (Q / E or a tab): Tick lands on that world's suggested spot
 ## and the camera glides over.
 func _switch_world(w: int) -> void:
-	if w < 0 or w >= GameState.WORLDS.size() or w == GameState.world_of(current) or _hop >= 0.0:
+	if w < 0 or w >= GameState.WORLDS.size() or w == GameState.world_of(current) or _hop >= 0.0 or _unlocking:
 		return
 	if not GameState.world_unlocked(w):
 		_deny()
@@ -369,6 +405,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_close()
 		return
+	if _unlocking:
+		return            # let the unlock play (it's under 3 s)
 	if event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_play()
@@ -401,7 +439,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Clicks on the map: walk to the clicked spot, or play it if Tick is there.
 func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+	if _unlocking or not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var best := -1
 	var best_d := 56.0      # pixels

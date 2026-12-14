@@ -1,5 +1,7 @@
 extends Node
-## World map logic test: walking, locked spots, switching worlds, playing.
+## World map logic test: walking, locked spots, switching worlds, playing,
+## and coming back after a level: the level-end screen only goes back to the
+## map, which shows the next level unlocking and walks Tick there.
 ##   Godot --headless --path . res://tests/map_test.tscn
 
 var _fails := 0
@@ -56,6 +58,39 @@ func _run() -> void:
 	_check("Enter starts the level", GameState.current_level == 6
 			and tree.current_scene.scene_file_path == GameState.LEVELS[6].path,
 			tree.current_scene.scene_file_path)
+
+	# --- Finishing it: back to the map, where 2-3 unlocks ---
+	await _frames(10)
+	GameState.complete_level()
+	# The screen comes up after the exit animation (see GameUI._on_level_completed).
+	await tree.create_timer(GoalPortal.EXIT_TIME + 0.8).timeout
+	var texts: Array[String] = []
+	for b in tree.current_scene.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree():
+			texts.append(String(b.text).to_lower())
+	_check("the level-end screen goes back to the map, no next level", texts.has("back to the map")
+			and not texts.has("next level") and not texts.has("next world"), str(texts))
+	_check("2-3 is unlocked, waiting for the map", GameState.is_unlocked(7) and GameState.just_unlocked == 7)
+	GameState.goto_map()
+	while not (tree.current_scene != null and tree.current_scene.scene_file_path.ends_with("title_screen.tscn")
+			and tree.current_scene.get_child(-1) is WorldMap):
+		await tree.process_frame
+	map = tree.current_scene.get_child(-1)
+	await _frames(5)
+	_check("the map opens on the level just played", map.current == 6, "on %d" % map.current)
+	_check("2-3 still shows its padlock, and the unlock plays", map._unlocking
+			and is_instance_valid(map._map._unlock_lock) and GameState.just_unlocked == -1)
+	var blocked := not map._step(1)
+	_check("no walking off while it plays", blocked and map.current == 6)
+	for i in 600:
+		if not map._unlocking and not map._moving:
+			break
+		await _frames(1)
+	_check("the padlock is gone and the path lit", not is_instance_valid(map._map._unlock_lock)
+			and map._map.pending_unlock == -1
+			and (map._map._unlock_tiles[0][0] as StandardMaterial3D).albedo_color.is_equal_approx(map._map._unlock_tiles[0][1]))
+	_check("then Tick walks to 2-3 by himself", map.current == 7
+			and map._tick.position.distance_to(map._map.pad_position(7)) < 0.01, "on %d" % map.current)
 
 	print("MAP TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	tree.quit(_fails)

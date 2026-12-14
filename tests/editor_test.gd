@@ -1,9 +1,7 @@
 extends Node
-## Test for the level previews and the level editor:
-##   previews (Scenery._previews)
-##   - 1-2 shows 1-1's end behind its start (with its exit ring) and 1-3's
-##     start past its exit; 1-1 has nothing behind it; 1-5 nothing ahead (boss)
-##   - the copies have no collision
+## Test for the level editor (and that levels no longer show their
+## neighbours past their ends: you reach them by the world map):
+##   - 1-2 shows no other level's platforms or exit ring
 ##   the level editor
 ##   - it's locked until every level is finished
 ##   - a custom level saves, lists and loads back the same
@@ -30,30 +28,13 @@ func _run() -> void:
 	CustomObjects.path = "user://custom_objects_test.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CustomObjects.path))
 
-	# --- Previews ---
+	# --- No previews of the neighbouring levels (you reach them by the map) ---
 	GameState.start_level(1)
 	await _frames(5)
 	var geo := tree.current_scene.get_node("Geometry")
-	var prev := _named(geo, "PreviewPrev")
-	var next := _named(geo, "PreviewNext")
-	_check("1-2 shows 1-1's end behind it", prev.size() > 0, "(%d blocks)" % prev.size())
-	_check("1-2 shows 1-3's start ahead", next.size() > 0, "(%d blocks)" % next.size())
-	var start_z := (tree.current_scene.get("player") as Node3D).global_position.z
-	var behind := true
-	for b in prev:
-		behind = behind and (b as Node3D).global_position.z > start_z + 10.0
-	_check("1-1's end is behind the start, past the gap", behind)
-	var solid := false
-	for b in prev + next:
-		solid = solid or (b as CSGBox3D).use_collision
-	_check("the copies have no collision", not solid)
-	_check("1-1's exit ring stands behind the start", tree.current_scene.find_child("PreviousExit", true, false) != null)
-	GameState.start_level(0)
-	await _frames(5)
-	_check("1-1 has nothing behind it", _named(tree.current_scene.get_node("Geometry"), "PreviewPrev").is_empty())
-	GameState.start_level(4)
-	await _frames(5)
-	_check("1-5 shows nothing ahead (the boss is next)", _named(tree.current_scene.get_node("Geometry"), "PreviewNext").is_empty())
+	_check("1-2 shows no other level past its ends", _named(geo, "PreviewPrev").is_empty()
+			and _named(geo, "PreviewNext").is_empty()
+			and tree.current_scene.find_child("PreviousExit", true, false) == null)
 
 	# --- Unlocking ---
 	var saved_times := GameState.best_times

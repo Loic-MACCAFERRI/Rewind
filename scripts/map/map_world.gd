@@ -88,6 +88,15 @@ var _t := 0.0
 var _star_mats: Array[StandardMaterial3D] = []   ## faded in only at night
 var _cloud_mats: Array[StandardMaterial3D] = []  ## faded out at night
 
+## A level that has just been unlocked (set before this node enters the tree,
+## -1 = none). It's built LOCKED, path and all, so play_unlock() can open it
+## in front of you. These keep the parts the animation changes:
+var pending_unlock := -1
+var _unlock_tiles: Array = []      ## [material, open colour, open glow], from the old pad to the new
+var _unlock_lock: Node3D           ## the padlock on the new pad
+var _unlock_top: StandardMaterial3D  ## the new pad's top disc
+var _unlock_label: Label3D         ## its "1-3" painted on the ground
+
 
 func _ready() -> void:
 	_build_light()
@@ -128,6 +137,67 @@ func route(from: int, to: int) -> PackedVector3Array:
 	var r := _routes[pt].duplicate()
 	r.reverse()
 	return r
+
+
+## The unlock animation for `pending_unlock`, about 1.6 s (await it):
+##   1. the path lights up, tile after tile, from the level you just beat
+##      towards the new one, each tile flashing a little brighter first;
+##   2. the padlock shakes, then jumps up spinning and shrinks away;
+##   3. the pad's top turns from dark to pale with a flash, a ring of light
+##      spreads out from it and its number on the ground lights up.
+## Everything it changes was kept while building (see pending_unlock), so
+## it's only tweens of colours, positions and scales.
+func play_unlock() -> void:
+	if pending_unlock < 0:
+		return
+	var tw := create_tween().set_parallel(true)
+	var step := clampf(0.7 / maxf(_unlock_tiles.size(), 1.0), 0.02, 0.06)
+	for k in _unlock_tiles.size():
+		var m: StandardMaterial3D = _unlock_tiles[k][0]
+		var col: Color = _unlock_tiles[k][1]
+		var glow: float = _unlock_tiles[k][2]
+		tw.tween_property(m, "albedo_color", col, 0.2).set_delay(k * step)
+		tw.tween_property(m, "emission_energy_multiplier", 1.2, 0.1).set_delay(k * step)
+		tw.tween_property(m, "emission_energy_multiplier", glow, 0.3).set_delay(k * step + 0.1)
+	Sfx.play("click", -8.0, 0.0)
+	await get_tree().create_timer(_unlock_tiles.size() * step + 0.1).timeout
+	if _unlock_lock:
+		# Shake...
+		var shake := create_tween()
+		for a in [0.35, -0.35, 0.25, -0.2, 0.0]:
+			shake.tween_property(_unlock_lock, "rotation:z", a, 0.05)
+		Sfx.play("click", -4.0, 0.0)
+		await shake.finished
+		# ...and off it pops.
+		var pop := create_tween().set_parallel(true)
+		pop.tween_property(_unlock_lock, "position:y", 2.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		pop.tween_property(_unlock_lock, "rotation:y", TAU * 1.5, 0.45)
+		pop.tween_property(_unlock_lock, "scale", Vector3.ONE * 0.01, 0.2).set_delay(0.3)
+		pop.chain().tween_callback(_unlock_lock.queue_free)
+		Sfx.play("checkpoint", -4.0)
+	var lit := create_tween().set_parallel(true)
+	if _unlock_top:
+		lit.tween_property(_unlock_top, "albedo_color", Color(0.86, 0.9, 1.0), 0.3)
+		lit.tween_property(_unlock_top, "emission_energy_multiplier", 2.5, 0.15)
+		lit.tween_property(_unlock_top, "emission_energy_multiplier", 0.25, 0.5).set_delay(0.15)
+	if _unlock_label:
+		lit.tween_property(_unlock_label, "modulate", UIStyle.TEXT, 0.4)
+	_ripple(_pads[pending_unlock], GameState.WORLDS[GameState.world_of(pending_unlock)].accent)
+	await get_tree().create_timer(0.6).timeout
+	pending_unlock = -1
+
+
+## A flat ring of light spreading out from `at` and fading.
+func _ripple(at: Vector3, color: Color) -> void:
+	var m := MapProps.mat(color, 3.0)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring := MapProps.ring(1.0, 0.06, m, at + Vector3(0, 0.08, 0))
+	add_child(ring)                    # (a TorusMesh already lies flat)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3.ONE * 3.2, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.7)
+	tw.chain().tween_callback(ring.queue_free)
 
 
 ## Put the glowing ring on pad i, in the colour of its world.
@@ -430,7 +500,8 @@ func _build_route(p: int) -> void:
 	_routes.append(pts)
 
 	# Tiles along the path. Open paths are light, paths to locked levels dark.
-	var open := GameState.is_unlocked(j)
+	var open := GameState.is_unlocked(j) and j != pending_unlock
+	var unlocking := j == pending_unlock
 	var step := 1.7 if bridge else 0.95
 	var dist := 0.0
 	var next_tile := 1.6       # leave room around the pads
@@ -447,13 +518,22 @@ func _build_route(p: int) -> void:
 		var col: Color = th.path if open else (th.under as Color).darkened(0.2)
 		var dir := (pts[k] - pts[k - 1]).normalized()
 		var tile: Node3D
+		var top: StandardMaterial3D
 		if bridge:
 			# Floating stepping stones between islands.
 			tile = MapProps.motion(Vector3.ZERO, 0.0, 0.04, 1.3)
-			tile.add_child(MapProps.box(Vector3(1.2, 0.2, 1.2), MapProps.mat(col), Vector3(0, -0.1, 0)))
+			top = MapProps.mat(col)
+			tile.add_child(MapProps.box(Vector3(1.2, 0.2, 1.2), top, Vector3(0, -0.1, 0)))
 			tile.add_child(MapProps.box(Vector3(0.9, 0.5, 0.9), MapProps.mat((th.under as Color)), Vector3(0, -0.45, 0)))
 		else:
-			tile = MapProps.box(Vector3(0.55, 0.1, 0.55), MapProps.mat(col, 0.12 if open else 0.0))
+			top = MapProps.mat(col, 0.12 if open else 0.0)
+			tile = MapProps.box(Vector3(0.55, 0.1, 0.55), top)
+		if unlocking:
+			# Remember it, in order along the path, with the colour it gets.
+			top.emission_enabled = true
+			top.emission = th.path
+			top.emission_energy_multiplier = 0.0
+			_unlock_tiles.append([top, th.path, 0.0 if bridge else 0.12])
 		tile.position = Vector3(pts[k].x, PAD_Y - 0.06, pts[k].z)
 		tile.rotation.y = atan2(dir.x, dir.z)
 		add_child(tile)
@@ -462,7 +542,7 @@ func _build_route(p: int) -> void:
 func _build_pad(i: int) -> void:
 	var w := GameState.world_of(i)
 	var accent: Color = GameState.WORLDS[w].accent
-	var open := GameState.is_unlocked(i)
+	var open := GameState.is_unlocked(i) and i != pending_unlock
 	var done := GameState.best_times.has(i)
 	var pad := Node3D.new()
 	pad.name = "Pad%d" % i
@@ -476,11 +556,18 @@ func _build_pad(i: int) -> void:
 	# The top disc says the state: the world's colour once beaten, pale while
 	# open, dark while locked.
 	var top_col := accent if done else (Color(0.86, 0.9, 1.0) if open else Color(0.1, 0.11, 0.16))
-	pad.add_child(MapProps.cyl(1.0, 0.06, MapProps.mat(top_col, 0.9 if done else (0.25 if open else 0.0)), Vector3(0, 0.17, 0)))
+	var top_mat := MapProps.mat(top_col, 0.9 if done else (0.25 if open else 0.0))
+	pad.add_child(MapProps.cyl(1.0, 0.06, top_mat, Vector3(0, 0.17, 0)))
 	if not open:
 		var lock := MapProps.padlock(MapProps.mat(Color(0.62, 0.66, 0.78), 0.0, 0.6, 0.4))
 		lock.position = Vector3(0, 0.2, 0)
 		pad.add_child(lock)
+		if i == pending_unlock:
+			_unlock_lock = lock
+			_unlock_top = top_mat
+			top_mat.emission_enabled = true
+			top_mat.emission = Color(0.86, 0.9, 1.0)
+			top_mat.emission_energy_multiplier = 0.0
 
 	# "1-3" painted on the ground in front of the pad.
 	var label := Label3D.new()
@@ -495,6 +582,8 @@ func _build_pad(i: int) -> void:
 	label.rotation.x = -PI / 2
 	label.position = Vector3(0, 0.03, 2.45 if boss else 1.85)   # clear of the wider boss pad
 	pad.add_child(label)
+	if i == pending_unlock:
+		_unlock_label = label
 
 
 ## A boss pad: a wide dark platform with a red rim and a big gear turning

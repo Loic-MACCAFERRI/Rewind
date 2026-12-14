@@ -21,6 +21,10 @@ func _ready() -> void:
 	elif GameState.custom_return == "community":
 		GameState.custom_return = ""
 		_open_community()
+	# Back from a level of the game: straight to the map (GameState.goto_map).
+	elif GameState.open_map:
+		GameState.open_map = false
+		_open_select(GameState.current_level)
 
 
 func _build_main() -> void:
@@ -120,9 +124,11 @@ func _first_unfinished_level() -> int:
 	return 0
 
 
-func _open_select() -> void:
+## The world map. `at`: the level Tick stands on (-1: the one it suggests).
+func _open_select(at := -1) -> void:
 	_main.visible = false
 	var page := WorldMap.new()
+	page.start_at = at
 	add_child(page)
 	page.closed.connect(_back_to_main)
 
