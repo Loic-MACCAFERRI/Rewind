@@ -1038,7 +1038,10 @@ padlock and block the path. The panel at the bottom left shows the level under T
    the beam to hide in, and right under the lantern is dark. One of three **sunset
    crystals** glows at the edge: walk into it and carry it to the Warden's feet, but
    while you carry it you shine, so the pillars don't hide you. At its feet the Warden
-   **swallows** the light: the lantern and its beam turn sunset orange and turn faster.
+   **swallows** the light, in a half-second shot (`_play_swallow`): the camera cuts to
+   a low view up the Warden, Tick is `locked` like in a cutscene, and the crystal rises
+   off his head, spinning and shrinking, into the lantern. The lantern and its beam then
+   turn sunset orange and turn faster. The 3 s window only starts after the shot.
    **Rewind** to before it swallowed and the light is torn back out (the Warden is gold,
    so it can't go back in time with you to keep it): one hit. Wait more than 3 s (a full
    rewind) and the light is spent, back in its crystal on the stand: go round again. Phase 2: the

@@ -74,6 +74,12 @@ func _run() -> void:
 	player.teleport(Transform3D(Basis(), Vector3(0, 0.1, 4.0)))
 	await _wait(15)
 	player.teleport(Transform3D(Basis(), Vector3(0, 0.1, 2.6)))
+	# The swallow's own half-second shot, early and late.
+	await _wait(10)
+	await _shot("w7a_swallow")
+	await _wait(14)
+	await _shot("w7b_swallow")
+	await _wait(10)
 	_cam.current = true
 	_cam.global_position = Vector3(7, 5, 10)
 	_cam.look_at(Vector3(0, 5, 0))

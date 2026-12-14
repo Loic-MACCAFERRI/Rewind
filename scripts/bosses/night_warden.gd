@@ -83,6 +83,7 @@ const DELIVER_R := 2.9        ## this close to the centre with a crystal: a hit
 const PICK_R := 1.1           ## this close to a glowing crystal: you pick it up
 const GORGE_TIME := 3.0       ## how long a swallowed light can still be torn back out
 const GORGE_TURN := 1.5       ## the beam turns this much faster meanwhile
+const SWALLOW_TIME := 0.5     ## the swallow's little animation (camera locked meanwhile)
 
 const MOON_BLUE := Color(0.72, 0.84, 1.0)
 const ALARM_RED := Color(1.0, 0.3, 0.28)
@@ -103,6 +104,9 @@ var _target := -1             ## the glowing crystal (-1 = none)
 var _carrying := -1           ## the crystal Tick carries (-1 = none)
 var _swallowed := -1          ## the crystal whose light is in the lantern (-1 = none)
 var _gorge := 0.0             ## seconds left before that light is spent
+var _full := false            ## the light has reached the lantern (orange, faster)
+var _swallowing := false      ## the swallow animation is playing (see _play_swallow)
+var _flying_light: Node3D     ## the crystal flying up into the lantern meanwhile
 var _used: Array[bool] = [false, false, false]
 var _was_seen := false        ## for the "spotted" sound, once per spotting
 var _started := false         ## the first crystal has lit up
@@ -290,7 +294,7 @@ func _physics_process(delta: float) -> void:
 func _turn(delta: float) -> void:
 	var ph: Dictionary = PHASES[mini(hits, PHASES.size() - 1)]
 	var want: float = 12.0 if calm else ph.turn
-	if _swallowed >= 0:
+	if _full:
 		want *= GORGE_TURN         # full of stolen light, it hunts harder
 	if _timer > 0.0 and not calm:
 		_timer -= delta
@@ -309,7 +313,7 @@ func _turn(delta: float) -> void:
 
 ## The spotted meter, shown on the beam (blue -> red) and on Tick (a red glow).
 func _show_spotted() -> void:
-	var base := SUNSET if _swallowed >= 0 else MOON_BLUE
+	var base := SUNSET if _full else MOON_BLUE
 	var c := base.lerp(ALARM_RED, spotted)
 	for l in _lights:
 		l.light_color = c
@@ -366,28 +370,94 @@ func _animate_crystals() -> void:
 
 # ---------------------------------------------------------------- hits
 
-## Tick reaches its feet with a crystal: the Warden drinks its light. A
-## stream of sparks flies up into the lantern, which turns sunset orange.
+## Tick reaches its feet with a crystal: the Warden drinks its light. From
+## this frame on, rewinding to before it is a hit (_rewind_apply); the rest is
+## the little show in _play_swallow.
 func _swallow() -> void:
 	var k := _carrying
+	var from := _carried.global_position
 	_swallowed = k
 	_gorge = GORGE_TIME
 	_set_carrying(-1)
-	_burst(global_position + Vector3(0, 2.5, 0), 30, SUNSET)
-	_flare_lantern()
+	_play_swallow(from)
+
+
+## The swallow, as a half-second shot: the camera cuts to a low view past
+## Tick, up at the Warden, and the crystal rises off his head, spinning and
+## shrinking, into the lantern, which flares sunset orange as it arrives.
+## Tick can't move meanwhile (`locked`, like in a cutscene), and the time
+## you have to rewind (GORGE_TIME) only starts counting once it's over, so
+## the show never costs you anything. A rewind still works during it.
+func _play_swallow(from: Vector3) -> void:
+	_swallowing = true
+	var player := get_tree().get_first_node_in_group("player") as Player
+	var player_cam: Camera3D = player.camera if player else null
+	var lantern := lantern_position()
+	# The camera: behind and to one side of Tick, low, looking up the Warden.
+	var cam := Camera3D.new()
+	cam.fov = 60.0
+	add_child(cam)
+	var out := Vector3(0, 0, 1)
+	if player:
+		player.locked = true
+		out = player.global_position - global_position
+		out.y = 0.0
+		out = out.normalized() if out.length() > 0.1 else Vector3(0, 0, 1)
+	var side := out.cross(Vector3.UP)
+	# 12 m out and 4.5 m up (above the 3.2 m pillars), aimed at 5.5 m: the
+	# lantern (8.5 m) is about 13 degrees above the middle of the picture, a
+	# third of the way down the screen, clear of the boss bar and hints at
+	# the top; Tick (2.6 m from its feet) is about 22 degrees below. Half
+	# the view is 30 degrees, so both fit.
+	cam.global_position = global_position + out * 12.0 + side * 2.5 + Vector3(0, 4.5, 0)
+	cam.look_at(global_position + Vector3(0, 5.5, 0))
+	cam.current = true
+	# A slow push in, for the whole shot.
+	create_tween().tween_property(cam, "global_position",
+			cam.global_position.lerp(global_position + Vector3(0, 4.0, 0), 0.12), SWALLOW_TIME)
+	# The crystal flies up into the lantern.
+	_flying_light = _carried.duplicate()
+	add_child(_flying_light)
+	_flying_light.visible = true
+	_flying_light.global_position = from
+	var rise := create_tween().set_parallel(true)
+	rise.tween_property(_flying_light, "global_position", lantern, SWALLOW_TIME * 0.8) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	rise.tween_property(_flying_light, "scale", Vector3.ONE * 0.25, SWALLOW_TIME * 0.8)
+	rise.tween_property(_flying_light, "rotation:y", TAU * 2.0, SWALLOW_TIME * 0.8)
+	_burst(from, 20, SUNSET)
 	Sfx.play("charge", 0.0, 0.0)
-	GameState.show_hint("It swallowed the light! Rewind to tear it back out")
+	await rise.finished
+	# It arrives: the lantern drinks it in.
+	if is_instance_valid(_flying_light):
+		_flying_light.queue_free()
+	if _swallowed >= 0:              # (not torn back out already by a rewind)
+		_full = true
+		_burst(lantern, 30, SUNSET)
+		_flare_lantern()
+		Sfx.play("socket", -4.0)
+	await get_tree().create_timer(SWALLOW_TIME * 0.2, false).timeout
+	# Back to Tick's own camera.
+	if player_cam and is_instance_valid(player_cam):
+		player_cam.current = true
+	cam.queue_free()
+	if player and is_instance_valid(player):
+		player.locked = false
+	_swallowing = false
+	if _swallowed >= 0:
+		GameState.show_hint("It swallowed the light! Rewind to tear it back out")
 
 
 ## While the light is in the lantern. Once GORGE_TIME has run out (time
 ## running forwards only), a rewind can't reach back to the swallow any more:
 ## the light is spent and seeps back into its crystal, ready to carry again.
 func _digest(delta: float) -> void:
-	if _swallowed < 0:
+	if _swallowed < 0 or _swallowing:
 		return
 	_gorge -= delta
 	if _gorge <= 0.0:
 		_swallowed = -1
+		_full = false
 		_set_carrying(_carrying)       # shows the crystal on its stand again
 		Sfx.play("chime", -6.0)
 		GameState.show_hint("The light seeps back into its crystal. Rewind sooner!")
@@ -396,6 +466,9 @@ func _digest(delta: float) -> void:
 ## The rewind reached back to before the swallow: the light is torn out of
 ## the lantern and pours into the next socket at its feet.
 func _tear_out(k: int) -> void:
+	_full = false
+	if is_instance_valid(_flying_light):
+		_flying_light.queue_free()
 	_burst(lantern_position(), 50, SUNSET)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	_hit(player, k)

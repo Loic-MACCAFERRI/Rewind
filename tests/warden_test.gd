@@ -118,8 +118,17 @@ func _run() -> void:
 	await _frames(5)
 	_check("at its feet, it swallows the light (no hit)", boss.hits == 0 and boss._swallowed == k
 			and boss.carrying() == -1 and not boss._crystals[k].visible)
+	var view := player.get_viewport().get_camera_3d()
+	_check("the swallow takes the camera and Tick's controls", view != player.camera and player.locked
+			and boss._swallowing)
+	_check("the crystal flies up towards the lantern", is_instance_valid(boss._flying_light)
+			and boss._flying_light.global_position.y > player.global_position.y + 2.0)
+	await _wait(NightWarden.SWALLOW_TIME + 0.15)
+	_check("after half a second, the camera and controls are back", not boss._swallowing
+			and player.get_viewport().get_camera_3d() == player.camera and not player.locked)
+	_check("the full time to rewind is still left", boss._gorge > NightWarden.GORGE_TIME - 0.3,
+			"%.2f s" % boss._gorge)
 	_check("its beam turns sunset orange", boss._lights[0].light_color.r > boss._lights[0].light_color.b)
-	await _frames(30)
 	await _rewind_until(func(): return boss.hits == 1)
 	_check("rewinding to before the swallow tears it out: a hit", boss.hits == 1 and lefts == [2], str(lefts))
 	_check("the crystal is spent", not boss._crystals[k].visible and boss.carrying() == -1)
@@ -143,7 +152,7 @@ func _run() -> void:
 		await _frames(5)
 		if n == 0:
 			# Too slow: the light goes back into its crystal, ready to carry again.
-			await _wait(NightWarden.GORGE_TIME + 0.3)
+			await _wait(NightWarden.SWALLOW_TIME + NightWarden.GORGE_TIME + 0.3)
 			_check("waiting too long, the light seeps back into its crystal", boss._swallowed == -1
 					and boss.hits == 1 and boss.target() == c and boss._crystals[c].visible)
 			player.teleport(Transform3D(Basis(), boss.crystal_position(c) + Vector3(0, 0.2, 0.8)))
