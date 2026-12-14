@@ -31,6 +31,31 @@ them. The Godot version comes from `launcher/godot_version.txt`. The source is
 compiler that comes with Windows. Windows may warn about an unknown program the
 first time (it isn't signed): **More info → Run anyway**.
 
+### The standalone download (for when an antivirus blocks the launcher)
+
+Some antivirus programs flag the launcher by mistake: it's an unsigned program that
+downloads and starts other programs, which is what malware does too. So the website
+also offers the whole game as one zip, from the repository's latest GitHub release
+(`releases/latest/download/RewindRunner-Windows.zip`). That copy is a normal release
+build: faster to start, no F3 save editor, and it doesn't update itself.
+
+To make a new one after changing the game:
+1. Godot needs its **export templates** once (Editor → Manage Export Templates →
+   Download, or the `.tpz` from Godot's releases). They go in
+   `%APPDATA%\Godot\export_templates\4.7.2.stable`.
+2. Project → Export → **Windows Desktop** → Export Project, into `export/windows/`.
+   The preset is `export_presets.cfg`, which stays on your computer (`.gitignore`:
+   export settings can hold signing keys). If it's missing, add a Windows Desktop
+   preset with **Embed PCK** on, the exclude filter
+   `tests/*, tools/*, launcher/*, docs/*, firebase/*, reference/*`, and the include
+   filter `locale/*.po` (the translations).
+3. Zip `RewindRunner.exe` as `RewindRunner-Windows.zip` (keep that exact name: the
+   website's link asks GitHub for the file with that name in the latest release).
+4. On GitHub: Releases → **Draft a new release**, a new tag (like `v0.2`), drop the
+   zip in, **Publish release**. The website's link moves to it by itself.
+
+The `export/` folder is in `.gitignore`: builds don't belong in the repository.
+
 ## Controls
 
 | Action | Key |
