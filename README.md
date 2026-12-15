@@ -1092,8 +1092,14 @@ accept it in their `plates` list without any change.
    can't go back with it, and the crate springs up inside the shut press: one hit.
    Each hit makes the slams quicker and the belt faster and starts a **gold sweeper**
    (two in the last phase). Gold doesn't rewind, so after a rewind the sweepers are
-   not where they were. After three hits the hammer shatters, the furnace goes cold,
-   the Foreman sinks to its knees, the machine stops and the exit rises.
+   not where they were. After three hits the hammer and the sweepers shatter, and the
+   Foreman **falls over**: it sways back, throws up its arms and topples flat on its
+   face over its own anvil. The whole foundry shakes, and the exit rises.
+   - **The fall** (`_play_fall`) is a shot of its own, from the side, with Tick `locked`.
+     The body and arms are hung on a pivot at its toes, and that pivot is tipped over.
+     At the camera cut Tick is moved out of the landing spot if he stands there, and
+     rewinding is off until the shot ends and then starts with an empty history:
+     otherwise you could rewind to a place that is now inside the Foreman.
    - **The hit check** (`_check_sprung`) runs only while rewinding, and only while the
      hammer is down on the crate it crushed (`_crushed`) and that crate is back above
      60 % of its height.

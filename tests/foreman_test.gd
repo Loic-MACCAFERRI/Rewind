@@ -121,9 +121,22 @@ func _run() -> void:
 			_check("phase 3: two gold sweepers, a faster belt", boss._sweepers.size() == 2
 					and boss._belt.speed > Foreman.PHASES[0].belt)
 	_check("three hits beat it", boss.is_defeated and boss.hits_left() == 0)
+	# Stand right where it's going to land, to see that Tick gets out of the way.
+	player.teleport(Transform3D(Basis(), Vector3(0, 0.1, -1.5)))
+	await _until(func(): return player.locked, 6.0)
+	_check("the fall is a shot of its own: Tick locked, another camera", player.locked
+			and not player.camera.current)
+	await _frames(5)
+	_check("Tick is clear of where it lands", player.global_position.z > Foreman.LANDING_Z)
+	await _rewind_until(func(): return TimeManager.is_rewinding, 20)
+	_check("no rewinding during the fall", not TimeManager.is_rewinding)
 	await _until(func(): return boss.is_finished, 12.0)
-	_check("the machine stops: belt and sweepers", boss._belt.speed == 0.0
-			and boss._sweepers[0].get("turn_speed") == 0.0)
+	var face := (boss._body.get_child(0) as Node3D).to_global(Vector3(0, 9.6, Foreman.BODY_Z))
+	_check("the Foreman lies on its face", face.y < 2.5 and face.z > -2.0, "head at %s" % face)
+	_check("then Tick is free again, alive, with his own camera", not player.locked
+			and not player.dead and player.camera.current and TimeManager.enabled)
+	_check("the machine stops: the belt, and the sweepers are gone", boss._belt.speed == 0.0
+			and boss._sweepers.is_empty())
 	_check("then the exit opens", boss.is_finished and goal.visible and goal.monitoring)
 	player.teleport(goal.global_transform)
 	await _frames(30)

@@ -21,7 +21,7 @@ View Menu Master Music Sfx World Recorder Rewindable Mesh GeometryInstance3D Mov
 DirectionalLight3D WorldEnvironment Level Sun Geometry Objects Player Scenery Land
 Glow Horizon Decor GoalPortal PreviewNext PreviewPrev PreviousExit Base Ring Light
 CrumblingPlatform PushableBox Door PressurePlate Sand River Waterfall SandPiles Motes
-SentinelEye ArenaShadow Clock Smoke BigGear SmallGear Gear Body Head ArmL ArmR LegL LegR
+SentinelEye ArenaShadow Clock Smoke BigGear SmallGear Gear Body Head Arm ArmL ArmR LegL LegR
 Tick WindKey BaseBody Movement Camera Blending Idle Run Death TimeGlow MeshInstance3D
 ClockHands Hall Gorge Keeper Skeleton3D Chest AnimationPlayer KeeperMesh UpperArm
 LowerArm Hand Grip Wrist Elbow LeftHand RightHand Proximal Intermediate ChestGear

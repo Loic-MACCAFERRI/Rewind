@@ -77,8 +77,11 @@ func _run() -> void:
 	await _view(Vector3(-14, 14, 14), Vector3(0, 0, 0), "f7_sweepers")
 	# The defeat.
 	boss._defeat()
-	await _wait(80)
-	await _view(Vector3(6, 5, 6), Vector3(0, 4, -8), "f8_defeat")
+	while not player.locked:          # the fall has its own camera
+		await _wait(1)
+	for k in 9:
+		await _shot("f8_fall_%d" % k)
+		await _wait(20)
 	while not boss.is_finished:
 		await _wait(10)
 	await _wait(30)

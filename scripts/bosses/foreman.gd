@@ -25,8 +25,8 @@ extends Node3D
 ##   - Each hit makes the hammer quicker and the belt faster, and brings in a
 ##     GOLD SWEEPER (two in the last phase). Gold doesn't rewind: after a
 ##     rewind the sweepers are not where they were, so look before you let go.
-##   - After 3 hits the hammer shatters, the furnace goes out, the Foreman
-##     sinks to its knees, the machine stops and the exit rises.
+##   - After 3 hits the hammer and the sweepers shatter, and the Foreman falls
+##     flat on its face over its own anvil (_play_fall); then the exit rises.
 ##
 ## How it treats time
 ##   Like every boss it's gold: rewinding doesn't move the hammer or undo a
@@ -81,6 +81,16 @@ const BOX_SCENE := preload("res://scenes/objects/pushable_box.tscn")
 const CONVEYOR_SCENE := preload("res://scenes/objects/conveyor.tscn")
 const SWEEPER_SCENE := preload("res://scenes/objects/gold_spinner.tscn")
 const FIRE := Color(1.0, 0.5, 0.18)
+
+# The fall at the end (see _play_fall).
+const FALL_PIVOT_Z := BODY_Z + 0.9   ## its toes: the line it tips over
+const FALL_REST_Y := 0.8      ## raised this much at the end, so its chest lies ON the floor
+const LEAN_TIME := 0.7        ## it sways back...
+const FALL_TIME := 1.1        ## ...then topples forwards
+const LIE_TIME := 1.3         ## and the camera stays on it, lying there
+## Where it lands, plus some room: x from -6 to 6, and z up to 4.5.
+const LANDING_X := 6.0
+const LANDING_Z := 4.5
 
 enum Hammer { REST, WINDUP, SLAM, HOLD, LIFT }
 
@@ -488,13 +498,17 @@ func _burst(pos: Vector3, amount: int, color: Color) -> void:
 
 # ---------------------------------------------------------------- defeat
 
-## The hammer shatters, the furnace goes out, the Foreman sinks to its knees,
-## the belt and the sweepers stop, and the exit rises.
+## The gold shatters, the Foreman falls over, and the exit rises.
 func _defeat() -> void:
 	is_defeated = true
 	defeated.emit()
 	Sfx.play("boss_down")
 	var player := get_tree().get_first_node_in_group("player") as Player
+	# The fight is won: the sweepers can't hurt any more. Their sensors look for
+	# nothing from now on (turning `monitoring` off would make the spinner's own
+	# script, which still asks them what they touch, print errors).
+	for s in _sweepers:
+		(s.get_node("Arm/Hazard") as Area3D).collision_mask = 0
 	# 1. The hammer, cracked all over, shakes.
 	for i in 3:
 		_crack_head()
@@ -503,34 +517,32 @@ func _defeat() -> void:
 			player.shake_camera(0.15 + 0.08 * i, 0.5)
 		Sfx.play("shake")
 		await get_tree().create_timer(0.4, false).timeout
-	# 2. The whole hammer shatters into gold sparks, head and handle.
+	# 2. Everything gold shatters: the hammer, head and handle, and the sweepers.
+	var gold := Color(1.0, 0.82, 0.35)
 	var head := _hammer.get_node("Head") as Node3D
 	for k in 4:
 		_burst(head.global_position + Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)),
-				40, Color(1.0, 0.82, 0.35))
+				40, gold)
 	for k in 3:
-		_burst(_hammer.global_position + Vector3(0, 2.0 + k * 1.5, 0), 16, Color(1.0, 0.82, 0.35))
+		_burst(_hammer.global_position + Vector3(0, 2.0 + k * 1.5, 0), 16, gold)
 	_hammer.queue_free()
-	Sfx.play("crumble", 4.0)
-	quake(0.25, 1.2)
-	# 3. The machine stops: the belt, the gold sweepers.
-	_belt.speed = 0.0
 	for s in _sweepers:
-		s.set("turn_speed", 0.0)
-	# 4. The furnace goes out and the Foreman sinks to its knees, the handle
-	#    sliding out of its hands.
-	var out := create_tween().set_parallel(true)
-	out.tween_property(_grate_mat, "emission_energy_multiplier", 0.0, 1.6)
-	out.tween_property(_grate_mat, "albedo_color", Color(0.15, 0.12, 0.11), 1.6)   # cold iron
-	out.tween_property(_eye_mat, "albedo_color", Color(0.1, 0.09, 0.09), 1.2)
-	out.tween_property(_eye_mat, "emission_energy_multiplier", 0.0, 1.2)
-	out.tween_property(_furnace_light, "light_energy", 0.0, 1.6)
-	out.tween_property(_body, "position:y", -2.2, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	out.tween_property(_body, "rotation:x", 0.22, 1.8)
-	for a in _arms:
-		out.tween_property(a, "position:y", a.position.y - 2.2, 1.8)
-	await out.finished
-	Sfx.play("land", 4.0)
+		for k in 4:
+			_burst((s.get_node("Arm") as Node3D).to_global(Vector3(k * 2.0, 0.55, 0)), 12, gold)
+		s.queue_free()
+	_sweepers.clear()
+	if crate():                       # (it could be lying where the Foreman lands)
+		_burst(crate().global_position + Vector3(0, 0.6, 0), 24, Color(0.55, 0.75, 1.0))
+		crate().queue_free()
+	_crate = null
+	_belt.speed = 0.0
+	Sfx.play("crumble", 4.0)
+	quake(0.25, 0.8)
+	# 3. The last hit lands while you rewind: let that rewind end first.
+	while TimeManager.is_rewinding or TimeManager.is_frozen:
+		await get_tree().physics_frame
+	# 4. It falls.
+	await _play_fall(player)
 
 	# 5. The exit rises in a flash of light.
 	var g := get_node_or_null(goal) as Area3D
@@ -555,6 +567,136 @@ func _defeat() -> void:
 		g.set_deferred("monitoring", true)
 	GameState.show_hint("The Foreman's hammer is broken. The exit is open")
 	is_finished = true
+
+
+## The fall, as a short shot from the side with Tick locked, like the Warden's
+## swallow: nothing left to lean on, the Foreman sways back, throws up its arms
+## and topples forwards over its anvil. The whole foundry jumps when it lands.
+##
+## It lands where you may well be standing, so Tick is put in front of the
+## landing spot at the camera cut, where you don't see it happen. Rewinding is
+## off during the shot and starts afresh after it: rewinding to a moment when
+## you stood there would put you INSIDE the Foreman.
+func _play_fall(player: Player) -> void:
+	TimeManager.end_level()
+	var player_cam: Camera3D = null
+	if player:
+		player_cam = player.camera
+		player.locked = true
+		player.auto_walk = Vector3.ZERO
+		player.velocity = Vector3.ZERO
+		var at := to_local(player.global_position)
+		if absf(at.x) < LANDING_X and at.z < LANDING_Z + 1.0:
+			at = Vector3(clampf(at.x, -2.0, 2.0), 0.05, LANDING_Z + 2.0)
+		player.teleport(Transform3D(Basis(), to_global(at)))      # facing the Foreman
+	# The camera is NOT a child of the Foreman: quake() shakes this node, and a
+	# camera shaking along with it would see nothing move.
+	var cam := Camera3D.new()
+	cam.fov = 66.0
+	get_parent().add_child(cam)
+	cam.global_position = to_global(Vector3(11.0, 3.4, 10.5))
+	cam.look_at(to_global(Vector3(-2.0, 3.6, -3.5)))
+	cam.current = true
+
+	# Hang the body and the arms on a pivot at its toes, and tip that over.
+	var pivot := Node3D.new()
+	pivot.position = Vector3(0, 0, FALL_PIVOT_Z)
+	add_child(pivot)
+	_body.reparent(pivot)
+	var shoulders: Array[Node3D] = []
+	for k in _arms.size():
+		# Each arm gets a pivot of its own at the shoulder, so it can swing.
+		var sh := Node3D.new()
+		pivot.add_child(sh)
+		sh.position = _shoulders[k] - pivot.position
+		var arm := _arms[k]
+		arm.reparent(sh, false)
+		arm.transform = Transform3D(Basis.from_scale(Vector3(1, 1, 4.5)), Vector3(0, 0, 2.25))
+		sh.rotation = Vector3(0.5, 0, 0)          # (an arm points along +Z; + tips it down)
+		shoulders.append(sh)
+
+	# It sways back, arms flung up, the furnace flickering.
+	Sfx.play("charge", -2.0, 0.0)
+	var lean := create_tween().set_parallel(true)
+	lean.tween_property(pivot, "rotation:x", -0.1, LEAN_TIME).set_trans(Tween.TRANS_SINE)
+	for k in shoulders.size():
+		lean.tween_property(shoulders[k], "rotation:x", -1.35, LEAN_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	lean.tween_property(_furnace_light, "light_energy", 1.0, LEAN_TIME).set_trans(Tween.TRANS_BOUNCE)
+	await lean.finished
+	# Then over it goes, faster and faster.
+	var fall := create_tween().set_parallel(true)
+	fall.tween_property(pivot, "rotation:x", PI / 2.0, FALL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	fall.tween_property(pivot, "position:y", FALL_REST_Y, FALL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await fall.finished
+
+	# CRASH. The floor, the camera and Tick all jump.
+	quake(0.45, 1.4)
+	_shake_shot(cam, 0.9, 1.5)
+	for snd in ["door", "crumble", "land"]:
+		Sfx.play(snd, 6.0)
+	_dust(Vector3(0, 0.2, -3.5), Vector3(5.0, 0.1, 5.5))
+	for at in [Vector3(-3.5, 0.3, -2.5), Vector3(3.5, 0.3, -2.5), Vector3(0, 0.3, 2.2)]:
+		_burst(to_global(at), 40, FIRE)
+	if player and is_instance_valid(player):
+		player.velocity = Vector3(0, 5.0, 0)
+	# One small bounce, and the fire goes out of it.
+	var settle := create_tween()
+	settle.tween_property(pivot, "rotation:x", PI / 2.0 - 0.07, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	settle.tween_property(pivot, "rotation:x", PI / 2.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	settle.tween_callback(Sfx.play.bind("land", 2.0))
+	var out := create_tween().set_parallel(true)
+	out.tween_property(_grate_mat, "emission_energy_multiplier", 0.0, 1.2)
+	out.tween_property(_grate_mat, "albedo_color", Color(0.15, 0.12, 0.11), 1.2)   # cold iron
+	out.tween_property(_eye_mat, "emission_energy_multiplier", 0.0, 1.2)
+	out.tween_property(_eye_mat, "albedo_color", Color(0.1, 0.09, 0.09), 1.2)
+	out.tween_property(_furnace_light, "light_energy", 0.0, 1.2)
+	await get_tree().create_timer(LIE_TIME, false).timeout
+
+	# Back to Tick, still trembling a little.
+	if player_cam and is_instance_valid(player_cam):
+		player_cam.current = true
+		player.locked = false
+		player.shake_camera(0.2, 0.6)
+	cam.queue_free()
+	TimeManager.begin_level()         # a fresh, full rewind, from here on
+
+
+## Shake the shot's own camera (Player.shake_camera only moves Tick's). Same
+## idea: slide the picture about, and square the fading so it dies out softly.
+func _shake_shot(cam: Camera3D, strength: float, time: float) -> void:
+	var shake := func(left: float) -> void:
+		cam.h_offset = randf_range(-1, 1) * strength * left * left
+		cam.v_offset = randf_range(-1, 1) * strength * left * left
+	cam.create_tween().tween_method(shake, 1.0, 0.0, time)
+
+
+## Clouds of dust from a whole area of the floor (`half`: half its size).
+func _dust(at: Vector3, half: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = 90
+	p.lifetime = 1.8
+	p.explosiveness = 0.95
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = half
+	p.direction = Vector3.UP
+	p.spread = 60.0
+	p.initial_velocity_min = 1.0
+	p.initial_velocity_max = 3.5
+	p.gravity = Vector3(0, -1.0, 0)
+	p.scale_amount_min = 0.3
+	p.scale_amount_max = 0.9
+	var m := SphereMesh.new()
+	m.radius = 0.5
+	m.height = 1.0
+	var dm := MapProps.mat(Color(0.72, 0.6, 0.5, 0.45))
+	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.material = dm
+	p.mesh = m
+	p.position = at
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(3.0, false).timeout.connect(p.queue_free)
 
 
 # ---------------------------------------------------------------- building

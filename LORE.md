@@ -194,8 +194,8 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      hammered flat is gold the moment the hammer lifts.
    - Gold can't go back in time. So while the hammer is still down, Tick rewinds the
      crate: it grows back, the hammer can't, and the crate cracks it from below.
-   - When the hammer shatters, the furnace goes cold, the Foreman sinks to its knees
-     and the machine stops: the clock's hours stop being made into gold.
+   - When the hammer shatters, the Foreman has nothing left to lean on: it falls on its
+     face over its own anvil, the furnace goes cold and the machine stops: the clock's hours stop being made into gold.
 5. **Skyward: the Stormcaller.**
    - Above the clouds, where **the shards of the day** drift. The Stormcaller gathers
      them and holds them up in the sky with its winds (the springs, the blinking
