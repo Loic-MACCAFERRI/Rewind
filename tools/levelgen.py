@@ -250,18 +250,21 @@ def level_1():
               "WASD to move, mouse to look, Space to jump.\nPress V any time to switch between first and third person.")
     L.player((0, 0, 1))
     L.zplat(2, -8, 6)                                     # start pad
-    L.hint((0, 0, -7), (6, 3, 2), "Hold Space for a high jump, tap it for a short hop")
+    L.hint((0, 0, -7), (6, 3, 2), "Hold Space to jump up the steps. A tap is only a short hop.")
     L.zplat(-8, -13, 2)                                   # narrow walkway
-    L.hint((0, 0, -11), (2, 3, 2),
-           "The blue ring under you shows exactly where you will land.")
     L.plat(-2, -15, 2, 2, 1.0, name="Step")               # three jumps, each 1 m higher
     L.plat(2, -17, 2, 2, 2.0, name="Step")
+    # A new hint replaces the one on screen, so they're kept well apart: this
+    # one waits on the second step, just before the longest jump.
+    L.hint((2, 2, -17), (2, 3, 2),
+           "The blue ring under you shows exactly where you will land.")
     L.plat(-1, -21, 2, 2, 3.0, name="Step")
     L.zplat(-24, -27, 7, 3.0, x=0.5)                      # the high ledge...
     L.zplat(-26, -27, 7, 2.0, x=0.5, h=3.0)               # ...and the wall holding it up
     L.zplat(-27, -29, 7, x=0.5, mat="wall")               # drop down behind it
     L.zplat(-29, -32, 7, x=0.5)
-    L.hint((0.5, 0, -30), (7, 3, 2), "Blue platforms move. Ride them to cross.")
+    L.hint((0.5, 0, -30), (7, 3, 2),
+           "Ride the first blue platform, then step onto the second when they meet.")
     # Two platforms that meet in the middle of the gap: step from one to the other.
     L.obj("mover", (0.5, -0.25, -34.5), size=(3, 0.5, 3), move_offset=(0, 0, -6), period=5.0)
     L.obj("mover", (0.5, -0.25, -50), size=(3, 0.5, 3), move_offset=(0, 0, 6), period=5.0)

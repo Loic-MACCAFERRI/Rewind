@@ -268,11 +268,11 @@ msgstr "Boss du monde %d"
 msgid "Level %d-%d"
 msgstr "Niveau %d-%d"
 
-msgid "Hold Space for a high jump, tap it for a short hop"
-msgstr "Maintiens Espace pour sauter haut, appuie brièvement pour un petit saut"
+msgid "Hold Space to jump up the steps. A tap is only a short hop."
+msgstr "Maintiens Espace pour sauter sur les marches. Un appui bref ne fait qu'un petit saut."
 
-msgid "Narrow beam ahead. First person (V) makes precise footing easier."
-msgstr "Poutre étroite devant. La vue à la première personne (V) aide à bien placer tes pieds."
+msgid "Ride the first blue platform, then step onto the second when they meet."
+msgstr "Monte sur la première plateforme bleue, puis passe sur la deuxième quand elles se rejoignent."
 
 msgid "The blue ring under you shows exactly where you will land."
 msgstr "L'anneau bleu sous toi montre exactement où tu vas atterrir."

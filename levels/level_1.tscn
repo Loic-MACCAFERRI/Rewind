@@ -101,17 +101,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
 [node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
 size = Vector3(6, 3, 2)
-text = "Hold Space for a high jump, tap it for a short hop"
+text = "Hold Space to jump up the steps. A tap is only a short hop."
 
 [node name="Hint2" parent="Objects" instance=ExtResource("scn_hint")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, -17)
 size = Vector3(2, 3, 2)
 text = "The blue ring under you shows exactly where you will land."
 
 [node name="Hint3" parent="Objects" instance=ExtResource("scn_hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -30)
 size = Vector3(7, 3, 2)
-text = "Blue platforms move. Ride them to cross."
+text = "Ride the first blue platform, then step onto the second when they meet."
 
 [node name="Mover1" parent="Objects" instance=ExtResource("scn_mover")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.25, -34.5)
