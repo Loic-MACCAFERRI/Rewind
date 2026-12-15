@@ -917,7 +917,7 @@ padlock and block the path. The panel at the bottom left shows the level under T
 
 **World 1, First Light** (blue dusk): learning the basics.
 
-1. **First Steps**: movement, jumping, camera switching, a narrow beam, the landing marker.
+1. **First Steps**: movement, jumping, camera switching, the landing marker, a climb to a high ledge, two moving platforms. Designed in the game's own level editor.
 2. **Second Chance**: a long jump, spikes, a moving platform. Rewind undoes falls and deaths.
 3. **Crumble**: crumbling platforms. Wait on one for a moving platform; if it breaks, rewind to rebuild it.
 4. **Out of Time**: two drop-down puzzles. Push the **gold box** onto a plate, then rewind back up: the box stays and the door opens. Then a **gold door** that rewinding can't close.

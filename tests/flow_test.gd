@@ -24,7 +24,7 @@ func _run() -> void:
 	GameState.start_level(0)
 	await _frames(10)
 	var player: Player = tree.get_first_node_in_group("player")
-	player.teleport(Transform3D(Basis(), Vector3(0, 0, 4)))
+	player.teleport(Transform3D(Basis(), Vector3(0, 0, 1)))
 	Input.action_press("move_forward")
 	await _frames(25)
 	var takeoff := player.global_position

@@ -239,31 +239,34 @@ def test_room():
 
 
 # =============================================================================
-# LEVEL 1: movement and camera only
+# LEVEL 1: movement, jumps and the first moving platforms
 # =============================================================================
 def level_1():
-    L = Level("First Steps", -20,
+    """Designed in the game's own level editor (the custom level "1-1"), then
+    written here. Same platforms in the same places; blocks that touched and
+    had the same height are drawn as one. The hints teach the controls: this
+    is the first thing a new player sees."""
+    L = Level("First Steps", -13,
               "WASD to move, mouse to look, Space to jump.\nPress V any time to switch between first and third person.")
-    L.player((0, 0, 3))
-    L.zplat(5, -5, 8)                                     # start pad
-    L.zplat(-5, -16, 4)                                   # walkway
-    L.hint((0, 0, -6), (4, 3, 2), "Hold Space for a high jump, tap it for a short hop")
-    L.zplat(-18, -21, 3)                                  # small gaps
-    L.zplat(-23.5, -26.5, 3)
-    L.zplat(-26.5, -32, 4, 1.2, mat="ground_alt")         # step up
-    L.zplat(-32, -37, 5, 2.4, mat="ground_alt")
-    L.obj("checkpoint", (0, 2.4, -34), index=1)
-    L.hint((0, 2.4, -36), (5, 3, 1.5),
-           "Narrow beam ahead. First person (V) makes precise footing easier.")
-    L.zplat(-37, -48, 0.7, 2.4, mat="metal", name="Beam")  # narrow beam
-    L.zplat(-48, -54, 6, 2.4)
-    L.hint((0, 2.4, -50), (6, 3, 2),
+    L.player((0, 0, 1))
+    L.zplat(2, -8, 6)                                     # start pad
+    L.hint((0, 0, -7), (6, 3, 2), "Hold Space for a high jump, tap it for a short hop")
+    L.zplat(-8, -13, 2)                                   # narrow walkway
+    L.hint((0, 0, -11), (2, 3, 2),
            "The blue ring under you shows exactly where you will land.")
-    L.plat(2.5, -57, 2, 2, 3.2, mat="ground_alt", name="Pillar")
-    L.plat(-1.0, -60.5, 2, 2, 4.0, mat="ground_alt", name="Pillar")
-    L.plat(2.5, -64, 2, 2, 4.8, mat="ground_alt", name="Pillar")
-    L.zplat(-66, -74, 7, 4.8)
-    L.obj("goal", (0, 4.8, -71))
+    L.plat(-2, -15, 2, 2, 1.0, name="Step")               # three jumps, each 1 m higher
+    L.plat(2, -17, 2, 2, 2.0, name="Step")
+    L.plat(-1, -21, 2, 2, 3.0, name="Step")
+    L.zplat(-24, -27, 7, 3.0, x=0.5)                      # the high ledge...
+    L.zplat(-26, -27, 7, 2.0, x=0.5, h=3.0)               # ...and the wall holding it up
+    L.zplat(-27, -29, 7, x=0.5, mat="wall")               # drop down behind it
+    L.zplat(-29, -32, 7, x=0.5)
+    L.hint((0.5, 0, -30), (7, 3, 2), "Blue platforms move. Ride them to cross.")
+    # Two platforms that meet in the middle of the gap: step from one to the other.
+    L.obj("mover", (0.5, -0.25, -34.5), size=(3, 0.5, 3), move_offset=(0, 0, -6), period=5.0)
+    L.obj("mover", (0.5, -0.25, -50), size=(3, 0.5, 3), move_offset=(0, 0, 6), period=5.0)
+    L.zplat(-52, -57, 5, x=0.5)
+    L.obj("goal", (0.5, 0, -54.5))
     L.scenery(1)
     L.write("level_1.tscn")
 
