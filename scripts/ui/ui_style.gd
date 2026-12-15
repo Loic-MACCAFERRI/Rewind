@@ -158,6 +158,7 @@ static func key_name(physical: Key) -> String:
 	var s := OS.get_keycode_string(k)
 	match s:
 		"Escape": s = "Esc"
+		"CapsLock": s = "Caps Lock"
 		"": return "?"
 	return TranslationServer.translate(s)        # "Space" is "Espace" in French
 

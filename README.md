@@ -680,7 +680,9 @@ The editor (`scenes/menus/level_editor.tscn`, `scripts/editor/level_editor.gd`):
 |---|---|
 | Left button | place the chosen thing; for blocks, press on one corner, drag, let go |
 | Right button | click: erase what's under the mouse (or X); hold and drag: look around |
-| WASD, Q / E | move, down / up (Shift: faster) |
+| Left button + mouse wheel | while drawing a block: each notch makes it 1 m taller (up) or deeper (down), up to 40 m. It's one block, so one undo removes it. Esc lets go of it |
+| WASD | move (hold Space: faster) |
+| Shift / Caps Lock | down / up |
 | Mouse wheel | move the work plane (the see-through grid) up or down by half a metre |
 | G | put the work plane on top of the block under the mouse, to build on it |
 | Tab | the next tab: Place → Edit → Custom objects |
@@ -691,6 +693,14 @@ The editor (`scenes/menus/level_editor.tscn`, `scripts/editor/level_editor.gd`):
 | T | test the level; quitting it comes back to the editor |
 | F | fly back to the start |
 | Esc | back to the list |
+
+**Changing the keys.** The **Keys** button at the top opens a page
+(`scripts/editor/editor_keys_page.gd`) with every key above that can be changed: flying,
+Turn, Block height, Height of block, Erase, Next tab, Back to the start and Test. Click a
+key, then press the new one. Giving something a key that's already used swaps the two.
+Esc, Ctrl+Z, Ctrl+D, Delete, 1 to 0, the arrows and PgUp / PgDn are fixed. They're input
+actions (`Settings.EDITOR_KEYS`), saved apart from the game's keys in `settings.cfg`, so
+Shift can go down in the editor and rewind in the game.
 
 **The Edit tab** changes what's already there. Click something to select it (it gets
 a gold box); the panel on the left shows where it is and its settings.
@@ -708,7 +718,7 @@ a gold box); the panel on the left shows where it is and its settings.
 
 **Selecting several.** Press the left button on empty space and drag a box: everything
 whose middle is inside it is selected (each gets a gold box, and the panel says how
-many). Shift while dragging adds to what's already selected; Shift+click adds or takes
+many). Ctrl while dragging adds to what's already selected; Ctrl+click adds or takes
 out one piece. Then:
 - drag any of them to move them all (by whole metres if there's a block among them, so
   blocks stay on the grid), with the wheel lifting them while held;

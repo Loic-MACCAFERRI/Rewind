@@ -60,6 +60,14 @@ static func make(text: String, on_press: Callable, variant := "menu", key := "")
 	return b
 
 
+## Change the key shown on it (it needs one to begin with).
+func set_key(key: String) -> void:
+	if _key:
+		_key.set_text(key)
+		_key.reset_size()
+		notification(NOTIFICATION_RESIZED)       # puts it back against the right edge
+
+
 func _on_focus(on: bool) -> void:
 	if _marker:
 		_marker.visible = on

@@ -16,6 +16,8 @@ var _fails := 0
 func _ready() -> void:
 	GameState.save_enabled = false
 	GameState.play_stories = false
+	Settings.save_path = "user://test_settings.cfg"   # leave the player's own settings alone
+	Settings.reset_editor_keys()                      # ...and don't depend on their keys
 	_run.call_deferred()
 
 
@@ -112,6 +114,8 @@ func _run() -> void:
 		_check("Ctrl+Z takes the spikes back", data.items.size() == things - 1)
 		_check("each change is saved", CustomLevels.load_level(data.id).items.size() == data.items.size())
 		_check("the level can be played", CustomLevels.problem(data) == "")
+		await _test_tall_blocks(ed, data)
+		await _test_keys(ed)
 		# Movers turn six ways with R (up and down too); other things four.
 		ed._select("mover")
 		var r := InputEventKey.new()
@@ -272,7 +276,7 @@ func _run() -> void:
 				and ed._group.is_empty())
 		ed._select_entries(trio.duplicate())
 		ed._click_select(ed._cam.unproject_position(ed._box_of(trio[1]).end - Vector3(0.5, 0, 0.5)), true)
-		_check("Shift+click takes one out of the group", ed._group.size() == 2 and ed._index_in(ed._group, trio[1]) < 0)
+		_check("Ctrl+click takes one out of the group", ed._group.size() == 2 and ed._index_in(ed._group, trio[1]) < 0)
 		ed._click_select(ed._cam.unproject_position(ed._box_of(trio[0]).end - Vector3(1, 0, 1)), true)
 		_check("...and with one left, it's a normal selection, with its settings",
 				ed._group.is_empty() and ed._sel.get("list", "") == "items")
@@ -410,8 +414,121 @@ func _run() -> void:
 	_check("nor one that isn't a level at all", CustomLevels.sanitize("hello").is_empty()
 			and CustomLevels.sanitize({"blocks": 5, "items": []}).is_empty())
 
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.save_path))
 	print("EDITOR TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	tree.quit(_fails)
+
+
+## Holding the left button and turning the wheel builds up (or down), as one block.
+func _test_tall_blocks(ed: LevelEditor, data: Dictionary) -> void:
+	var n: int = data.blocks.size()
+	ed._select("wall")
+	ed._cursor = Vector3(20, 0, 20)
+	_mouse(ed, MOUSE_BUTTON_LEFT, true)
+	for i in 6:
+		_mouse(ed, MOUSE_BUTTON_WHEEL_UP, true)
+	_mouse(ed, MOUSE_BUTTON_WHEEL_DOWN, true)
+	ed._cursor = Vector3(23, 0, 20)
+	_check("the wheel doesn't move the grid while a block is drawn", ed._height == 0.0)
+	_mouse(ed, MOUSE_BUTTON_LEFT, false)
+	var box: AABB = ed._box_of(data.blocks[-1])
+	_check("hold + wheel up draws a tall wall, as ONE block", data.blocks.size() == n + 1
+			and box.is_equal_approx(AABB(Vector3(20, -1, 20), Vector3(4, 6, 1))), str(box))
+	ed._undo()
+	_check("...and one undo takes it all away", data.blocks.size() == n)
+	ed._cursor = Vector3(20, 0, 20)
+	_mouse(ed, MOUSE_BUTTON_LEFT, true)
+	for i in 3:
+		_mouse(ed, MOUSE_BUTTON_WHEEL_DOWN, true)
+	_mouse(ed, MOUSE_BUTTON_LEFT, false)
+	box = ed._box_of(data.blocks[-1])
+	_check("hold + wheel down makes it deeper, its top staying put", is_equal_approx(box.end.y, 0.0)
+			and is_equal_approx(box.size.y, 4.0), str(box))
+	ed._undo()
+	ed._cursor = Vector3(20, 0, 20)
+	_mouse(ed, MOUSE_BUTTON_LEFT, true)
+	for i in 90:
+		_mouse(ed, MOUSE_BUTTON_WHEEL_UP, true)
+	_check("a block stops at 40 m tall", ed._block_box(ed._drag_from, ed._cursor, ed._stretch).size.y == LevelEditor.MAX_TALL)
+	_press(KEY_ESCAPE, ed)
+	_mouse(ed, MOUSE_BUTTON_LEFT, false)
+	_check("Esc lets go of the block without leaving the editor", data.blocks.size() == n
+			and ed.is_inside_tree() and not ed.is_queued_for_deletion())
+	_mouse(ed, MOUSE_BUTTON_WHEEL_UP, true)
+	_check("without the button, the wheel moves the grid as before", ed._height == 0.5)
+	ed._set_height(0.0)
+	await _frames(1)
+
+
+## The flying keys, and the Keys page.
+func _test_keys(ed: LevelEditor) -> void:
+	var y := ed._cam.position.y
+	await _hold(KEY_SHIFT, 10)
+	var down := ed._cam.position.y
+	_check("Shift moves the camera down", down < y - 0.5, "%.2f -> %.2f" % [y, down])
+	await _hold(KEY_CAPSLOCK, 10)
+	_check("Caps Lock moves it up", ed._cam.position.y > down + 0.5)
+	ed._open_keys()
+	await _frames(2)
+	var page := ed._keys_page
+	var b: UIKeyButton = page._buttons.filter(func(k): return k.action == "editor_up")[0]
+	b._start()
+	_send(KEY_E, true)
+	_send(KEY_E, false)
+	await _frames(2)
+	_check("the Keys page gives an action a new key", Settings.editor_key("editor_up") == KEY_E and b.text == "E", b.text)
+	page.change("editor_up", KEY_SHIFT)
+	_check("a key already used is swapped, not shared", Settings.editor_key("editor_up") == KEY_SHIFT
+			and Settings.editor_key("editor_down") == KEY_E)
+	page.change("editor_turn", KEY_1)
+	_check("keys with a fixed job are refused", Settings.editor_key("editor_turn") == KEY_R)
+	_check("the game's own Shift still rewinds", UIStyle.key_for("rewind", true) == UIStyle.key_name(KEY_SHIFT)
+			or Settings.keys.has("rewind"))
+	y = ed._cam.position.y
+	await _hold(KEY_SHIFT, 5)
+	_check("the editor holds still while the page is open", ed._cam.position.y == y)
+	_press(KEY_ESCAPE, ed)
+	await _frames(2)
+	_check("Esc closes the page, not the editor", ed._keys_page == null and ed.is_inside_tree())
+	await _hold(KEY_SHIFT, 10)
+	_check("the new key works straight away", ed._cam.position.y > y + 0.5)
+	Settings.editor_keys = {}
+	Settings.load_settings()
+	_check("the keys are saved", Settings.editor_key("editor_up") == KEY_SHIFT)
+	Settings.reset_editor_keys()
+	_check("...and can be reset", Settings.editor_key("editor_up") == KEY_CAPSLOCK)
+	ed._frame_start()
+
+
+func _mouse(ed: LevelEditor, button: MouseButton, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = down
+	ed._unhandled_input(e)
+
+
+## A key straight to the editor.
+func _press(key: Key, ed: LevelEditor) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = key
+	e.pressed = true
+	ed._unhandled_input(e)
+
+
+## A key through the whole game, as if from the keyboard.
+func _send(key: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = key
+	e.keycode = key
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+func _hold(key: Key, frames: int) -> void:
+	_send(key, true)
+	await _frames(frames)
+	_send(key, false)
+	await _frames(2)
 
 
 func _named(parent: Node, prefix: String) -> Array:

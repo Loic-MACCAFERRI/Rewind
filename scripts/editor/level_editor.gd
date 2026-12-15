@@ -9,14 +9,17 @@ extends Node3D
 ##     place stands on it (blocks have their top on it). The mouse wheel moves
 ##     it up and down by half a metre; G puts it on top of the block under the
 ##     mouse, so you can build on what's there.
-##   - Pick something in the palette (or 1 to 0, Tab for the next one). Blocks
-##     are drawn: press the left button on one corner, drag to the other and
-##     let go. Everything else is placed with a click. R turns what you place
+##   - Pick something in the palette (or 1 to 0). Blocks are drawn: press the
+##     left button on one corner, drag to the other and let go. Turn the wheel
+##     before letting go and the block grows up (or down) a metre a notch: a
+##     whole wall in one go, as one block. Everything else is placed with a click. R turns what you place
 ##     (movers and patrols travel the way it faces, conveyors run that way).
 ##   - Right-click erases what's under the mouse (or X). Hold the right button
-##     and drag to look around; WASD moves, Q and E go down and up, Shift is
-##     faster. F flies back to the start.
+##     and drag to look around; WASD moves, Shift goes down and Caps Lock up,
+##     Space is faster. F flies back to the start.
 ##   - Ctrl+Z undoes. T (or Test) plays the level; quitting it comes back here.
+##   - These keys are the ones you start with: the Keys button changes them
+##     (EditorKeysPage). They're input actions named "editor_..." (Settings).
 ##
 ## Two tabs (Tab switches): PLACE, above, and EDIT. In Edit, click something
 ## to select it (it gets a gold box), then:
@@ -24,7 +27,7 @@ extends Node3D
 ##     for up and down)
 ##   - R turns it, Ctrl+D copies it, X (or Delete) removes it, Esc lets go
 ##   - press on empty space and drag a box to select everything inside it (a
-##     GROUP; Shift adds to what's selected, Shift+click adds or takes out one
+##     GROUP; Ctrl adds to what's selected, Ctrl+click adds or takes out one
 ##     piece). Drag any piece of the group to move them all; the keys above
 ##     work on the whole group (R turns it around its middle)
 ##   - the panel on the left shows its settings: size for blocks; distance,
@@ -48,7 +51,9 @@ extends Node3D
 ## after each change: simple, and fast enough for levels of a few hundred pieces.
 
 const LOOK_SPEED := 0.004        ## radians per pixel of mouse movement
-const FLY_SPEED := 14.0          ## metres per second (x3 with Shift)
+const FLY_SPEED := 14.0          ## metres per second (x3 with Space)
+const STRETCH := 1.0             ## a wheel notch while drawing a block: this much taller
+const MAX_TALL := 40.0           ## and no taller than the Edit tab allows
 const CLICK_SLOP := 6.0          ## a right "click" moves the mouse less than this (pixels)
 const HEIGHTS := [1.0, 2.0, 4.0, 8.0]   ## block heights H cycles through
 
@@ -72,6 +77,7 @@ var _ghost_mat: StandardMaterial3D
 var _looking := false             ## right button held: turning the camera
 var _right_moved := 0.0           ## how far the mouse went while the right button was held
 var _drag_from := Vector3.INF     ## a block being drawn: the corner it started at
+var _stretch := 0.0               ## ...and how far the wheel has stretched it up (+) or down (-)
 var _cursor := Vector3.INF        ## where the mouse meets the work plane (INF = it doesn't)
 
 # The Edit tab
@@ -92,7 +98,7 @@ var _group: Array = []
 var _group_from: Array = []       ## where each was when the drag began
 var _group_boxes: Node3D          ## a gold box around each
 var _band_from := Vector2.INF     ## the left button went down on empty space here (INF = no)
-var _band_add := false            ## ...with Shift: add to what's selected
+var _band_add := false            ## ...with Ctrl: add to what's selected
 var _band: Panel                  ## the box being drawn on the screen
 
 # Custom objects (the third tab; see CustomObjects).
@@ -106,6 +112,8 @@ var _obj_armed := -1              ## Delete was pressed once on this object
 
 # The interface
 var _ui: Control
+var _keys_page: EditorKeysPage    ## the Keys page, while it's open
+var _test_button: UIMenuButton
 var _palette: Array[Button] = []
 var _tabs: Array[Button] = []     ## Place, Edit, Custom objects
 var _palette_grid: GridContainer
@@ -332,22 +340,24 @@ func _process(delta: float) -> void:
 		else:
 			_end_band(get_viewport().get_mouse_position())
 	_update_ghost()
+	if _drag_from != Vector3.INF and _cursor != Vector3.INF:
+		var s := _block_box(_drag_from, _cursor, _stretch).size
+		_status.text = tr("%d × %d m, %d m tall") % [int(s.x), int(s.z), int(s.y)]
 
 
-## WASD (along the ground, the way you look), Q and E (down and up).
+## The flying keys: along the ground, the way you look, and straight up and down.
 func _fly(delta: float) -> void:
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return                            # typing a name: those are letters
+	if _keys_page != null:
+		return                            # choosing keys, not using them
 	var move := Vector3.ZERO
-	if Input.is_physical_key_pressed(KEY_W): move.z -= 1
-	if Input.is_physical_key_pressed(KEY_S): move.z += 1
-	if Input.is_physical_key_pressed(KEY_A): move.x -= 1
-	if Input.is_physical_key_pressed(KEY_D): move.x += 1
-	if Input.is_physical_key_pressed(KEY_E): move.y += 1
-	if Input.is_physical_key_pressed(KEY_Q): move.y -= 1
+	move.x = Input.get_axis("editor_left", "editor_right")
+	move.y = Input.get_axis("editor_down", "editor_up")
+	move.z = Input.get_axis("editor_forward", "editor_back")
 	if move == Vector3.ZERO or Input.is_key_pressed(KEY_CTRL):
 		return
-	var speed := FLY_SPEED * (3.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	var speed := FLY_SPEED * (3.0 if Input.is_action_pressed("editor_fast") else 1.0)
 	var flat := Basis(Vector3.UP, _yaw) * Vector3(move.x, 0.0, move.z)
 	_cam.position += (flat.normalized() * Vector2(move.x, move.z).length() + Vector3.UP * move.y) * speed * delta
 
@@ -369,7 +379,8 @@ func _update_ghost() -> void:
 		return
 	var box: AABB
 	if _is_block(_tool):
-		box = _block_box(_drag_from if _drag_from != Vector3.INF else _cursor, _cursor)
+		var drawing := _drag_from != Vector3.INF
+		box = _block_box(_drag_from if drawing else _cursor, _cursor, _stretch if drawing else 0.0)
 	else:
 		var it := {"type": _tool, "pos": CustomLevels.arr(_snap_item(_cursor)), "dir": _dir}
 		box = _item_box(it)
@@ -380,6 +391,11 @@ func _update_ghost() -> void:
 # ================================================================= input
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _keys_page != null:
+		if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+			_keys_page.close()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton:
 		_mouse_button(event)
 	elif event is InputEventMouseMotion and _looking:
@@ -396,7 +412,7 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 			if _mode == "edit":
 				if e.pressed:
 					get_viewport().gui_release_focus()
-					_click_select(e.position, e.shift_pressed)
+					_click_select(e.position, e.ctrl_pressed)
 				else:
 					_end_move()
 					_end_band(e.position)
@@ -409,12 +425,14 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 					_place_object()
 				elif _is_block(_tool):
 					_drag_from = _cursor           # drawn: placed when the button is let go
+					_stretch = 0.0
 				else:
 					_place_item(_cursor)
 			elif _drag_from != Vector3.INF:
 				if _cursor != Vector3.INF:
-					_place_block(_drag_from, _cursor)
+					_place_block(_drag_from, _cursor, _stretch)
 				_drag_from = Vector3.INF
+				_update_status()
 		MOUSE_BUTTON_RIGHT:
 			if e.pressed:
 				_looking = true
@@ -428,6 +446,8 @@ func _mouse_button(e: InputEventMouseButton) -> void:
 			if e.pressed and _moving:
 				# Holding something in the Edit tab: the wheel lifts IT (not the work plane).
 				_lift_selected(CustomLevels.STEP if up else -CustomLevels.STEP)
+			elif e.pressed and _drag_from != Vector3.INF:
+				_stretch_block(STRETCH if up else -STRETCH)
 			elif e.pressed:
 				_set_height(_height + (CustomLevels.STEP if e.button_index == MOUSE_BUTTON_WHEEL_UP else -CustomLevels.STEP))
 
@@ -443,7 +463,7 @@ func _key(e: InputEventKey) -> void:
 		_undo()
 		get_viewport().set_input_as_handled()
 		return
-	if e.physical_keycode == KEY_TAB:
+	if e.is_action("editor_tab"):
 		_set_mode({"place": "edit", "edit": "custom", "custom": "place"}[_mode])
 		get_viewport().set_input_as_handled()
 		return
@@ -458,31 +478,56 @@ func _key(e: InputEventKey) -> void:
 		KEY_0:
 			_set_mode("place")
 			_select(tools[9])
-		KEY_R:
-			if _mode == "custom":
-				_obj_turns = (_obj_turns + 1) % 4
-				_build_obj_ghost()
-			else:
-				# Movers also go up and down (a lift): six ways for them, four for the rest.
-				_dir = (_dir + 1) % (6 if _can_rise(_tool) else 4)
-			_update_status()
-		KEY_H:
-			_block_h = (_block_h + 1) % HEIGHTS.size()
-			_update_status()
-		KEY_G:
-			_pick_height(get_viewport().get_mouse_position())
-		KEY_X:
-			if _mode != "edit":
-				_erase(get_viewport().get_mouse_position())
-		KEY_F:
-			_frame_start()
-		KEY_T:
-			_test()
 		KEY_ESCAPE:
-			_leave()
+			if _drag_from != Vector3.INF:
+				_drag_from = Vector3.INF       # let go of the block being drawn, don't leave
+				_update_status()
+			else:
+				_leave()
 		_:
-			return
+			if not _action_key(e):
+				return
 	get_viewport().set_input_as_handled()
+
+
+## The keys that can be changed (Settings.EDITOR_KEYS). False if it's none of them.
+func _action_key(e: InputEventKey) -> bool:
+	if e.is_action("editor_turn"):
+		if _mode == "custom":
+			_obj_turns = (_obj_turns + 1) % 4
+			_build_obj_ghost()
+		else:
+			# Movers also go up and down (a lift): six ways for them, four for the rest.
+			_dir = (_dir + 1) % (6 if _can_rise(_tool) else 4)
+		_update_status()
+	elif e.is_action("editor_block_height"):
+		_block_h = (_block_h + 1) % HEIGHTS.size()
+		_update_status()
+	elif e.is_action("editor_pick_height"):
+		_pick_height(get_viewport().get_mouse_position())
+	elif e.is_action("editor_erase"):
+		if _mode != "edit":
+			_erase(get_viewport().get_mouse_position())
+	elif e.is_action("editor_home"):
+		_frame_start()
+	elif e.is_action("editor_test"):
+		_test()
+	else:
+		return false
+	return true
+
+
+## Open the page where the editor's keys are changed.
+func _open_keys() -> void:
+	if _keys_page != null:
+		return
+	get_viewport().gui_release_focus()
+	_keys_page = EditorKeysPage.new()
+	_keys_page.closed.connect(func():
+		_keys_page = null
+		_test_button.set_key(UIStyle.key_for("editor_test", true))
+		_set_hints())                     # they show the new keys
+	_ui.add_child(_keys_page)
 
 
 func _mouse_on_ui() -> bool:
@@ -497,14 +542,22 @@ func _is_block(tool: String) -> bool:
 
 
 ## The block between two corner points on the work plane: whole metres, its
-## top on the plane, HEIGHTS[_block_h] tall.
-func _block_box(a: Vector3, b: Vector3) -> AABB:
+## top on the plane, HEIGHTS[_block_h] tall. `stretch` (the wheel, while it's
+## being drawn) pulls its top up, or its bottom down if it's negative: the
+## other end stays where it is.
+func _block_box(a: Vector3, b: Vector3, stretch := 0.0) -> AABB:
 	var x0 := floorf(minf(a.x, b.x))
 	var z0 := floorf(minf(a.z, b.z))
 	var x1 := floorf(maxf(a.x, b.x)) + 1.0
 	var z1 := floorf(maxf(a.z, b.z)) + 1.0
 	var h: float = HEIGHTS[_block_h]
-	return AABB(Vector3(x0, _height - h, z0), Vector3(x1 - x0, h, z1 - z0))
+	return AABB(Vector3(x0, _height - h + minf(stretch, 0.0), z0), Vector3(x1 - x0, h + absf(stretch), z1 - z0))
+
+
+## The wheel turned while a block is being drawn.
+func _stretch_block(by: float) -> void:
+	var most: float = MAX_TALL - HEIGHTS[_block_h]
+	_stretch = clampf(_stretch + by, -most, most)
 
 
 ## Things snap to half metres.
@@ -522,8 +575,8 @@ func _item_box(it: Dictionary) -> AABB:
 	return AABB(base - Vector3(foot.x / 2.0, 0.0, foot.z / 2.0), foot)
 
 
-func _place_block(a: Vector3, b: Vector3) -> void:
-	var box := _block_box(a, b)
+func _place_block(a: Vector3, b: Vector3, stretch := 0.0) -> void:
+	var box := _block_box(a, b, stretch)
 	_remember()
 	_data.blocks.append({"pos": CustomLevels.arr(box.get_center()), "size": CustomLevels.arr(box.size),
 		"mat": CustomLevels.ITEMS[_tool].mat})
@@ -708,17 +761,17 @@ func _update_sel_box() -> void:
 ## A click in the Edit tab: select what's under the mouse (or nothing), and get
 ## ready to drag it. It slides on a flat plane at its own floor height, so it
 ## stays at its height however the camera looks at it.
-func _click_select(mouse: Vector2, shift := false) -> void:
+func _click_select(mouse: Vector2, add := false) -> void:
 	var hit := _pick(mouse)
 	if hit.is_empty():
 		# Empty space: start drawing a box (a plain click, without dragging,
 		# still lets go of everything: see _end_band).
 		_band_from = mouse
-		_band_add = shift
+		_band_add = add
 		return
 	var entry: Dictionary = _data[hit.list][hit.index]
-	if shift:
-		# Shift+click: add it to what's selected, or take it out.
+	if add:
+		# Ctrl+click: add it to what's selected, or take it out.
 		var now := _selected()
 		var i := _index_in(now, entry)
 		if i >= 0:
@@ -1010,7 +1063,7 @@ func _group_inspector() -> void:
 	if things > 0:
 		parts.append(UIStyle.count(things, "%d thing", "%d things"))
 	_inspector.add_child(UIStyle.label(" · ".join(parts), "body", 14, UIStyle.DIM))
-	var hint := UIStyle.label("Drag any of them to move them all. Shift+click adds or takes out one.", "body", 14, UIStyle.MUTED)
+	var hint := UIStyle.label("Drag any of them to move them all. Ctrl+click adds or takes out one.", "body", 14, UIStyle.MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 320
 	_inspector.add_child(hint)
@@ -1044,14 +1097,24 @@ func _edit_key(e: InputEventKey) -> bool:
 		KEY_LEFT: _nudge(-right * step)
 		KEY_PAGEUP: _nudge(Vector3.UP * CustomLevels.STEP)
 		KEY_PAGEDOWN: _nudge(Vector3.DOWN * CustomLevels.STEP)
-		KEY_R: _turn_selected()
-		KEY_X, KEY_DELETE: _delete_selected()
+		KEY_DELETE: _delete_selected()
 		KEY_D:
 			if not e.ctrl_pressed:
-				return false
+				return _edit_action(e)
 			_copy_selected()
 		_:
-			return false
+			return _edit_action(e)
+	return true
+
+
+## The Edit tab's keys that can be changed.
+func _edit_action(e: InputEventKey) -> bool:
+	if e.is_action("editor_turn"):
+		_turn_selected()
+	elif e.is_action("editor_erase"):
+		_delete_selected()
+	else:
+		return false
 	return true
 
 
@@ -1310,7 +1373,12 @@ func _build_ui() -> void:
 	undo.custom_minimum_size = Vector2(190, 44)   # wide enough for "ANNULER" and its keycap
 	undo.focus_mode = Control.FOCUS_NONE
 	bar.add_child(undo)
-	var test := UIMenuButton.make("Test", _test, "panel", "T")
+	var keys_button := UIMenuButton.make("Keys", _open_keys, "panel")
+	keys_button.custom_minimum_size = Vector2(110, 44)
+	keys_button.focus_mode = Control.FOCUS_NONE
+	bar.add_child(keys_button)
+	var test := UIMenuButton.make("Test", _test, "panel", UIStyle.key_for("editor_test", true))
+	_test_button = test
 	test.custom_minimum_size = Vector2(150, 44)
 	test.focus_mode = Control.FOCUS_NONE
 	bar.add_child(test)
@@ -1421,17 +1489,20 @@ func _build_ui() -> void:
 func _set_hints() -> void:
 	if _hints:
 		_hints.queue_free()
-	var pairs := [["LMB", "Place / drag a block"], ["RMB", "Erase · hold to look"],
-		[_fly_keys(), "Fly"], ["Wheel", "Height"], ["G", "Height of block"], ["R", "Turn"],
-		["H", "Block height"], ["Tab", "Edit"], ["Ctrl Z", "Undo"], ["Esc", "Leave room" if _room != null else "Levels"]]
+	var turn := UIStyle.key_for("editor_turn", true)
+	var pick := UIStyle.key_for("editor_pick_height", true)
+	var tab := UIStyle.key_for("editor_tab", true)
+	var pairs := [["LMB", "Place / drag a block"], ["Hold + wheel", "Taller"], ["RMB", "Erase · hold to look"],
+		[_fly_keys(), "Fly"], [_up_down_keys(), "Up / down"], ["Wheel", "Height"], [pick, "Height of block"], [turn, "Turn"],
+		[UIStyle.key_for("editor_block_height", true), "Block height"], [tab, "Edit"], ["Ctrl Z", "Undo"], ["Esc", "Leave room" if _room != null else "Levels"]]
 	if _mode == "edit":
-		# (Shift to add to a selection is explained in the panel: the row is full.)
+		# (Ctrl to add to a selection is explained in the panel: the row is full.)
 		pairs = [["LMB", "Select · drag"], ["Drag empty", "Box select"], ["Hold + wheel", "Height"], ["Arrows", "Move"],
-			["PgUp PgDn", "Up / down"], ["R", "Turn"], ["Ctrl D", "Copy"], ["X", "Delete"], ["RMB", "Look"],
-			["Tab", "Custom objects"], ["Ctrl Z", "Undo"], ["Esc", "Let go"]]
+			["PgUp PgDn", "Up / down"], [turn, "Turn"], ["Ctrl D", "Copy"],
+			[UIStyle.key_for("editor_erase", true), "Delete"], ["RMB", "Look"], [tab, "Custom objects"], ["Ctrl Z", "Undo"], ["Esc", "Let go"]]
 	elif _mode == "custom":
-		pairs = [["LMB", "Place"], ["RMB", "Erase · hold to look"], [_fly_keys(), "Fly"], ["Wheel", "Height"],
-			["G", "Height of block"], ["R", "Turn"], ["Tab", "Place"], ["Ctrl Z", "Undo"],
+		pairs = [["LMB", "Place"], ["RMB", "Erase · hold to look"], [_fly_keys(), "Fly"], [_up_down_keys(), "Up / down"],
+			["Wheel", "Height"], [pick, "Height of block"], [turn, "Turn"], [tab, "Place"], ["Ctrl Z", "Undo"],
 			["Esc", "Leave room" if _room != null else "Levels"]]
 	# A row that wraps onto a second line when the window is too narrow for
 	# all of them (the editor has more keys than any other screen).
@@ -1455,13 +1526,20 @@ func _set_hints() -> void:
 	_ui.add_child(_hints)
 
 
-## The flying keys as they're labelled on this keyboard: "WASD QE" on QWERTY,
-## "ZQSD AE" on a French AZERTY (the editor reads them by their place).
+## The flying keys as they're labelled on this keyboard: "WASD" on QWERTY,
+## "ZQSD" on a French AZERTY (the editor reads them by their place). Keys with
+## longer names ("Space") get spaces between them.
 func _fly_keys() -> String:
-	var k := ""
-	for key in [KEY_W, KEY_A, KEY_S, KEY_D]:
-		k += UIStyle.key_name(key)
-	return k + " " + UIStyle.key_name(KEY_Q) + UIStyle.key_name(KEY_E)
+	var names := PackedStringArray()
+	var longest := 0
+	for action in ["editor_forward", "editor_left", "editor_back", "editor_right"]:
+		names.append(UIStyle.key_for(action, true))
+		longest = maxi(longest, names[-1].length())
+	return ("" if longest == 1 else " ").join(names)
+
+
+func _up_down_keys() -> String:
+	return UIStyle.key_for("editor_up", true) + " / " + UIStyle.key_for("editor_down", true)
 
 
 ## The Edit tab's panel, for what's selected: its name and where it is, its
@@ -1477,7 +1555,7 @@ func _build_inspector() -> void:
 		_group_inspector()
 		return
 	if _sel.is_empty():
-		var hint := UIStyle.label("Click something in the level to select it, then drag it to move it. Drag a box over empty space to select several (Shift adds to what's selected).",
+		var hint := UIStyle.label("Click something in the level to select it, then drag it to move it. Drag a box over empty space to select several (Ctrl adds to what's selected).",
 				"body", 15, UIStyle.MUTED)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.custom_minimum_size.x = 320

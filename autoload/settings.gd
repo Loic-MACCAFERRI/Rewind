@@ -10,7 +10,7 @@ signal changed
 ## key hints on screen change to match (UIStyle.key_for).
 signal device_changed
 
-const SAVE_PATH := "user://settings.cfg"
+var save_path := "user://settings.cfg"   ## (the tests save somewhere else, to leave yours alone)
 const SENSITIVITY_PER_STEP := 0.006   ## degrees per pixel for each point on the 1-100 slider
 
 ## Keys that can be rebound, with their defaults (physical keys, so they sit in
@@ -24,6 +24,26 @@ const DEFAULT_KEYS := {
 	"pause": KEY_ESCAPE,
 }
 
+## The level editor's keys, changed on its own "Keys" page. They're input
+## actions like the others, but kept apart from the game's: the same key can do
+## one thing in the editor and another in the game (Shift: down / rewind).
+const EDITOR_KEYS := {
+	"editor_forward": KEY_W,
+	"editor_back": KEY_S,
+	"editor_left": KEY_A,
+	"editor_right": KEY_D,
+	"editor_up": KEY_CAPSLOCK,
+	"editor_down": KEY_SHIFT,
+	"editor_fast": KEY_SPACE,
+	"editor_turn": KEY_R,
+	"editor_block_height": KEY_H,
+	"editor_pick_height": KEY_G,
+	"editor_erase": KEY_X,
+	"editor_tab": KEY_TAB,
+	"editor_home": KEY_F,
+	"editor_test": KEY_T,
+}
+
 var mouse_sensitivity := 0.3      ## degrees of rotation per pixel of mouse movement
 var fov := 80.0                   ## camera vertical field of view in degrees
 var invert_y := false
@@ -34,6 +54,7 @@ var sfx_volume := 0.85
 var fullscreen := false
 var vsync := true
 var keys := {}                    ## action -> physical keycode (only rebound ones)
+var editor_keys := {}             ## the same, for EDITOR_KEYS
 ## The game's language: "" follows the computer's (French if it's in French,
 ## English otherwise), or "en" / "fr". The French text is in locale/fr.po.
 var language := ""
@@ -47,6 +68,9 @@ const PAD_LOOK_SPEED := 3.0       ## radians per second, right stick all the way
 
 func _ready() -> void:
 	_add_pad_controls()
+	for action in EDITOR_KEYS:
+		InputMap.add_action(action)
+		_apply_key(action, EDITOR_KEYS[action])
 	load_settings()
 	apply()
 
@@ -210,6 +234,24 @@ func rebind(action: String, physical: Key) -> void:
 	apply()
 
 
+## The key an editor action has now.
+func editor_key(action: String) -> Key:
+	return editor_keys.get(action, EDITOR_KEYS[action])
+
+
+func rebind_editor(action: String, physical: Key) -> void:
+	editor_keys[action] = physical
+	_apply_key(action, physical)
+	apply()
+
+
+func reset_editor_keys() -> void:
+	editor_keys.clear()
+	for action in EDITOR_KEYS:
+		_apply_key(action, EDITOR_KEYS[action])
+	apply()
+
+
 func _apply_key(action: String, physical: Key) -> void:
 	for e in InputMap.action_get_events(action):
 		if e is InputEventKey:
@@ -242,6 +284,7 @@ func save_settings() -> void:
 	cfg.set_value("input", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("input", "invert_y", invert_y)
 	cfg.set_value("input", "keys", keys)
+	cfg.set_value("input", "editor_keys", editor_keys)
 	cfg.set_value("gameplay", "start_first_person", start_first_person)
 	cfg.set_value("gameplay", "language", language)
 	cfg.set_value("video", "fov", fov)
@@ -250,16 +293,17 @@ func save_settings() -> void:
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
-	cfg.save(SAVE_PATH)
+	cfg.save(save_path)
 
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if cfg.load(save_path) != OK:
 		return
 	mouse_sensitivity = cfg.get_value("input", "mouse_sensitivity", mouse_sensitivity)
 	invert_y = cfg.get_value("input", "invert_y", invert_y)
 	keys = cfg.get_value("input", "keys", {})
+	editor_keys = cfg.get_value("input", "editor_keys", {})
 	start_first_person = cfg.get_value("gameplay", "start_first_person", start_first_person)
 	language = cfg.get_value("gameplay", "language", language)
 	fov = cfg.get_value("video", "fov", fov)
@@ -271,3 +315,8 @@ func load_settings() -> void:
 	for action in keys:
 		if InputMap.has_action(action):
 			_apply_key(action, keys[action])
+	for action in editor_keys.keys():
+		if EDITOR_KEYS.has(action):
+			_apply_key(action, editor_keys[action])
+		else:
+			editor_keys.erase(action)        # an action from another version of the game

@@ -1025,8 +1025,8 @@ msgstr "Rien à annuler"
 msgid "The start and the exit aren't copied: there's only one of each"
 msgstr "Le départ et la sortie ne sont pas copiés : il n'y en a qu'un de chaque"
 
-msgid "Drag any of them to move them all. Shift+click adds or takes out one."
-msgstr "Fais glisser l'un d'eux pour tous les déplacer. Maj+clic en ajoute ou en retire un."
+msgid "Drag any of them to move them all. Ctrl+click adds or takes out one."
+msgstr "Fais glisser l'un d'eux pour tous les déplacer. Ctrl+clic en ajoute ou en retire un."
 
 msgid "Turn"
 msgstr "Tourner"
@@ -1085,8 +1085,8 @@ msgstr "Regarder"
 msgid "Let go"
 msgstr "Lâcher"
 
-msgid "Click something in the level to select it, then drag it to move it. Drag a box over empty space to select several (Shift adds to what's selected)."
-msgstr "Clique sur un élément du niveau pour le choisir, puis fais-le glisser pour le déplacer. Trace une zone dans le vide pour en choisir plusieurs (Maj ajoute à la sélection)."
+msgid "Click something in the level to select it, then drag it to move it. Drag a box over empty space to select several (Ctrl adds to what's selected)."
+msgstr "Clique sur un élément du niveau pour le choisir, puis fais-le glisser pour le déplacer. Trace une zone dans le vide pour en choisir plusieurs (Ctrl ajoute à la sélection)."
 
 msgid "Style"
 msgstr "Style"
@@ -1675,3 +1675,60 @@ msgstr "Deux balayeurs d'or maintenant. Ils ne rembobinent pas ! Encore %d"
 
 msgid "The Foreman's hammer is broken. The exit is open"
 msgstr "Le marteau du Contremaître est brisé. La sortie est ouverte"
+
+msgid "Fly forward"
+msgstr "Avancer"
+
+msgid "Fly back"
+msgstr "Reculer"
+
+msgid "Fly left"
+msgstr "Aller à gauche"
+
+msgid "Fly right"
+msgstr "Aller à droite"
+
+msgid "Fly up"
+msgstr "Monter"
+
+msgid "Fly down"
+msgstr "Descendre"
+
+msgid "Fly faster (hold)"
+msgstr "Plus vite (maintenir)"
+
+msgid "Erase"
+msgstr "Effacer"
+
+msgid "Next tab"
+msgstr "Onglet suivant"
+
+msgid "Back to the start"
+msgstr "Retour au départ"
+
+msgid "Test the level"
+msgstr "Tester le niveau"
+
+msgid "Editor keys"
+msgstr "Touches de l'éditeur"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "%s already has a fixed job in the editor"
+msgstr "%s a déjà un rôle fixe dans l'éditeur"
+
+msgid "%s was used: \"%s\" now has %s"
+msgstr "%s était prise : « %s » a maintenant %s"
+
+msgid "%d × %d m, %d m tall"
+msgstr "%d × %d m, %d m de haut"
+
+msgid "Keys"
+msgstr "Touches"
+
+msgid "Taller"
+msgstr "Plus haut"
+
+msgid "Caps Lock"
+msgstr "Verr. Maj"

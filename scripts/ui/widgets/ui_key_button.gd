@@ -6,6 +6,9 @@ extends Button
 var action := ""
 var accent := false
 var waiting := false
+## What to do with the new key: func(action, physical key). Settings.rebind,
+## unless the page says otherwise (the level editor's keys are kept apart).
+var rebind := Callable()
 
 
 static func make(action_name: String, accent_style := false) -> UIKeyButton:
@@ -43,10 +46,17 @@ func _start() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if waiting and event is InputEventMouseButton and event.pressed:
+		waiting = false          # clicked somewhere else: never mind (two can't wait at once)
+		refresh()
+		return
 	if not waiting or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	get_viewport().set_input_as_handled()
 	waiting = false
 	if event.physical_keycode != KEY_ESCAPE or action == "pause":
-		Settings.rebind(action, event.physical_keycode)
+		if rebind.is_valid():
+			rebind.call(action, event.physical_keycode)
+		else:
+			Settings.rebind(action, event.physical_keycode)
 	refresh()
