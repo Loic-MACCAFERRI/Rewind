@@ -1,7 +1,8 @@
 # Builds the Windows game and publishes it as a GitHub release, by itself.
 #
 # How to release a new version:
-#   1. Raise the version in project.godot (config/version="0.3") and push.
+#   1. Raise the version in project.godot (config/version="0.3"), write what's
+#      new in RELEASE_NOTES.md (it becomes the release's text), and push.
 #   2. Push a tag named after it:
 #        git tag v0.3
 #        git push origin v0.3
@@ -139,5 +140,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" export/windows/RewindRunner-Windows.zip \
             --title "Rewind Runner $GITHUB_REF_NAME" \
-            --notes "The whole game for Windows, as one download (for when an antivirus blocks the launcher). Unzip it and run RewindRunner.exe. Changes since the last release are listed below." \
+            --notes-file RELEASE_NOTES.md \
             --generate-notes --latest

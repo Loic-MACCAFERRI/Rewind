@@ -44,14 +44,15 @@ also offers the whole game as one zip, from the repository's latest GitHub relea
 build: faster to start, no F3 save editor, and it doesn't update itself.
 
 **The easy way: let GitHub build it.** `.github/workflows/release.yml` does steps 1-4
-below by itself on GitHub's computers. Raise the version (step 0), push, then push a
-tag with the same name:
+below by itself on GitHub's computers. Raise the version (step 0), write what's new in
+`RELEASE_NOTES.md` (it becomes the release's text), push, then push a tag with the same
+name:
 ```
 git tag v0.3
 git push origin v0.3
 ```
-In about 5 minutes the release "Rewind Runner v0.3" is published with the zip, and a
-list of the commits since the last one. The repository's **Actions** tab shows it
+In about 5 minutes the release "Rewind Runner v0.3" is published with the zip, those
+notes and a link to the commits since the last one. The repository's **Actions** tab shows it
 running (and why, if it fails). It refuses a tag that doesn't match `config/version`,
 so the two can't drift apart. **Run workflow** in that tab builds the zip without
 publishing anything: it's kept for a week on the run's page, under Artifacts, to try.
