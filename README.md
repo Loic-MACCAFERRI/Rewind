@@ -90,6 +90,7 @@ The `export/` folder is in `.gitignore`: builds don't belong in the repository.
 | Look | Mouse |
 | Jump | Space (hold for a higher jump) |
 | Rewind | **Hold Shift** (or right mouse button) |
+| Sneak (hold) | C |
 | Switch first/third person | V |
 | Back to the last checkpoint | R |
 | Restart the level | U |
@@ -105,6 +106,7 @@ buttons in the same places):
 | Look | Right stick (speed follows the Mouse sensitivity slider; Invert Y works too) |
 | Jump | A |
 | Rewind | **Hold RT** (or RB) |
+| Sneak | **Hold LT** |
 | Switch first/third person | Y |
 | Back to the last checkpoint | View |
 | Pause | Menu |
@@ -117,7 +119,7 @@ The keys on screen follow what you're using: touch the controller and the HUD sa
 added in code when the game starts (`Settings._add_pad_controls`), so they're all in
 one readable place; rebinding only changes keyboard keys, so it never touches them.
 
-Jump, Rewind, Switch camera, Last checkpoint, Restart level and Pause can be rebound in **Settings > Key bindings**
+Jump, Rewind, Sneak, Switch camera, Last checkpoint, Restart level and Pause can be rebound in **Settings > Key bindings**
 (click a key, then press the new one). Key names follow your keyboard layout, so an AZERTY
 keyboard shows ZQSD. Dying sends you back to the last checkpoint.
 
@@ -1133,8 +1135,6 @@ accept it in their `plates` list without any change.
 24. **Flicker Bridge**: **gold** blocks that don't wait, mixed with teal ones you can rewind.
 25. **Cloudbreak**: the highest climb, everything from this world.
 
-**World 6, Eclipse** (dark crimson): clock switches, then everything.
-
 **5-B. Boss: The Stormcaller** (`level_35`, `scripts/bosses/stormcaller.gd`): a bare floor
    in the sky. The Stormcaller, a storm cloud with a gold mask, circles it with the shards
    of the day it has gathered. A shard floats high above the floor, with springs and
@@ -1162,6 +1162,8 @@ accept it in their `plates` list without any change.
      each phase. `stormcaller_test` climbs all three with key presses only, so a climb
      that can't be done fails the test.
 
+**World 6, Eclipse** (dark crimson): clock switches, then everything.
+
 26. **Countdown**: three clock-switch doors, the last switch up on a step.
 27. **Race the Clock**: a fast belt and a spring to beat a switch; a second switch past blinking blocks.
 28. **Totality**: sweepers and phase blocks, gold ones at the end.
@@ -1180,10 +1182,10 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/mechanics_
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/boss_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/sentinel_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/warden_test.tscn
-Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
-Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/foreman_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/stormcaller_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn
@@ -1345,9 +1347,17 @@ Tick there.
   ahead, one down). After 2 s without seeing him, or 12 m from where they left their
   route, a "?" shows and they walk back and carry on. It's a small *state machine*:
   `PATROL`, `ALERT`, `CHASE`, `RETURN`, one at a time. The state and timers are in the
-  rewind snapshots, so a chase plays backwards. A side effect: on paths that patrols
-  cross from the side (3-1), they see you late, as you come at them side-on; that's
-  where sneaking past still works. `patrol_test` checks all of it in a small arena.
+  rewind snapshots, so a chase plays backwards. `patrol_test` checks all of it in a
+  small arena.
+- **Sneaking** (hold C, or LT on a controller; `Player.sneaking`): Tick crouches and walks
+  at half speed, and patrols only notice him within 2.4 m in front and 1.2 m from the side
+  or behind (touching one is 1.05 m). Jumping gives him away, and once a patrol is after
+  him, sneaking doesn't help: he has to get out of sight. C and not Ctrl, because sneaking
+  and then rewinding would press Ctrl + Shift, which switches the keyboard layout in
+  Windows. `patrol_test` sneaks through 3-1's corridor with key presses only.
+- **Hints can name a key**: `{sneak}` in a hint's text is replaced by the key that action
+  has when the hint shows (`GameUI._show_hint`), so it's right after rebinding and on a
+  controller. Any action in `Settings.DEFAULT_KEYS` works.
 - Level 3 crumbling challenges are mostly about timing (rewind = retry). There is no
   "use the same crumbling platform twice" puzzle.
 - In first person you see only Tick's right arm (a copy attached to the camera)

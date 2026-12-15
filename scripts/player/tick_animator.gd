@@ -51,6 +51,12 @@ extends Node
 @export_range(0, 45, 1, "radians_as_degrees") var run_lean_angle := deg_to_rad(12.0)
 @export var wind_key_run_speed := 16.0
 
+@export_group("Sneak")
+@export_range(0, 90, 1, "radians_as_degrees") var sneak_lean_angle := deg_to_rad(26.0)  ## bent forward
+@export_range(0, 120, 1, "radians_as_degrees") var sneak_arm_lift := deg_to_rad(50.0)   ## arms held out in front
+@export var sneak_height := 0.82              ## how low he makes himself (1 = standing)
+@export var sneak_stride := 0.75              ## shorter, more careful steps
+
 @export_group("Jump and fall")
 @export_range(0, 180, 1, "radians_as_degrees") var jump_arm_raise := deg_to_rad(145.0)
 @export_range(0, 120, 1, "radians_as_degrees") var fall_arm_out := deg_to_rad(70.0)
@@ -292,7 +298,8 @@ func _physics_process(delta: float) -> void:
 	_run = lerpf(_run, run, k)
 	if on_floor:
 		# Advance the leg cycle by distance travelled, so feet match the speed.
-		_phase = fmod(_phase + hspeed * delta * TAU / stride_length, TAU)
+		var stride := stride_length * (sneak_stride if player.sneaking else 1.0)
+		_phase = fmod(_phase + hspeed * delta * TAU / stride, TAU)
 
 	# --- Target pose for this frame.
 	var tg := PackedVector3Array()
@@ -315,6 +322,13 @@ func _physics_process(delta: float) -> void:
 		tg[LEG_R] = Vector3(-s * leg_swing_angle * _run, 0.0, 0.0)
 		tg[ARM_L] = Vector3(-s * arm_swing_angle * _run, 0.0, 0.08 + idle * breath * 0.03)
 		tg[ARM_R] = Vector3(s * arm_swing_angle * _run, 0.0, -0.08 - idle * breath * 0.03)
+		if player.sneaking:
+			# Tiptoeing: bent forward with his head up, hands out in front. He's
+			# also made lower, with the squash spring (target_s, below).
+			tg[BODY].x += sneak_lean_angle
+			tg[HEAD].x -= sneak_lean_angle * 0.8
+			tg[ARM_L].x = tg[ARM_L].x * 0.4 - sneak_arm_lift
+			tg[ARM_R].x = tg[ARM_R].x * 0.4 - sneak_arm_lift
 	elif vy > 0.0:
 		# Going up: arms raised, one knee up.
 		tg[BODY] = Vector3(0.08, 0.0, 0.0)
@@ -339,6 +353,8 @@ func _physics_process(delta: float) -> void:
 		target_s = r[1]
 		if _act_t >= RECOVER_TIME:
 			_act_t = -1.0
+	elif player.sneaking:
+		target_s = sneak_height
 	elif not on_floor:
 		target_s = 1.0 + clampf(vy * stretch_per_speed, -0.05, max_stretch)
 

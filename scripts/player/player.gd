@@ -84,6 +84,13 @@ var _fall_speed := 0.0       ## remembered for the landing sound
 var _view_tween: Tween
 var _visual_meshes: Array[GeometryInstance3D] = []
 
+## SNEAKING: hold the sneak key and Tick walks slowly, crouched. Patrols then
+## only notice him up close (PatrolEnemy.can_see). It's quiet feet that do it, so
+## jumping gives him away.
+var sneaking := false
+var _sneak_blend := 0.0      ## 0..1, follows `sneaking` smoothly: the camera goes down with him
+const SNEAK_SPEED := 3.5     ## m/s: half his running speed
+
 ## DEBUG FLY MODE (F4, only in debug builds, e.g. when run from the editor).
 ## You fly where the camera looks, through walls, and nothing can kill you.
 ##
@@ -202,10 +209,15 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if flying:
+		sneaking = false
 		_fly(delta)
 		return
 
 	var on_floor := is_on_floor()
+	# In the air he keeps sneaking if he was (stepping down a ledge isn't loud),
+	# but can't start, and a jump ends it (see below).
+	sneaking = Input.is_action_pressed("sneak") and not locked and (on_floor or sneaking)
+	_sneak_blend = move_toward(_sneak_blend, 1.0 if sneaking else 0.0, delta * 6.0)
 
 	# --- Input direction relative to the camera ---
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -228,7 +240,7 @@ func _physics_process(delta: float) -> void:
 
 	# --- Horizontal velocity: accelerate towards the target speed ---
 	var hv := Vector2(velocity.x, velocity.z)
-	var target := Vector2(dir.x, dir.z) * max_speed
+	var target := Vector2(dir.x, dir.z) * (SNEAK_SPEED if sneaking else max_speed)
 	var steering := dir.length() > 0.05
 	var accel: float
 	if on_floor:
@@ -254,6 +266,7 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		_jumping = true
+		sneaking = false
 		Sfx.play("jump", -6.0)
 
 	if _jumping and velocity.y > 0.0 and (locked or not Input.is_action_pressed("jump")):
@@ -333,7 +346,7 @@ func _face_direction(dir: Vector3, delta: float) -> void:
 
 func _apply_view_blend() -> void:
 	spring_arm.spring_length = lerpf(third_person_distance, 0.0, view_blend)
-	cam_yaw.position.y = lerpf(third_person_pivot_height, eye_height, view_blend)
+	cam_yaw.position.y = lerpf(third_person_pivot_height, eye_height, view_blend) - 0.25 * _sneak_blend
 	# Hide the body in first person but keep its shadow (helps judging jumps).
 	# When dead, show the parts flying apart even in first person.
 	var shadow_mode := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
@@ -432,6 +445,7 @@ func _on_settings_changed() -> void:
 func launch(up_speed: float) -> void:
 	velocity.y = up_speed
 	_jumping = false
+	sneaking = false
 	_coyote = 0.0
 	_jump_buffer = 0.0
 
@@ -455,6 +469,7 @@ func die() -> void:
 	if dead or flying or TimeManager.is_rewinding or not TimeManager.enabled:
 		return
 	dead = true
+	sneaking = false
 	velocity = Vector3.ZERO
 	animator.explode()
 	death_burst.restart()

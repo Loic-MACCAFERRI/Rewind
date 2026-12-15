@@ -175,6 +175,7 @@ func _keys_card() -> void:
 	_key_row(v, "Move", "", false)
 	_key_row(v, "Jump", "jump", false)
 	_key_row(v, "Rewind", "rewind", true)
+	_key_row(v, "Sneak", "sneak", false)
 	_key_row(v, "Switch camera", "toggle_view", false)
 	_key_row(v, "Last checkpoint", "respawn", false)
 	_key_row(v, "Restart level", "restart", false)

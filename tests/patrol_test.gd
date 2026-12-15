@@ -7,7 +7,10 @@ extends Node
 ##   - out of sight for a while, it gives up ("?") and walks back to its route
 ##   - a patrol with `chases` off never chases
 ##   - a chase rewinds
+##   - sneaking: unseen unless he's close, slow, ended by a jump, and no help
+##     once it's chasing
 ##   - touching it still kills
+##   - 3-1's corridor can be sneaked through with the keys, without being seen
 ##   Godot --headless --path . res://tests/patrol_test.tscn
 
 var _fails := 0
@@ -131,17 +134,109 @@ func _run() -> void:
 			"%.2f m away" % patrol.global_position.distance_to(before))
 	_check("and its state too", patrol._state == state_before)
 
+	# --- Sneaking ---
+	_hold(patrol)
+	patrol._state = PatrolEnemy.State.PATROL
+	patrol.global_position = Vector3(-8, 0, 4)
+	patrol.rotation.y = -PI / 2.0                   # facing +X
+	Input.action_press("sneak")
+	await _place(patrol, Vector3(4, 0, 0))
+	_check("holding the key sneaks", _player.sneaking)
+	_check("sneaking 4 m in front: not seen", not patrol.can_see(_player))
+	await _place(patrol, Vector3(1.8, 0, 0))
+	_check("sneaking right in front: seen", patrol.can_see(_player))
+	await _place(patrol, Vector3(-1.5, 0, 0))
+	_check("sneaking 1.5 m behind: not seen", not patrol.can_see(_player))
+	patrol._state = PatrolEnemy.State.CHASE
+	await _place(patrol, Vector3(4, 0, 0))
+	_check("once it's chasing, sneaking doesn't hide him", patrol.can_see(_player))
+	patrol._state = PatrolEnemy.State.PATROL
+	Input.action_press("move_right")
+	await _frames(30)
+	_check("sneaking is slow", absf(_player.velocity.x - Player.SNEAK_SPEED) < 0.1, "%.1f m/s" % _player.velocity.x)
+	Input.action_release("move_right")
+	await _frames(10)
+	Input.action_press("jump")
+	await _frames(3)
+	_check("a jump gives him away", not _player.sneaking)
+	Input.action_release("jump")
+	Input.action_release("sneak")
+	await _place(patrol, Vector3(-1.5, 0, 0))
+	_check("not sneaking 1.5 m behind: noticed", patrol.can_see(_player))
+
 	# --- Touching it still kills ---
+	_release(patrol)
+	await _frames(2)                 # (it goes back onto its route)
 	_player.teleport(Transform3D(Basis(), patrol.global_position + Vector3(0, 0.1, 0)))
 	await _frames(5)
 	_check("touching it kills", _player.dead)
 	TimeManager.end_level()
+	_arena.queue_free()
+	await _sneak_through()
 
 	print("PATROL TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	get_tree().quit(_fails)
 
 
+## Play 3-1's corridor (three patrols crossing it) with key presses only: sneak
+## along the left wall, wait 2.6 m before each patrol, and slip past its back
+## when it has just turned round and walks away.
+func _sneak_through() -> void:
+	var tree := get_tree()
+	var dummy := Node.new()              # changing scene removes the current one: not this test, then
+	tree.root.add_child(dummy)
+	tree.current_scene = dummy
+	GameState.start_level(10)
+	await _frames(30)
+	var p := tree.get_first_node_in_group("player") as Player
+	var row: Array[PatrolEnemy] = []
+	for n in tree.current_scene.find_children("*", "", true, false):
+		if n is PatrolEnemy and n.global_position.z > -22.0:
+			row.append(n)
+	row.sort_custom(func(a, b): return a.global_position.z > b.global_position.z)
+	var hint := ""
+	for ui in tree.root.find_children("*", "CanvasLayer", true, false):
+		if ui.get("_hint_label") != null:
+			hint = ui._hint_label.text
+	_check("the hint names the key", UIStyle.key_for("sneak") in hint and not "{" in hint, hint)
+	var next := 0
+	var seen := 0
+	var time := 0.0
+	Input.action_press("sneak")
+	while time < 60.0 and p.global_position.z > -25.0 and not p.dead:
+		await _frames(1)
+		time += 1.0 / 60.0
+		for e in row:
+			seen += 1 if e._state != PatrolEnemy.State.PATROL else 0
+		var go := true
+		if next < row.size():
+			var gap := p.global_position.z - row[next].global_position.z
+			if gap < -2.5:
+				next += 1
+			elif gap < 2.7 and gap > 2.3:
+				go = row[next].progress < 0.1        # it has just turned to walk away
+		_hold_key("move_forward", go)
+		_hold_key("move_left", p.global_position.x > -1.55)
+	for a in ["sneak", "move_forward", "move_left"]:
+		Input.action_release(a)
+	_check("3-1's corridor can be sneaked through", p.global_position.z <= -25.0 and not p.dead, "%.1f s" % time)
+	_check("without any patrol noticing", seen == 0, "%d" % seen)
+
+
 # ---------------------------------------------------------------- helpers
+
+func _hold_key(action: String, down: bool) -> void:
+	if down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
+
+
+## Put Tick at `offset` from a patrol, standing on the floor.
+func _place(p: PatrolEnemy, offset: Vector3) -> void:
+	_player.teleport(Transform3D(Basis(), p.global_position + offset + Vector3(0, 0.02, 0)))
+	await _frames(4)
+
 
 func _patrol(at: Vector3, offset: Vector3) -> PatrolEnemy:
 	var p: PatrolEnemy = (load("res://scenes/objects/enemy.tscn") as PackedScene).instantiate()

@@ -18,6 +18,9 @@ const SENSITIVITY_PER_STEP := 0.006   ## degrees per pixel for each point on the
 const DEFAULT_KEYS := {
 	"jump": KEY_SPACE,
 	"rewind": KEY_SHIFT,
+	# Not Ctrl, the usual sneak key: sneaking and then rewinding would press
+	# Ctrl + Shift, which switches the keyboard layout in Windows.
+	"sneak": KEY_C,
 	"toggle_view": KEY_V,
 	"respawn": KEY_R,
 	"restart": KEY_U,
@@ -85,6 +88,7 @@ func _ready() -> void:
 ## places (A is Cross on PlayStation, B on Switch...).
 ##   left stick / D-pad   move              A      jump
 ##   right stick          look around       RT, RB rewind (hold)
+##   LT                   sneak (hold)
 ##   Y                    switch camera     View   last checkpoint
 ##   Menu                 pause             B      back, in menus
 func _add_pad_controls() -> void:
@@ -95,6 +99,7 @@ func _add_pad_controls() -> void:
 		"move_back": [_axis(JOY_AXIS_LEFT_Y, 1.0), _button(JOY_BUTTON_DPAD_DOWN)],
 		"jump": [_button(JOY_BUTTON_A)],
 		"rewind": [_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), _button(JOY_BUTTON_RIGHT_SHOULDER)],
+		"sneak": [_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
 		"toggle_view": [_button(JOY_BUTTON_Y)],
 		"respawn": [_button(JOY_BUTTON_BACK)],
 		"pause": [_button(JOY_BUTTON_START)],

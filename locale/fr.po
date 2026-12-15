@@ -346,8 +346,8 @@ msgstr "Coincé en bas ? Maintiens Maj pour rembobiner, ou appuie sur R pour rev
 msgid "This door is GOLD: rewinding won't close it, and it closes very slowly."
 msgstr "Cette porte est DORÉE : rembobiner ne la fermera pas, et elle se ferme très lentement."
 
-msgid "Enemies hide behind pillars. Third person (V) lets you see around you."
-msgstr "Les ennemis se cachent derrière les piliers. La vue à la troisième personne (V) te laisse voir autour de toi."
+msgid "Patrols guard this place, and chase you if they see you.\nHold {sneak} to sneak: they only notice you up close."
+msgstr "Des patrouilles te poursuivent si elles te voient.\nMaintiens {sneak} pour te faufiler : elles ne voient que de près."
 
 msgid "Tiny pillars: first person (V) helps you place your feet."
 msgstr "Minuscules piliers : la vue à la première personne (V) t'aide à placer tes pieds."
@@ -404,8 +404,8 @@ msgstr "Certaines portes demandent que toutes les plaques soient enfoncées en m
 msgid "A full turn of the clock: everything from this world."
 msgstr "Un tour complet du cadran : tout ce que ce monde t'a appris."
 
-msgid "Patrols cross the path. Watch their rhythm, then slip past."
-msgstr "Des patrouilles croisent le chemin. Observe leur rythme, puis faufile-toi."
+msgid "Patrols cross the path. Hold {sneak} to sneak:\nthey only notice you up close. Slip past behind their backs."
+msgstr "Des patrouilles traversent le chemin. Maintiens {sneak} pour\nte faufiler dans leur dos : elles ne te voient que de près."
 
 msgid "Drop down, one ledge at a time.\nThe blue ring shows where you will land."
 msgstr "Descends, une corniche à la fois.\nL'anneau bleu montre où tu vas atterrir."
@@ -802,6 +802,9 @@ msgstr "Se déplacer"
 
 msgid "Jump"
 msgstr "Sauter"
+
+msgid "Sneak"
+msgstr "Se faufiler"
 
 msgid "Switch camera"
 msgstr "Changer de vue"
@@ -1676,9 +1679,6 @@ msgstr "Deux balayeurs d'or maintenant. Ils ne rembobinent pas ! Encore %d"
 msgid "The Foreman's hammer is broken. The exit is open"
 msgstr "Le marteau du Contremaître est brisé. La sortie est ouverte"
 
-msgid "Fly forward"
-msgstr "Avancer"
-
 msgid "The Stormcaller"
 msgstr "Le Faiseur d'orages"
 
@@ -1705,6 +1705,9 @@ msgstr "Attention, le bloc en or ne rembobine pas ! Encore %d"
 
 msgid "The Stormcaller let the shards go. The exit is open"
 msgstr "Le Faiseur d'orages a lâché les éclats. La sortie est ouverte"
+
+msgid "Fly forward"
+msgstr "Avancer"
 
 msgid "Fly back"
 msgstr "Reculer"

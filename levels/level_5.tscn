@@ -180,7 +180,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 [node name="Hint1" parent="Objects" instance=ExtResource("scn_hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
 size = Vector3(16, 3, 1.5)
-text = "Enemies hide behind pillars. Third person (V) lets you see around you."
+text = "Patrols guard this place, and chase you if they see you.\nHold {sneak} to sneak: they only notice you up close."
 
 [node name="Enemy1" parent="Objects" instance=ExtResource("scn_enemy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -8)

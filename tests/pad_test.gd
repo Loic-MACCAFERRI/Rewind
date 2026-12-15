@@ -28,7 +28,7 @@ func _run() -> void:
 
 	# --- The actions know the controller ---
 	for action in ["move_left", "move_right", "move_forward", "move_back", "jump", "rewind",
-			"toggle_view", "respawn", "pause", "look_left", "look_right", "look_up", "look_down"]:
+			"sneak", "toggle_view", "respawn", "pause", "look_left", "look_right", "look_up", "look_down"]:
 		var has_pad := false
 		for e in InputMap.action_get_events(action):
 			has_pad = has_pad or e is InputEventJoypadButton or e is InputEventJoypadMotion

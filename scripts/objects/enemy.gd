@@ -19,6 +19,11 @@ extends Node3D
 ## nothing solid in between (a ray from its eyes to his chest). Closer than
 ## NOTICE_RANGE it notices him whichever way it faces.
 ##
+## SNEAKING (Player.sneaking) shrinks both distances a lot: SNEAK_SIGHT in front
+## and SNEAK_NOTICE from the side or behind, so Tick can slip past its back.
+## Only while it hasn't seen him: once it's after him, crouching doesn't help,
+## he has to get out of sight.
+##
 ## Rewind: the Rewindable records its position (the transform) and, through
 ## _rewind_capture, its state and timers, so a chase plays backwards too.
 ##
@@ -36,6 +41,8 @@ enum State { PATROL, ALERT, CHASE, RETURN }
 
 const SIGHT_ANGLE := 65.0     ## degrees each side of straight ahead
 const NOTICE_RANGE := 2.2     ## this close, it notices you even from behind
+const SNEAK_SIGHT := 2.4      ## the same two distances while he sneaks
+const SNEAK_NOTICE := 1.2     ## (touching it is 1.05)
 const EYE_HEIGHT := 0.75
 const ALERT_TIME := 0.45      ## the "!" pause before it runs
 const LOSE_TIME := 2.0        ## out of sight this long: it gives up
@@ -166,9 +173,10 @@ func can_see(player: Player) -> bool:
 	if absf(player.global_position.y - global_position.y) > 2.0:
 		return false
 	var flat := Vector2(to.x, to.z)
-	if flat.length() > sight_range:
+	var unseen := player.sneaking and _state != State.ALERT and _state != State.CHASE
+	if flat.length() > (minf(SNEAK_SIGHT, sight_range) if unseen else sight_range):
 		return false
-	if flat.length() > NOTICE_RANGE:
+	if flat.length() > (SNEAK_NOTICE if unseen else NOTICE_RANGE):
 		var ahead := -global_basis.z          # it faces -Z (see _update_position)
 		if absf(Vector2(ahead.x, ahead.z).angle_to(flat)) > deg_to_rad(SIGHT_ANGLE):
 			return false                      # behind it, or too far to the side

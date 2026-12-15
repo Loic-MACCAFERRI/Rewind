@@ -404,7 +404,7 @@ def level_5():
     # Arena with patrolling enemies and pillars blocking the view
     L.zplat(-4, -24, 16)
     L.hint((0, 0, -4.5), (16, 3, 1.5),
-           "Enemies hide behind pillars. Third person (V) lets you see around you.")
+           "Patrols guard this place, and chase you if they see you.\nHold {sneak} to sneak: they only notice you up close.")
     for (x, z) in [(-2, -10.5), (3, -15.5), (-3.5, -20.5), (5, -5.5), (-6, -15.5)]:
         L.box((x, 1.5, z), (1.6, 3, 1.6), "wall", "Pillar")
     L.obj("enemy", (-6.5, 0, -8), patrol_offset=(13, 0, 0), speed=4.0)
@@ -585,7 +585,7 @@ def level_10():
 # =============================================================================
 def level_11():
     L = Level("Night Watch", -15,
-              "Patrols cross the path. Watch their rhythm, then slip past.", world=2)
+              "Patrols cross the path. Hold {sneak} to sneak:\nthey only notice you up close. Slip past behind their backs.", world=2)
     L.player((0, 0, 2))
     L.zplat(4, -4, 6)
     L.zplat(-4, -24, 4)

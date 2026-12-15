@@ -240,7 +240,13 @@ func _refresh_keys() -> void:
 	_rewind_key.set_text(tr("hold %s") % UIStyle.key_for("rewind"))
 
 
+## A hint can name a key: "{sneak}" in its text becomes the key that action has
+## right now, so the hint stays true after rebinding, and shows the button when
+## a controller is in use. (Translated first: the French text has the same {...}.)
 func _show_hint(text: String) -> void:
+	text = tr(text)
+	for action in Settings.DEFAULT_KEYS:
+		text = text.replace("{%s}" % action, UIStyle.key_for(action))
 	_hint_label.text = text
 	_hint_timer = 3.0 + text.length() * 0.05
 

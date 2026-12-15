@@ -85,6 +85,7 @@ func _controls_panel() -> Control:
 	_control_row(v, "Move", UIStyle.move_keys())
 	_control_row(v, "Jump", UIStyle.key_for("jump"))
 	_control_row(v, "Rewind", tr("hold %s") % UIStyle.key_for("rewind"), true)
+	_control_row(v, "Sneak", tr("hold %s") % UIStyle.key_for("sneak"))
 	_control_row(v, "Switch camera", UIStyle.key_for("toggle_view"))
 	_control_row(v, "Last checkpoint", UIStyle.key_for("respawn"))
 	_control_row(v, "Restart level", UIStyle.key_for("restart"))

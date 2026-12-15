@@ -20,7 +20,7 @@
 script = ExtResource("level")
 level_title = "Night Watch"
 kill_y = -15
-intro_hint = "Patrols cross the path. Watch their rhythm, then slip past."
+intro_hint = "Patrols cross the path. Hold {sneak} to sneak:\nthey only notice you up close. Slip past behind their backs."
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("env")
