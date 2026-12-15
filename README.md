@@ -125,6 +125,7 @@ keyboard shows ZQSD. Dying sends you back to the last checkpoint.
 ```
 autoload/        global singletons (Project Settings > Globals)
   time_manager.gd  THE rewind clock: decides when to rewind, records, meter, death freeze
+  shift_guard.gd   works around a Godot bug on Windows that could leave Shift stuck down
   game_state.gd    level flow, checkpoints, timer, best times (user://save.cfg)
   settings.gd      sensitivity, FOV, camera, language, volumes, video, key bindings (user://settings.cfg)
   sfx.gd           all sounds and the music loop, synthesised in code (no audio files)

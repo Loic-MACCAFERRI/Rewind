@@ -115,6 +115,26 @@ func _ready() -> void:
 	Input.action_release("rewind")
 	await _frames(2)
 
+	# 6. Shift let go, with a late "still held" repeat arriving after the release
+	# in the same frame, as Godot does on Windows (see autoload/shift_guard.gd).
+	TimeManager.meter = TimeManager.METER_MAX
+	await get_tree().process_frame
+	_shift(true)
+	await _frames(5)
+	_check("Shift rewinds", TimeManager.is_rewinding)
+	await get_tree().process_frame
+	_shift(false)
+	_shift(true, true)
+	await _frames(5)
+	_check("a late repeat of Shift doesn't keep the rewind going", not TimeManager.is_rewinding)
+	_shift(true)                             # a real new press still works
+	await _frames(5)
+	_check("Shift rewinds again after that", TimeManager.is_rewinding)
+	await get_tree().process_frame
+	_shift(false)
+	await _frames(5)
+	_check("and stops when let go", not TimeManager.is_rewinding)
+
 	print("REWIND TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	get_tree().quit(_fails)
 
@@ -123,6 +143,16 @@ func _check(what: String, ok: bool, detail := "") -> void:
 	if not ok:
 		_fails += 1
 	print("%s  %s  %s" % ["PASS" if ok else "FAIL", what, detail])
+
+
+## A Shift key event, as Windows sends it (`echo`: a repeat while it's held).
+func _shift(pressed: bool, echo := false) -> void:
+	var e := InputEventKey.new()
+	e.keycode = KEY_SHIFT
+	e.physical_keycode = KEY_SHIFT
+	e.pressed = pressed
+	e.echo = echo
+	Input.parse_input_event(e)
 
 
 func _frames(n: int) -> void:

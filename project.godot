@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 Settings="*res://autoload/settings.gd"
 GameState="*res://autoload/game_state.gd"
 TimeManager="*res://autoload/time_manager.gd"
+ShiftGuard="*res://autoload/shift_guard.gd"
 Sfx="*res://autoload/sfx.gd"
 Online="*res://scripts/online/online.gd"
 
