@@ -1679,6 +1679,33 @@ msgstr "Le marteau du Contremaître est brisé. La sortie est ouverte"
 msgid "Fly forward"
 msgstr "Avancer"
 
+msgid "The Stormcaller"
+msgstr "Le Faiseur d'orages"
+
+msgid "It throws you off the sky: rewind back through it"
+msgstr "Il te jette du ciel : rembobine pour le traverser"
+
+msgid "Climb to the shard of daylight. The Stormcaller will throw you off.\nThen rewind: you fly back right through it."
+msgstr "Grimpe jusqu'à l'éclat de jour. Le Faiseur d'orages t'éjectera.\nAlors rembobine : tu reviens en le traversant."
+
+msgid "storm cleared"
+msgstr "orage dissipé"
+
+msgid "Too late: it kept the shard. Rewind while it's still there"
+msgstr "Trop tard : il a gardé l'éclat. Rembobine tant qu'il est encore là"
+
+msgid "It threw you off! Rewind: your way back goes right through it"
+msgstr "Il t'a éjecté ! Rembobine : tu reviendras à travers lui"
+
+msgid "You burst right through it! The climb gets longer. %d to go"
+msgstr "Tu l'as traversé ! La montée s'allonge. Encore %d"
+
+msgid "Careful, the gold block doesn't rewind! %d to go"
+msgstr "Attention, le bloc en or ne rembobine pas ! Encore %d"
+
+msgid "The Stormcaller let the shards go. The exit is open"
+msgstr "Le Faiseur d'orages a lâché les éclats. La sortie est ouverte"
+
 msgid "Fly back"
 msgstr "Reculer"
 

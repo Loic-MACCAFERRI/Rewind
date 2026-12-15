@@ -320,7 +320,8 @@ the Regulator's gear spits your box out, and rewinding flies the box back agains
 teeth; the Sentinel holds its sun, and rewinding drags the sun backwards over its
 hour; the Warden swallows the crystal's light, and rewinding to before the swallow
 tears the light back out; the Foreman's hammer crushes your crate flat, and rewinding
-while the hammer is still down makes the crate spring back and crack it. In code, each boss checks for its hit *while*
+while the hammer is still down makes the crate spring back and crack it; the Stormcaller
+throws *you* off the sky, and rewinding drags you back right through it. In code, each boss checks for its hit *while*
 `TimeManager.is_rewinding` (in the other levels, objects mostly sit still then). Boss levels were added after all 30 levels existed,
 so they sit at the **end** of `GameState.LEVELS` (old saves stay valid) but are
 **played** as the 6th level of their world: `GameState.play_order` gives the real
@@ -1134,6 +1135,33 @@ accept it in their `plates` list without any change.
 
 **World 6, Eclipse** (dark crimson): clock switches, then everything.
 
+**5-B. Boss: The Stormcaller** (`level_35`, `scripts/bosses/stormcaller.gd`): a bare floor
+   in the sky. The Stormcaller, a storm cloud with a gold mask, circles it with the shards
+   of the day it has gathered. A shard floats high above the floor, with springs and
+   blinking blocks leading up to it, while **lightning** strikes the floor where Tick
+   stands (a red ring shows where, about a second ahead; it never strikes high up).
+   Touch the shard and the Stormcaller dives in, snatches it and **hurls Tick off the
+   sky**, then stays there for 2.4 s. **Rewind**: Tick flies back along his own path,
+   which a trail of blue lights shows, and that path goes through the Stormcaller. It's
+   gold, so it can't go back out of the way: one hit. Too slow, and it leaves with the
+   shard, which comes back a few seconds later. Each hit gives a longer climb and more
+   lightning; the last climb has a **gold** blinking block. After three hits it lets the
+   shards go, its clouds turn white, its mask falls, and it drifts apart.
+   - **The weapon is Tick himself.** The other bosses are beaten by rewinding a box or a
+     light. Here nothing needs to be aimed: the dive happens where Tick was, so his way
+     back always passes through it. `_check_rammed` only measures the distance.
+   - **The times fit the 3 s history**: the dive and the hold together last 2.95 s, so the
+     moment Tick touched the shard can always be reached. Touching a shard also fills the
+     rewind meter, and the hold's clock stops while you rewind.
+   - **Falling to his death is fine**: death freezes everything, boss included, so there's
+     time to rewind from there too.
+   - **`_calm_wind`**: letting go of the rewind gives Tick back the speed he had at that
+     moment. Right at the hit, that's the speed of being thrown, and he'd fly off again
+     after doing everything right. So he gets a small hop onto the block instead.
+   - **The climbs** (`CLIMBS`) are data: springs, blocks, stones and the shard's place for
+     each phase. `stormcaller_test` climbs all three with key presses only, so a climb
+     that can't be done fails the test.
+
 26. **Countdown**: three clock-switch doors, the last switch up on a step.
 27. **Race the Clock**: a fast belt and a spring to beat a switch; a second switch past blinking blocks.
 28. **Totality**: sweepers and phase blocks, gold ones at the end.
@@ -1154,6 +1182,8 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/sentinel_t
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/warden_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/foreman_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/stormcaller_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn

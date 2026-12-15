@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="level"]
+[ext_resource type="Environment" path="res://environment/world_5_env.tres" id="env"]
+[ext_resource type="Script" path="res://scripts/level/scenery.gd" id="scenery"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="mat_ground"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/stormcaller.tscn" id="scn_stormcaller"]
+
+[node name="Level" type="Node3D"]
+script = ExtResource("level")
+level_title = "The Stormcaller"
+kill_y = -12
+intro_hint = "Climb to the shard of daylight. The Stormcaller will throw you off.\nThen rewind: you fly back right through it."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4967, 0.2868, 0, 0.5, 0.866, -0.5736, -0.7094, 0.4096, 0, 20, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 80
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(16, 1, 16)
+material = ExtResource("mat_ground")
+
+[node name="Objects" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("scn_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.5)
+
+[node name="Goal" parent="Objects" instance=ExtResource("scn_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="Stormcaller" parent="Objects" instance=ExtResource("scn_stormcaller")]
+goal = NodePath("../Goal")
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")
+seed = 35
+theme = "sky"

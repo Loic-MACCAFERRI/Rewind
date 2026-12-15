@@ -628,6 +628,18 @@ func _build_boss_marker(pad: Node3D, beaten: bool, w := 0) -> void:
 					Vector3(0, -0.3, 0)))
 			hammer.add_child(tilt)
 			hover.add_child(hammer)
+		4:   # The Stormcaller: a dark cloud with a bolt under it (a white cloud,
+			# and no more lightning, once it's beaten)
+			var storm := MapProps.motion(Vector3.UP, 0.0 if beaten else 0.5)
+			var cloud_mat := MapProps.mat(Color(0.95, 0.97, 1.0) if beaten else Color(0.3, 0.34, 0.45), 0.15, 0.0, 1.0)
+			for c in [[0.0, 0.2, 0.46], [-0.48, 0.08, 0.34], [0.48, 0.08, 0.34], [0.2, 0.42, 0.32]]:
+				storm.add_child(MapProps.ball(c[2], cloud_mat, Vector3(c[0], c[1], 0)))
+			if not beaten:
+				for b in [[0.08, -0.4, 0.5], [-0.04, -0.72, -0.5]]:
+					var bolt := MapProps.box(Vector3(0.12, 0.44, 0.1), emblem_mat, Vector3(b[0], b[1], 0))
+					bolt.rotation.z = b[2]
+					storm.add_child(bolt)
+			hover.add_child(storm)
 		_:   # The Regulator: a gear
 			hover.add_child(MapProps.gear(0.9, 10, 0.25, emblem_mat, 0.0 if beaten else 0.8))
 

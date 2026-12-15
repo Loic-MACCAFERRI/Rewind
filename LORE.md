@@ -71,7 +71,8 @@ The skies already tell a story: the worlds run from dawn to an eclipse.
   - Stay in its shadow when the sun flares. Hit it by standing on the glowing hour
     plate when the shadow points at it.
   - When it's beaten, **the sun sets**.
-- **Planned names** for the other four (from our earlier plan; nothing is built yet):
+- **The other four** (the Warden, the Foreman and the Stormcaller are built, the Echo is
+  still a plan; see each one below):
   - the **Night Warden** (Midnight)
   - the **Foreman** (Clockwork)
   - the **Stormcaller** (Skyward)
@@ -200,8 +201,13 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
    - Above the clouds, where **the shards of the day** drift. The Stormcaller gathers
      them and holds them up in the sky with its winds (the springs, the blinking
      blocks).
-   - Possible twist: it isn't evil. It's **trying to catch the pieces** before they
-     fall into the clouds.
+   - It isn't evil. It's **trying to catch the pieces** before they fall into the
+     clouds, and it can't bear to let one go. When Tick touches a shard, it snatches it
+     back and throws him off the sky.
+   - Rewinding carries Tick back up the way he came, straight through it, and each time
+     the storm loosens its grip.
+   - When it's beaten, it **opens its hands**: the shards fly home, its dark clouds turn
+     white, the gold mask falls, and what's left is an ordinary cloud in the sun.
 6. **Eclipse: the Echo.**
    - Here the sun and the moon meet: **noon and midnight at once**, the moment the
      clock broke (*Totality*, *Zero Hour*).

@@ -115,6 +115,8 @@ const LEVELS := [
 		"story": "res://scripts/ui/warden_intro.gd"},
 	{"world": 3, "path": "res://levels/level_34.tscn", "name": "The Foreman",
 		"desc": "Let its hammer crush the crate, then rewind", "boss": true},
+	{"world": 4, "path": "res://levels/level_35.tscn", "name": "The Stormcaller",
+		"desc": "It throws you off the sky: rewind back through it", "boss": true},
 ]
 
 var editor_open := false      ## the level editor has been opened once (see game_beaten)
