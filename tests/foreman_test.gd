@@ -9,6 +9,10 @@ extends Node
 ##   - too late (the hammer lifts), the crate is gold and gone, a new one comes
 ##   - hits bring gold sweepers, which keep turning while you rewind
 ##   - three hits: the machine stops and the exit opens
+##   - a crate pushed against a rail is replaced
+##   - the whole fight can be won with the keys alone (_play_fight): everything
+##     above puts the crate on the anvil by hand, so only this shows that Tick
+##     can push it up the belt, past the sweepers, in every phase
 ##   Godot --headless --path . res://tests/foreman_test.tscn
 
 var _fails := 0
@@ -115,7 +119,7 @@ func _run() -> void:
 		_check("hit %d" % (n + 2), boss.hits == n + 2)
 		if n == 0:
 			_check("phase 3: two gold sweepers, a faster belt", boss._sweepers.size() == 2
-					and boss._belt.speed < -Foreman.PHASES[0].belt)
+					and boss._belt.speed > Foreman.PHASES[0].belt)
 	_check("three hits beat it", boss.is_defeated and boss.hits_left() == 0)
 	await _until(func(): return boss.is_finished, 12.0)
 	_check("the machine stops: belt and sweepers", boss._belt.speed == 0.0
@@ -124,7 +128,94 @@ func _run() -> void:
 	player.teleport(goal.global_transform)
 	await _frames(30)
 	_check("the exit completes the level", not GameState.timer_running)
+	await _play_fight()
 	_finish()
+
+
+## A bot that plays the fight from the start with key presses only: no
+## teleports, no refilled meter. It walks round the crate, pushes it up the
+## belt, jumps the sweepers, backs off the anvil and rewinds under the hammer.
+func _play_fight() -> void:
+	GameState.start_level(FOREMAN)
+	await _frames(30)
+	var boss: Foreman = get_tree().get_first_node_in_group("boss")
+	var p := get_tree().get_first_node_in_group("player") as Player
+	# First, a lost crate: pushed into the front rail's corner.
+	var lost := boss.crate()
+	lost.global_position = Vector3(5, 0.05, 9.3)
+	await _wait(Foreman.STUCK_TIME + 1.5)
+	_check("a crate stuck against the rail is replaced", not is_instance_valid(lost) and boss.crate() != null)
+	var deaths := 0
+	var was_dead := false
+	var hit_times := []
+	var time := 0.0
+	var rewind_for := 0.0
+	while time < 240.0 and not boss.is_defeated:
+		await _frames(1)
+		time += 1.0 / 60.0
+		if boss.hits > hit_times.size():
+			hit_times.append(snappedf(time, 0.1))
+			rewind_for = 0.0
+		if p.dead and not was_dead:
+			deaths += 1
+			rewind_for = 1.2
+		was_dead = p.dead
+		# Crushed: rewind, after a human's reaction time.
+		if is_instance_valid(boss._crushed) and boss._state == Foreman.Hammer.HOLD \
+				and boss._timer < Foreman.HOLD_TIME - 0.4:
+			rewind_for = 0.1
+		rewind_for -= 1.0 / 60.0
+		_key("rewind", rewind_for > 0.0)
+		var go := _bot_goal(boss, p) - p.global_position
+		_key("move_left", go.x < -0.12)
+		_key("move_right", go.x > 0.12)
+		_key("move_forward", go.z < -0.12)
+		_key("move_back", go.z > 0.12)
+		_key("jump", _bar_coming(boss, p) or (Input.is_action_pressed("jump") and p.velocity.y > 0.0))
+	for a in ["rewind", "move_left", "move_right", "move_forward", "move_back", "jump"]:
+		Input.action_release(a)
+	_check("the whole fight can be won with the keys alone", boss.is_defeated,
+			"hits at %s s, %d deaths" % [hit_times, deaths])
+
+
+## Where the bot wants to stand now.
+func _bot_goal(boss: Foreman, p: Player) -> Vector3:
+	var c := boss.crate()
+	var me := p.global_position
+	if c == null:
+		return Vector3(3, 0, 7.5)                   # wait for the next one near the chute
+	var at := c.global_position
+	if at.z < Foreman.ANVIL.z + 1.2:
+		return Vector3(0, 0, -1.8)                  # it's on the anvil: keep off
+	if me.z < at.z + 0.95:                          # not behind it yet: go round
+		var side := at.x + (1.6 if me.x >= at.x else -1.6)
+		return Vector3(side, 0, me.z if absf(me.x - at.x) < 1.2 else at.z + 1.4)
+	if absf(me.x - at.x) > 0.3:
+		return Vector3(at.x, 0, at.z + 1.4)         # line up behind it
+	return Vector3(at.x, 0, at.z - 2.0)             # push
+
+
+## Is a sweeper's bar about to reach the player?
+func _bar_coming(boss: Foreman, p: Player) -> bool:
+	for s in boss._sweepers:
+		var d := p.global_position - s.global_position
+		d.y = 0.0
+		if d.length() > 7.3:
+			continue
+		var speed := deg_to_rad(s.get("turn_speed"))
+		var bar: float = (s.get_node("Arm") as Node3D).global_rotation.y
+		var gap := fposmod((atan2(-d.z, d.x) - bar) * signf(speed), TAU)
+		var early := 0.7 / d.length()               # the bar's and Tick's half widths
+		if (gap - early) / absf(speed) < 0.15 and gap > early * 0.5:
+			return true
+	return false
+
+
+func _key(action: String, down: bool) -> void:
+	if down and not Input.is_action_pressed(action):
+		Input.action_press(action)
+	elif not down and Input.is_action_pressed(action):
+		Input.action_release(action)
 
 
 ## Put the crate in play on the anvil and wait for the hammer to crush it.

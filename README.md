@@ -1097,6 +1097,12 @@ accept it in their `plates` list without any change.
    - **The hit check** (`_check_sprung`) runs only while rewinding, and only while the
      hammer is down on the crate it crushed (`_crushed`) and that crate is back above
      60 % of its height.
+   - **Belt speed** (`PHASES`): 0.8, 1.0 then 1.3 m/s. Tick pushes boxes at 3.2 m/s and
+     the belt takes its speed off that, so a belt of 2.5 m/s already can't be beaten.
+   - **Lost crates** (`_replace_stuck`): a crate you can't get behind any more (against a
+     rail, or past the anvil) breaks up after 2 s and a new one comes.
+   - **`foreman_test` plays the whole fight** with key presses only (`_play_fight`), so a
+     change that makes it unwinnable fails the test.
    - **Squashing** (`PushableBox.squash`) scales the mesh and the collision box down
      towards the floor, so the crate stays standing on the same spot.
 

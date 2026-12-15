@@ -45,10 +45,13 @@ const MAX_HITS := 3
 ## Per phase (one per hit taken): calm seconds between slams, how long the
 ## wind-up warns you, the belt's speed (m/s, away from the anvil) and how
 ## many gold sweepers turn on the floor.
+## Tick pushes a box at 3.2 m/s (Player.push_speed) and the belt's speed is
+## taken off that, so keep it well below: at 2 m/s the push takes 20 s, at 2.5
+## the crate doesn't get anywhere.
 const PHASES := [
-	{"gap": 2.6, "windup": 1.0, "belt": 2.0, "sweepers": 0},
-	{"gap": 2.1, "windup": 0.85, "belt": 2.5, "sweepers": 1},
-	{"gap": 1.7, "windup": 0.75, "belt": 3.0, "sweepers": 2},
+	{"gap": 2.6, "windup": 1.0, "belt": 0.8, "sweepers": 0},
+	{"gap": 2.1, "windup": 0.85, "belt": 1.0, "sweepers": 1},
+	{"gap": 1.7, "windup": 0.75, "belt": 1.3, "sweepers": 2},
 ]
 const START_DELAY := 3.0      ## calm when the level starts
 const SLAM_TIME := 0.12       ## the fall
@@ -58,6 +61,7 @@ const REST_Y := 4.2           ## hammer bottom above the anvil, resting
 const WINDUP_Y := 5.8         ## ...at the top of the wind-up
 const CRUSHED := 0.25         ## a crushed crate is this fraction of its height
 const SPRUNG := 0.6           ## rewound back above this: it springs up, a hit
+const STUCK_TIME := 2.0       ## a crate you can't get behind is replaced after this long
 const GILD_HINTS := 2         ## say "too late" this many times, no more
 
 # The foundry floor (relative to this node).
@@ -92,6 +96,7 @@ var _crate: PushableBox       ## the crate in play (null: the next one is coming
 var _crushed: PushableBox     ## the crate under the hammer, while it's down
 var _respawn := 0.5           ## seconds until the next crate drops
 var _crate_look: Material     ## the first crate's material, once the level's scenery has restyled it
+var _stuck := 0.0             ## how long the crate has been out of reach (see _replace_stuck)
 var _gild_hints := 0
 var _rewind_hinted := false
 var _quake := 0.0
@@ -162,6 +167,7 @@ func _physics_process(delta: float) -> void:
 	if TimeManager.is_rewinding:
 		_check_sprung()
 		return
+	_replace_stuck(delta)
 	_drop_crates(delta)
 
 
@@ -292,6 +298,29 @@ func _gild() -> void:
 		GameState.show_hint("Too late: it's gold now. Rewind while the hammer is down")
 
 
+## You can only push a crate, never pull it: once it's against a rail or behind
+## the anvil you can't get it back. Such a crate breaks up after a moment and
+## a new one comes down the chute, so a bad push never ends the fight.
+func _replace_stuck(delta: float) -> void:
+	var c := crate()
+	if c == null or _state == Hammer.HOLD:
+		_stuck = 0.0
+		return
+	var at := to_local(c.global_position)
+	var room := c.size / 2.0 + 0.9      # what Tick needs to get behind it
+	var lost := absf(at.x) > HALF_W - room or at.z > Z_FRONT - room or at.z < ANVIL.z - ANVIL_HALF
+	_stuck = _stuck + delta if lost else 0.0
+	if _stuck < STUCK_TIME:
+		return
+	_stuck = 0.0
+	_remember_look(c)
+	_burst(c.global_position + Vector3(0, 0.6, 0), 24, Color(0.55, 0.75, 1.0))
+	Sfx.play_at("crumble", c.global_position, -4.0)
+	c.queue_free()
+	_crate = null
+	_respawn = 0.8
+
+
 ## A new crate falls out of the chute when there's none in play.
 func _drop_crates(delta: float) -> void:
 	if crate() != null:
@@ -357,7 +386,7 @@ func _hit() -> void:
 ## Belt speed and sweepers for the current phase.
 func _apply_phase() -> void:
 	var ph: Dictionary = PHASES[mini(hits, PHASES.size() - 1)]
-	_belt.speed = -ph.belt        # negative: towards +Z, away from the anvil
+	_belt.speed = ph.belt
 	# Each sweeper turns round a hub beside the belt; its bar reaches just
 	# past the belt's middle, so it crosses the path you push along.
 	var hubs := [[Vector3(-6.2, 0, 1.0), 62.0, 0.0], [Vector3(6.2, 0, -0.5), -74.0, 180.0]]
@@ -619,7 +648,10 @@ func _build_anvil() -> void:
 func _build_belt() -> void:
 	_belt = CONVEYOR_SCENE.instantiate()
 	_belt.size = Vector3(BELT_HALF * 2.0, 0.5, BELT_Z1 - BELT_Z0)
-	_belt.speed = -PHASES[0].belt
+	_belt.speed = PHASES[0].belt
+	# A belt runs along its own -Z, where its arrows point: turned round, that's
+	# +Z, away from the anvil. (A negative speed would run it against its arrows.)
+	_belt.rotation.y = PI
 	_belt.position = Vector3(0, -0.25, (BELT_Z0 + BELT_Z1) / 2.0)
 	add_child(_belt)
 	var iron := MapProps.mat(Color(0.22, 0.2, 0.2), 0.0, 0.6, 0.5)
