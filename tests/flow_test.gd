@@ -116,6 +116,14 @@ func _run() -> void:
 	_check("order: 1-5 leads to the boss, the boss to 2-1",
 			GameState.next_of(4) == boss and GameState.next_of(boss) == 5 and GameState.prev_of(5) == boss)
 	_check("order: boss label", GameState.level_label(boss) == "World 1 boss" and GameState.short_label(boss) == "1-B")
+	# A save whose player had finished the game before its last boss existed.
+	GameState.unlocked = GameState.position_of(29) + 1
+	GameState.open_after_last_beaten()
+	_check("order: the Echo is locked until 6-5 is beaten", not GameState.is_unlocked(35))
+	GameState.best_times[29] = 60.0
+	GameState.open_after_last_beaten()
+	_check("order: 6-5 beaten before the Echo was added: it's open", GameState.is_unlocked(35))
+	GameState.best_times.clear()
 	GameState.unlocked = 5            # 1-1 .. 1-5 open
 	_check("order: boss locked until 1-5 is beaten", not GameState.is_unlocked(boss))
 	GameState.unlocked = 6

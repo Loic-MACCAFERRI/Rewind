@@ -1762,3 +1762,36 @@ msgstr "Plus haut"
 
 msgid "Caps Lock"
 msgstr "Verr. Maj"
+
+msgid "The Echo"
+msgstr "L'Écho"
+
+msgid "It walks in your steps: lead it into the light"
+msgstr "Il marche dans tes pas : mène-le à la lumière"
+
+msgid "The Echo walks where you walked, 3 seconds later: avoid it.\nTo burn it, stand on the ring, then run to the gold switch"
+msgstr "L'Écho repasse où tu es passé, 3 secondes après : évite-le.\nPour le brûler, reste sur l'anneau, puis cours à l'interrupteur doré"
+
+msgid "What you undo doesn't vanish here: it stays, as a shade.\nTry not to rewind"
+msgstr "Ici, ce que tu annules reste, sous forme d'ombre.\nÉvite de rembobiner"
+
+msgid "The light missed it.\nStand on the ring a moment, then run straight to the switch"
+msgstr "La lumière l'a manqué.\nReste un peu sur l'anneau, puis cours droit à l'interrupteur"
+
+msgid "Only one was in the light.\nStand on one ring, then the other, then run to the switch"
+msgstr "Un seul était dans la lumière.\nVa sur un anneau, puis sur l'autre, puis à l'interrupteur"
+
+msgid "The light missed them.\nStand on one ring, then the other, then run to the switch"
+msgstr "La lumière les a manqués.\nVa sur un anneau, puis sur l'autre, puis à l'interrupteur"
+
+msgid "The light burned it! Now jump the gold sweeper. %d to go"
+msgstr "La lumière l'a brûlé ! Saute la barre dorée. Encore %d"
+
+msgid "Now there are two, 3 and 5 seconds behind you.\nCatch both in the light! %d to go"
+msgstr "Ils sont deux, 3 et 5 secondes derrière toi.\nPrends les deux dans la lumière ! Encore %d"
+
+msgid "The Echo has let go. The exit is open"
+msgstr "L'Écho a lâché prise. La sortie est ouverte"
+
+msgid "let go"
+msgstr "lâche prise"

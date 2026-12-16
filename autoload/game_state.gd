@@ -117,6 +117,8 @@ const LEVELS := [
 		"desc": "Let its hammer crush the crate, then rewind", "boss": true},
 	{"world": 4, "path": "res://levels/level_35.tscn", "name": "The Stormcaller",
 		"desc": "It throws you off the sky: rewind back through it", "boss": true},
+	{"world": 5, "path": "res://levels/level_36.tscn", "name": "The Echo",
+		"desc": "It walks in your steps: lead it into the light", "boss": true},
 ]
 
 var editor_open := false      ## the level editor has been opened once (see game_beaten)
@@ -444,6 +446,14 @@ func clear_save() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 
+## If the furthest open level has already been beaten, open the one after it.
+## Beating a level normally does that at once, but when 6-5 was beaten it was the
+## last level of the game: the Echo, added after it, has to open on its own.
+func open_after_last_beaten() -> void:
+	while unlocked < play_order.size() and best_times.has(play_order[unlocked - 1]):
+		unlocked += 1
+
+
 func _load() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
@@ -463,6 +473,7 @@ func _load() -> void:
 	if cfg.has_section("best_times"):
 		for k in cfg.get_section_keys("best_times"):
 			best_times[int(k)] = cfg.get_value("best_times", k)
+	open_after_last_beaten()
 	# A save from before `editor_open` existed: if its player had finished the
 	# 32 levels the game had then, the editor was open for them. Keep it open,
 	# even though the Night Warden (level 33) is new to them.

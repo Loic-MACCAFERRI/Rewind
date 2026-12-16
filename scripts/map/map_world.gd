@@ -640,6 +640,15 @@ func _build_boss_marker(pad: Node3D, beaten: bool, w := 0) -> void:
 					bolt.rotation.z = b[2]
 					storm.add_child(bolt)
 			hover.add_child(storm)
+		5:   # The Echo: the eclipse, a black moon over a glowing ring (once it's
+			# beaten, the moon has slid off and the sun shows)
+			hover.add_child(MapProps.ball(0.55, MapProps.mat(Color(1.0, 0.9, 0.7), 1.2) if beaten
+					else MapProps.mat(Color(0.03, 0.01, 0.03), 0.0, 0.2, 0.4)))
+			var corona := MapProps.ring(0.74, 0.12, emblem_mat)
+			corona.rotation.x = PI / 2.0
+			hover.add_child(corona)
+			if beaten:
+				hover.add_child(MapProps.ball(0.3, MapProps.mat(Color(0.03, 0.01, 0.03)), Vector3(0.95, 0.5, 0)))
 		_:   # The Regulator: a gear
 			hover.add_child(MapProps.gear(0.9, 10, 0.25, emblem_mat, 0.0 if beaten else 0.8))
 

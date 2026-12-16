@@ -71,8 +71,7 @@ The skies already tell a story: the worlds run from dawn to an eclipse.
   - Stay in its shadow when the sun flares. Hit it by standing on the glowing hour
     plate when the shadow points at it.
   - When it's beaten, **the sun sets**.
-- **The other four** (the Warden, the Foreman and the Stormcaller are built, the Echo is
-  still a plan; see each one below):
+- **The other four** (all built; see each one below):
   - the **Night Warden** (Midnight)
   - the **Foreman** (Clockwork)
   - the **Stormcaller** (Skyward)
@@ -213,8 +212,12 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      clock broke (*Totality*, *Zero Hour*).
    - The **Echo is made of every second Tick has rewound**: all the moments he undid
      were left somewhere, and they've piled up into a dark copy of him.
-   - To win, Tick can't rewind; he has to **let time run forward**. The black moon
-     slides off the sun.
+   - It walks in his steps, three seconds behind: he's always running from what he
+     just did. Each rewind only feeds it, and leaves a shade on the spot.
+   - To win, Tick has to **let time run forward**, and lead it into the daylight. The
+     black moon slides off the sun, hit by hit. At the end the Echo falls to its knees,
+     turns from black to white in the light, gets up, looks at him, and goes up into the
+     morning. It isn't killed: he stops holding on to it.
 7. **The top of the Great Clock: the Keeper of Dawn** (the final boss).
    - Tick finds his maker, who broke the clock to stop the last night, and who begs
      him not to mend it (see "The break" above).

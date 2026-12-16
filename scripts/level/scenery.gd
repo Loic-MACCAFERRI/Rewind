@@ -272,6 +272,8 @@ var _landmark := Vector3.INF   # where the Sentinel's arena model stands (desert
 var _glow: SurfaceTool        # things that seem to shine (crystals, rifts): drawn unshaded
 var _glow_used := false
 var _sky_dir := Vector3.ZERO  # where the moon (or the eclipse) hangs: mountains stay low there
+var _moon_disc: MeshInstance3D   # eclipse only: the black moon (see slide_moon)
+var _dawn: Array[MeshInstance3D] = []   # eclipse only: the sun's daylight glow (see set_dawn)
 
 
 func _ready() -> void:
@@ -1577,11 +1579,49 @@ func _eclipse(st: SurfaceTool, c: Vector3) -> void:
 	moon.mesh = disc
 	moon.rotation.x = PI / 2.0                  # facing along the pivot's Z: at us
 	moon.position.x = r * 0.1                   # a little off centre
+	_moon_disc = moon
 	moon.material_override = _material(true)
 	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tint(moon, Color(0.03, 0.0, 0.02))
 	pivot.add_child(moon)
 	_spinners.append([pivot, 120.0])
+	# Daylight's own halo, hidden until set_dawn: warm discs just in front of
+	# the red ones, and behind the streamers.
+	for ring: Array in [[3.4, Color(0.98, 0.74, 0.62)], [2.5, Color(1.0, 0.82, 0.66)], [1.7, Color(1.0, 0.91, 0.75)]]:
+		var glow := MeshInstance3D.new()
+		var glow_disc := CylinderMesh.new()
+		glow_disc.top_radius = r * ring[0]
+		glow_disc.bottom_radius = r * ring[0]
+		glow_disc.height = 0.1
+		glow_disc.radial_segments = 40
+		glow.mesh = glow_disc
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.disable_fog = true
+		m.albedo_color = Color(ring[1], 0.0)
+		m.render_priority = _dawn.size()        # the biggest is painted first
+		glow.material_override = m
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		glow.transform = Transform3D(f, pos + _sky_dir * (3.3 - 0.5 * _dawn.size()))
+		glow.visible = false
+		add_child(glow)
+		_dawn.append(glow)
+
+
+## Turn the red glow around the sun into daylight: 0 = eclipse, 1 = dawn.
+func set_dawn(f: float) -> void:
+	for glow in _dawn:
+		glow.visible = f > 0.0
+		(glow.material_override as StandardMaterial3D).albedo_color.a = f
+
+
+## Slide the black moon until it's `offset` moon-radiuses off the sun's middle
+## (2 or more: clear of it). World 6's boss does this, hit by hit.
+func slide_moon(offset: float, seconds: float) -> void:
+	if _moon_disc:
+		create_tween().tween_property(_moon_disc, "position:x", 24.0 * offset, seconds) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 # --- Building blocks --------------------------------------------------------

@@ -151,6 +151,8 @@ scripts/
   bosses/regulator.gd  World 1 boss: the pendulum, plates, the machine, defeat animation
   bosses/gear_train.gd gears that really mesh (ratios, tooth alignment, jams)
   bosses/sundial_sentinel.gd  World 2 boss: the dial, the turning sun, flares, sunset
+  bosses/echo.gd     World 6 boss: follows 3 s behind, the light, the shades, the dawn
+  bosses/echo_ghost.gd  the black copy of Tick that replays his past
   online/
     online.gd          the Online autoload: accounts, upload, browse, download, report
     online_config.gd   which Firebase project (fill in, see FIREBASE_SETUP.md)
@@ -193,7 +195,7 @@ assets/characters/Keeper_rigged.glb  the Keeper of Dawn, rigged (the one the gam
 assets/characters/Keeper.glb  the first, unrigged Keeper (made by tools/build_keeper.gd)
 reference/       the Keeper's reference sheet (PNG + SVG); Godot ignores this folder
 scenes/          player, objects (each is a small .tscn using the scripts above), title screen
-levels/          test_room + level_1..30, level_31 / 32 = World 1 / 2 bosses (.tscn, edit them in the editor)
+levels/          test_room + level_1..30, level_31..36 = the six worlds' bosses (.tscn, edit them in the editor)
 environment/     one sky + fog per world (default_env, world_2_env .. world_6_env)
 materials/       colour palette: grey = ground, red = hazard, blue = interactive,
                  gold = time-immune, orange = crumbling, green = checkpoint, violet = goal,
@@ -323,7 +325,9 @@ teeth; the Sentinel holds its sun, and rewinding drags the sun backwards over it
 hour; the Warden swallows the crystal's light, and rewinding to before the swallow
 tears the light back out; the Foreman's hammer crushes your crate flat, and rewinding
 while the hammer is still down makes the crate spring back and crack it; the Stormcaller
-throws *you* off the sky, and rewinding drags you back right through it. In code, each boss checks for its hit *while*
+throws *you* off the sky, and rewinding drags you back right through it. The last one,
+the Echo, turns the rule around: it's made of rewound time, so rewinding feeds it, and
+you beat it by letting time run forward. In code, each boss checks for its hit *while*
 `TimeManager.is_rewinding` (in the other levels, objects mostly sit still then). Boss levels were added after all 30 levels existed,
 so they sit at the **end** of `GameState.LEVELS` (old saves stay valid) but are
 **played** as the 6th level of their world: `GameState.play_order` gives the real
@@ -884,8 +888,7 @@ leaves (it asks once).
 
 ## The levels
 
-There are 6 worlds of 5 levels, and World 1 has a boss as its 6th level (the other
-five bosses are planned). Each world has its own sky and light, set by the
+There are 6 worlds of 5 levels, each with a boss as its 6th level. Each world has its own sky and light, set by the
 `world=` argument in `tools/levelgen.py`. The list of levels and worlds lives in
 `GameState.LEVELS` / `WORLDS`. Save data refers to levels by their position in that
 list, so add new levels at the end.
@@ -1170,6 +1173,30 @@ accept it in their `plates` list without any change.
 29. **Penumbra**: the switch is in a pit: press it, rewind up, the **gold door** stays open.
 30. **Zero Hour**: belt + sweeper, spring, mixed blocks, a switch, a sideways belt, a gold sweeper.
 
+**6-B. Boss: The Echo** (`level_36`, `scripts/bosses/echo.gd`): a bare floor under the
+   black sun. The Echo is a black copy of Tick that **walks exactly where he walked,
+   3 seconds later**, jumps included; pink dots show where it's about to go. Touching it
+   kills. The gold **switch** makes a beam of daylight fall on the white **ring** a moment
+   later: stand on the ring, run to the switch, and the Echo steps onto the ring as the
+   light falls. Three phases: one ring; a gold **sweeper** between the ring and the
+   switch; then **two Echoes**, 3 and 5 seconds behind, and two rings, where the light only
+   counts if it catches both. Each hit slides the moon further off the sun. At the end the
+   Echo kneels, the sun comes out, and it turns white and goes up into the morning.
+   - **Rewinding feeds it.** A rewind still saves Tick, but the seconds he undid stay as a
+     pink **shade** that paces up and down that path for 12 s and kills too (the light burns
+     it). At most three at a time.
+   - **How it follows** (`_follow`): every physics frame, Tick's place, direction and pose
+     are kept in a list (`EchoGhost.moment_of`), and the Echo shows the one from 180 frames
+     ago. The list also goes on during a rewind, so later the Echo walks backwards where he
+     was dragged back. It copies the pose too: it has no animation of its own.
+   - **No unfair deaths:** it only wakes once Tick has moved, can't hurt in its first
+     second, and after a rewind it can't hurt until it has been clear of him
+     (`EchoGhost.make_harmless`).
+   - **The switch's delay** (`fuse` in `PHASES`) goes with how far the ring is: the Echo is
+     on the ring at the right time if Tick was there (3 - fuse) seconds before he stepped
+     on the switch. So a longer run needs a shorter delay.
+   - **`echo_test` plays the whole fight** with key presses only and without rewinding.
+
 ## Tests
 
 Run from a terminal in the project folder:
@@ -1184,6 +1211,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/sentinel_t
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/warden_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/foreman_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/stormcaller_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/echo_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
