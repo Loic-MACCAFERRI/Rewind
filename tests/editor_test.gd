@@ -211,6 +211,24 @@ func _run() -> void:
 		ed._copy_selected()
 		_check("the exit can't be copied (only one)", data.items.size() == count)
 
+		# A patrol's "Chases you" setting: a Yes / No menu, and the built patrol obeys it.
+		data.items.append({"type": "enemy", "pos": [0, 1, -6], "dir": 1})
+		ed._set_mode("edit")
+		ed._set_sel({"list": "items", "index": data.items.size() - 1})
+		await _frames(2)
+		var menus := ed._inspector.find_children("*", "OptionButton", true, false)
+		var chase_menu: OptionButton = menus[-1] if menus.size() > 1 else null
+		_check("a patrol shows 'Chases you' as Yes / No, Yes to start", chase_menu != null
+				and chase_menu.item_count == 2 and chase_menu.selected == 0)
+		if chase_menu:
+			chase_menu.select(1)
+			chase_menu.item_selected.emit(1)
+		var calm := CustomLevels.make_item(data.items[-1])
+		_check("...set to No, its patrol never chases", calm.get("chases") == false)
+		calm.free()
+		data.items.remove_at(data.items.size() - 1)
+		ed._set_sel({})
+
 		# --- Selecting several (a box dragged over them) ---
 		ed._set_sel({})
 		ed._yaw = 0.0

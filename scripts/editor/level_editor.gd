@@ -1601,11 +1601,16 @@ func _build_inspector() -> void:
 		for row in CustomLevels.SETTINGS.get(type, []):
 			var key: String = row[0]
 			if row[5] == "bool":
-				var tick := CheckBox.new()
-				tick.button_pressed = bool(CustomLevels.setting(e, key))
-				tick.focus_mode = Control.FOCUS_NONE
-				tick.toggled.connect(func(on: bool): _set_setting(key, on))
-				_inspector.add_child(_row(row[1], tick))
+				# A Yes / No menu, like Facing above. (A tick box was tried first,
+				# but the theme draws an empty one as nothing at all: you couldn't
+				# tell the setting was there.)
+				var yes_no := OptionButton.new()
+				yes_no.add_item("Yes")
+				yes_no.add_item("No")
+				yes_no.select(0 if bool(CustomLevels.setting(e, key)) else 1)
+				yes_no.focus_mode = Control.FOCUS_NONE
+				yes_no.item_selected.connect(func(i: int): _set_setting(key, i == 0))
+				_inspector.add_child(_row(row[1], yes_no))
 			else:
 				_inspector.add_child(_number_row(row[1], float(CustomLevels.setting(e, key)),
 						row[2], row[3], row[4], row[5], func(v: float): _set_setting(key, v)))

@@ -1795,3 +1795,9 @@ msgstr "L'Écho a lâché prise. La sortie est ouverte"
 
 msgid "let go"
 msgstr "lâche prise"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "No"
+msgstr "Non"

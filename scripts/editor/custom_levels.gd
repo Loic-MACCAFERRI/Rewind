@@ -86,7 +86,7 @@ const ITEMS := {
 ## A few keys are special: "travel" is how far a mover or patrol goes, "width"
 ## and "depth" are its size across and along the way it faces. The rest are the
 ## object's own settings (its @export variables), passed on as they are. A unit
-## of "bool" makes it a tick box.
+## of "bool" makes it a Yes / No menu.
 const SETTINGS := {
 	"mover": [["travel", "Distance", 1.0, 30.0, 0.5, "m", 6.0], ["period", "Trip time", 1.0, 20.0, 0.5, "s", 5.0],
 		["phase", "Head start", 0.0, 0.95, 0.05, "", 0.0], ["width", "Width", 1.0, 12.0, 0.5, "m", 3.0], ["depth", "Depth", 1.0, 12.0, 0.5, "m", 3.0]],
