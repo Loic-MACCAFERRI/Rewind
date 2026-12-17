@@ -1904,3 +1904,166 @@ msgstr "%d fichiers sur %d importés (les autres ne sont pas des niveaux)"
 
 msgid "That file isn't a Rewind Runner level"
 msgstr "Ce fichier n'est pas un niveau Rewind Runner"
+
+# Boss introductions and world arrivals (scripts/ui/*_intro.gd, *_arrival.gd)
+msgid "Beaten by its own shadow, the Sentinel let go of the sun."
+msgstr "Vaincue par sa propre ombre, la Sentinelle a lâché le soleil."
+
+msgid "At last, the sun went down, and its last light ran away down the canyon."
+msgstr "Enfin, le soleil s'est couché, et sa dernière lumière s'est enfuie au fond du canyon."
+
+msgid "The hour gate carried Tick on, into the night that followed: Midnight."
+msgstr "La porte des heures a emmené Tick plus loin, dans la nuit qui suivait : Minuit."
+
+msgid "Here, the moon hadn't moved since the clock broke."
+msgstr "Ici, la lune n'avait pas bougé depuis que l'horloge s'était brisée."
+
+msgid "The whole land lay asleep, and nothing woke up."
+msgstr "Tout le pays dormait, et rien ne se réveillait."
+
+msgid "But something was awake. Out in the dark, it was keeping watch."
+msgstr "Mais quelque chose veillait. Là-bas, dans le noir, il montait la garde."
+
+msgid "Full of the sunset's light, the Warden's lantern went out, and the dark lifted."
+msgstr "Pleine de la lumière du couchant, la lanterne du Gardien s'est éteinte, et l'obscurité s'est levée."
+
+msgid "Behind it, Tick could hear something: gears, turning."
+msgstr "Derrière, Tick entendait quelque chose : des engrenages qui tournaient."
+
+msgid "The hour gate carried him inside the Great Clock itself, where the hours are made."
+msgstr "La porte des heures l'a emmené à l'intérieur même de la Grande Horloge, là où l'on fabrique les heures."
+
+msgid "Belts, sweepers, molten metal: the machine was still running."
+msgstr "Tapis, balayeurs, métal en fusion : la machine tournait encore."
+
+msgid "Nobody had told it the clock was broken."
+msgstr "Personne ne lui avait dit que l'horloge était brisée."
+
+msgid "And somewhere deep inside, someone was still at work, turning everything to gold."
+msgstr "Et quelque part, tout au fond, quelqu'un travaillait encore, changeant tout en or."
+
+msgid "With its hammer broken and its furnace cold, the machine stopped making gold."
+msgstr "Son marteau brisé et son fourneau froid, la machine a cessé de fabriquer de l'or."
+
+msgid "For the first time since the break, the clock was quiet."
+msgstr "Pour la première fois depuis la cassure, l'horloge était silencieuse."
+
+msgid "The hour gate carried Tick up, out of the clock, and above the clouds."
+msgstr "La porte des heures a emporté Tick vers le haut, hors de l'horloge, au-dessus des nuages."
+
+msgid "Up here drifted the shards of the broken day, held up by the wind."
+msgstr "Là-haut dérivaient les éclats du jour brisé, portés par le vent."
+
+msgid "Some blinked in and out, only half in the present."
+msgstr "Certains clignotaient, à moitié seulement dans le présent."
+
+msgid "Something was gathering them, far out in the storm, and it wouldn't let a single one fall."
+msgstr "Quelque chose les rassemblait, loin dans l'orage, et n'en laissait pas tomber un seul."
+
+msgid "The Stormcaller opened its hands, and the shards of the day flew home."
+msgstr "Le Faiseur d'orages a ouvert les mains, et les éclats du jour sont rentrés chez eux."
+
+msgid "As they fell into place, the sun and the moon met in the sky."
+msgstr "En reprenant leur place, ils ont fait se rencontrer le soleil et la lune dans le ciel."
+
+msgid "The hour gate set Tick down in the Eclipse: noon and midnight at once."
+msgstr "La porte des heures a déposé Tick dans l'Éclipse : midi et minuit à la fois."
+
+msgid "It was the very moment the clock broke, held still ever since."
+msgstr "C'était l'instant même où l'horloge s'était brisée, figé depuis."
+
+msgid "Every hour Tick had mended led here."
+msgstr "Chaque heure que Tick avait réparée menait ici."
+
+msgid "And behind him, very quietly, something took a step when he did."
+msgstr "Et derrière lui, tout doucement, quelque chose faisait un pas en même temps que lui."
+
+msgid "At the end of the canyon, on the face of a giant sundial, stood the Sundial Sentinel."
+msgstr "Au bout du canyon, sur la face d'un immense cadran solaire, se dressait la Sentinelle du Cadran."
+
+msgid "It was the sundial's gnomon. It held the sun at noon, so its hour would never end."
+msgstr "C'était le gnomon du cadran. Elle retenait le soleil à midi, pour que son heure ne finisse jamais."
+
+msgid "Its shadow swept the dial like the hand of a clock."
+msgstr "Son ombre balayait le cadran comme l'aiguille d'une horloge."
+
+msgid "And when the sun flared, that shadow was the only safe place."
+msgstr "Et quand le soleil flamboyait, cette ombre était le seul abri."
+
+msgid "Round the rim lay its hour plates."
+msgstr "Sur le rebord, tout autour, reposaient ses plaques horaires."
+
+msgid "Stand on the glowing one in the Sentinel's shadow, then rewind to drag the sun back the wrong way..."
+msgstr "Tiens-toi sur celle qui brille, dans l'ombre de la Sentinelle, puis rembobine pour tirer le soleil à contresens..."
+
+msgid "...and the Sentinel would crack."
+msgstr "...et la Sentinelle se fissurerait."
+
+msgid "The Sentinel's eye turned to the sun."
+msgstr "L'œil de la Sentinelle s'est tourné vers le soleil."
+
+msgid "Deep inside the Great Clock, in the foundry where the hours were made, the fires were still burning."
+msgstr "Au fond de la Grande Horloge, dans la fonderie où l'on fabriquait les heures, les feux brûlaient encore."
+
+msgid "At the anvil stood the Foreman: a smith of iron, with a furnace for a chest."
+msgstr "À l'enclume se tenait le Contremaître : un forgeron de fer, avec un fourneau pour poitrine."
+
+msgid "Its gold hammer turned whatever it flattened into gold."
+msgstr "Son marteau d'or changeait en or tout ce qu'il aplatissait."
+
+msgid "This was where the Keepers' gold had come from."
+msgstr "C'était de là que venait l'or des Gardiens."
+
+msgid "Crates came down the chute, and the belt carried them away from the anvil."
+msgstr "Des caisses descendaient de la goulotte, et le tapis les éloignait de l'enclume."
+
+msgid "But gold can't go back in time. A crate can."
+msgstr "Mais l'or ne peut pas remonter le temps. Une caisse, si."
+
+msgid "The Foreman raised its hammer."
+msgstr "Le Contremaître a levé son marteau."
+
+msgid "Above the clouds, the shards of the broken day drifted on the wind."
+msgstr "Au-dessus des nuages, les éclats du jour brisé dérivaient au gré du vent."
+
+msgid "The Stormcaller had caught every one it could, and held them up with its winds."
+msgstr "Le Faiseur d'orages avait attrapé tous ceux qu'il pouvait, et les retenait de ses vents."
+
+msgid "It wasn't cruel. It just couldn't bear to let a single piece fall."
+msgstr "Il n'était pas cruel. Il ne supportait simplement pas d'en laisser tomber un seul morceau."
+
+msgid "Climb up to a shard, and it would snatch it back..."
+msgstr "Grimpe jusqu'à un éclat, et il te l'arracherait..."
+
+msgid "...and its wind would throw you off the sky."
+msgstr "...et son vent te jetterait hors du ciel."
+
+msgid "But a rewind carries you back the way you came: straight through it."
+msgstr "Mais rembobiner te ramène par où tu es venu : droit à travers lui."
+
+msgid "Thunder rolled. The Stormcaller had seen him."
+msgstr "Le tonnerre a grondé. Le Faiseur d'orages l'avait vu."
+
+msgid "At the heart of the eclipse, noon and midnight met: the moment the clock broke, held still."
+msgstr "Au cœur de l'éclipse, midi et minuit se rejoignaient : l'instant où l'horloge s'était brisée, figé."
+
+msgid "Every second Tick had ever undone had been left behind somewhere."
+msgstr "Chaque seconde que Tick avait défaite était restée quelque part."
+
+msgid "Here, they had piled up into a dark copy of him: the Echo."
+msgstr "Ici, elles s'étaient entassées en une copie sombre de lui : l'Écho."
+
+msgid "It was made of darkness, and daylight burns it."
+msgstr "Il était fait d'obscurité, et la lumière du jour le brûle."
+
+msgid "Step on the gold switch, and a beam of light falls on the ring."
+msgstr "Marche sur l'interrupteur d'or, et un rayon de lumière tombe sur l'anneau."
+
+msgid "It walks where Tick walked, three seconds behind him."
+msgstr "Il marche là où Tick a marché, trois secondes derrière lui."
+
+msgid "And every rewind would only feed it."
+msgstr "Et chaque rembobinage ne ferait que le nourrir."
+
+msgid "It was waiting for his first step."
+msgstr "Il attendait son premier pas."

@@ -38,7 +38,11 @@ const WORLDS := [
 ## are boss fights.
 ##
 ## "story" (optional): a LevelCutscene script that plays the first time the
-## level starts (see Level._ready and `stories_seen`).
+## level starts (see Level._ready and `stories_seen`). Every boss has one (its
+## introduction), and so does the first level of every world after the first
+## (the arrival: how the last boss's defeat brought Tick there). The Keeper of
+## Dawn's are the two endings: the fake one brings Tick to it, the true one
+## ends the game.
 ## "ending" (optional): finishing the level the first time plays an ending
 ## (EndingScene) instead of the "Level complete" screen: "fake" after the Echo
 ## (the credits roll... then jam, and the Keeper of Dawn comes for Tick),
@@ -69,7 +73,8 @@ const LEVELS := [
 		"desc": "A full turn of the clock"},
 	# World 3: Midnight
 	{"world": 2, "path": "res://levels/level_11.tscn", "name": "Night Watch",
-		"desc": "Slip past the patrols"},
+		"desc": "Slip past the patrols",
+		"story": "res://scripts/ui/midnight_arrival.gd"},
 	{"world": 2, "path": "res://levels/level_12.tscn", "name": "Free Fall",
 		"desc": "The only way is down"},
 	{"world": 2, "path": "res://levels/level_13.tscn", "name": "Golden Gate",
@@ -80,7 +85,8 @@ const LEVELS := [
 		"desc": "The final run of the night"},
 	# World 4: Clockwork
 	{"world": 3, "path": "res://levels/level_16.tscn", "name": "Conveyor",
-		"desc": "Belts carry you, for better or worse"},
+		"desc": "Belts carry you, for better or worse",
+		"story": "res://scripts/ui/clockwork_arrival.gd"},
 	{"world": 3, "path": "res://levels/level_17.tscn", "name": "Sweepers",
 		"desc": "Jump the red bars as they come round"},
 	{"world": 3, "path": "res://levels/level_18.tscn", "name": "Assembly Line",
@@ -91,7 +97,8 @@ const LEVELS := [
 		"desc": "A gold sweeper never stops for you"},
 	# World 5: Skyward
 	{"world": 4, "path": "res://levels/level_21.tscn", "name": "Spring Step",
-		"desc": "Green pads throw you high"},
+		"desc": "Green pads throw you high",
+		"story": "res://scripts/ui/skyward_arrival.gd"},
 	{"world": 4, "path": "res://levels/level_22.tscn", "name": "Blink",
 		"desc": "Teal blocks vanish, rewind brings them back"},
 	{"world": 4, "path": "res://levels/level_23.tscn", "name": "Updraft",
@@ -102,7 +109,8 @@ const LEVELS := [
 		"desc": "The highest climb"},
 	# World 6: Eclipse
 	{"world": 5, "path": "res://levels/level_26.tscn", "name": "Countdown",
-		"desc": "Clock switches hold doors open for a while"},
+		"desc": "Clock switches hold doors open for a while",
+		"story": "res://scripts/ui/eclipse_arrival.gd"},
 	{"world": 5, "path": "res://levels/level_27.tscn", "name": "Race the Clock",
 		"desc": "Belts and springs to beat the timer"},
 	{"world": 5, "path": "res://levels/level_28.tscn", "name": "Totality",
@@ -116,17 +124,20 @@ const LEVELS := [
 		"desc": "Jam its gears before the pendulum takes the floor", "boss": true,
 		"story": "res://scripts/ui/regulator_intro.gd"},
 	{"world": 1, "path": "res://levels/level_32.tscn", "name": "The Sundial Sentinel",
-		"desc": "Hide in its shadow when the sun flares", "boss": true},
+		"desc": "Hide in its shadow when the sun flares", "boss": true,
+		"story": "res://scripts/ui/sentinel_intro.gd"},
 	{"world": 2, "path": "res://levels/level_33.tscn", "name": "The Night Warden",
 		"desc": "Keep out of its beam and bring it the sunset", "boss": true,
 		"story": "res://scripts/ui/warden_intro.gd"},
 	{"world": 3, "path": "res://levels/level_34.tscn", "name": "The Foreman",
-		"desc": "Let its hammer crush the crate, then rewind", "boss": true},
+		"desc": "Let its hammer crush the crate, then rewind", "boss": true,
+		"story": "res://scripts/ui/foreman_intro.gd"},
 	{"world": 4, "path": "res://levels/level_35.tscn", "name": "The Stormcaller",
-		"desc": "It throws you off the sky: rewind back through it", "boss": true},
+		"desc": "It throws you off the sky: rewind back through it", "boss": true,
+		"story": "res://scripts/ui/stormcaller_intro.gd"},
 	{"world": 5, "path": "res://levels/level_36.tscn", "name": "The Echo",
 		"desc": "It walks in your steps: lead it into the light", "boss": true,
-		"ending": "fake"},
+		"story": "res://scripts/ui/echo_intro.gd", "ending": "fake"},
 	# World 7, the Great Clock: only its boss, the last fight of the game.
 	{"world": 6, "path": "res://levels/level_37.tscn", "name": "The Keeper of Dawn",
 		"desc": "Wind the clock forward while it turns it back", "boss": true,

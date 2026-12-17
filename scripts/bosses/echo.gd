@@ -95,6 +95,10 @@ enum Light { READY, FUSE, FLARE, RECHARGE }
 var hits := 0
 var is_defeated := false         ## the fight is over (no more danger)
 var is_finished := false         ## ...and the defeat is done, exit open
+## While true (its introduction cutscene, EchoIntro), it doesn't follow Tick
+## yet: his steps in the cutscene aren't counted. When it's set back to false
+## it waits for his first steps, as at the start of every try.
+var calm := false
 
 var ghosts: Array[EchoGhost] = []        ## the Echo, or both of them
 var shades: Array[Dictionary] = []       ## {node, path, i, step, left}
@@ -162,6 +166,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if TimeManager.is_frozen and not TimeManager.is_rewinding:
 		return            # Tick is dead: everything waits for you to rewind or give up
+	if calm:
+		_calm = 0.5                       # the usual short wait, once it's over
+		_anchor = p.global_position
+		return
 	_time += delta
 	if TimeManager.is_rewinding:
 		_undone.append(EchoGhost.moment_of(p))

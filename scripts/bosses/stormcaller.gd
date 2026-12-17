@@ -110,6 +110,9 @@ enum Mood { CIRCLE, DIVE, HOLD, LEAVE }
 var hits := 0
 var is_defeated := false      ## the fight is over (no more danger)
 var is_finished := false      ## ...and the defeat is done, exit open
+## While true (its introduction cutscene, StormcallerIntro), it only circles
+## the arena: no lightning, and the shard shows up but can't be taken.
+var calm := false
 
 var _mood := Mood.CIRCLE
 var _timer := 0.0
@@ -181,6 +184,14 @@ func _physics_process(delta: float) -> void:
 		_show_trail()
 		return            # Tick is dead: everything waits for you to rewind or give up
 	_time += delta
+	if calm:
+		_orbit += ORBIT_SPEED * delta
+		_body.position = _body.position.lerp(_orbit_spot(), 1.0 - exp(-3.0 * delta))
+		_face_tick(delta * 4.0)
+		if _shard_in > 0.0:
+			_run_shard(delta, p)              # (it only counts down while _shard_in > 0)
+		_animate(delta)
+		return
 	_run_mood(delta, p)
 	if is_defeated:
 		return            # that was the last hit

@@ -86,6 +86,10 @@ enum Sun { CALM, CHARGE, FLARE }
 var hits := 0
 var is_defeated := false      ## the fight is over (no more danger)
 var is_finished := false      ## ...and the defeat animation is done, exit open
+## While true (its introduction cutscene, SentinelIntro), the sun stays at noon
+## and never flares. When it ends, the fight starts as usual: the sun comes
+## down from noon, then the first flare.
+var calm := false
 
 var _sun_angle := -PI / 2.0   ## where the sun is, around the dial (radians, 0 = +X)
 var _sun_height := NOON_HEIGHT
@@ -204,6 +208,9 @@ func _physics_process(delta: float) -> void:
 	if waiting:
 		return
 	_update_quake(delta)
+	if calm:
+		_aim_sun()
+		return
 	if is_defeated:
 		_turn_speed = move_toward(_turn_speed, 0.0, delta * 8.0)
 		_sun_angle += deg_to_rad(_turn_speed) * delta

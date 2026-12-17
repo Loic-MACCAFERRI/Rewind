@@ -148,6 +148,23 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
   too tight" (Tick broke it himself, and his memory was a cover story).
 
 ### The journey, world by world
+Every boss has an introduction (a cutscene the first time its level starts), and
+every world after the first opens with an arrival (the first time its first level
+starts): what the last boss's defeat changed, and an hour gate setting Tick down in
+the next piece of the day. The arrivals say:
+- **Midnight:** beaten by its own shadow, the Sentinel lets go of the sun, and it sets
+  at last. Here the moon hasn't moved since the break; the land sleeps, but something
+  keeps watch.
+- **Clockwork:** the Warden's lantern goes out and the dark lifts; behind it, gears.
+  The gate carries Tick inside the Great Clock, where the hours are made: nobody told
+  the machine it was broken, and someone deep inside still turns everything to gold.
+- **Skyward:** with the Foreman's hammer broken, the clock falls quiet. The gate
+  carries Tick above the clouds, where the shards of the day drift, gathered by
+  something that won't let one fall.
+- **Eclipse:** the Stormcaller lets go and the shards fly home; as they fall into
+  place, the sun and the moon meet. Every hour Tick mended led to this moment, and
+  behind him something takes a step when he does.
+
 1. **First Light: the Regulator** (told in the game, by its cutscene).
    - Tick wakes in the gorge below the ruined clock tower: the foot of the Great Clock.
    - The Regulator is **the Great Clock's pendulum**. Its beat used to tell each hour
@@ -167,7 +184,7 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      still in one piece, High Noon. There the sun hasn't moved since the break, and
      **an hour that never ends has baked the land to sand** and dried its rivers: that's
      why it's a desert. Far down the canyon, something is holding the sun in place.
-2. **High Noon: the Sundial Sentinel.**
+2. **High Noon: the Sundial Sentinel** (told in the game, by its cutscene).
    - The Sentinel is the gnomon of a giant sundial. It **holds the sun at noon** so its
      hour never ends: the heat, the hour plates.
    - The canyon leads to it (you see its arena getting closer).
@@ -184,7 +201,7 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      pours into its lantern. But a crystal makes Tick shine, so no shadow hides him.
    - When the third crystal is in, the lantern fills with sunset light and **goes
      out**, the Warden sinks into the ground, and the darkness lifts a little.
-4. **Clockwork: the Foreman.**
+4. **Clockwork: the Foreman** (told in the game, by its cutscene).
    - Inside the great clock itself, where the hours are made. The Foreman runs the
      machine: the belts, the sweepers, the molten metal.
    - It's the one that **made the gold**. Its "workers" are the gold sweepers that
@@ -196,7 +213,7 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      crate: it grows back, the hammer can't, and the crate cracks it from below.
    - When the hammer shatters, the Foreman has nothing left to lean on: it falls on its
      face over its own anvil, the furnace goes cold and the machine stops: the clock's hours stop being made into gold.
-5. **Skyward: the Stormcaller.**
+5. **Skyward: the Stormcaller** (told in the game, by its cutscene).
    - Above the clouds, where **the shards of the day** drift. The Stormcaller gathers
      them and holds them up in the sky with its winds (the springs, the blinking
      blocks).
@@ -207,7 +224,7 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      the storm loosens its grip.
    - When it's beaten, it **opens its hands**: the shards fly home, its dark clouds turn
      white, the gold mask falls, and what's left is an ordinary cloud in the sun.
-6. **Eclipse: the Echo.**
+6. **Eclipse: the Echo** (told in the game, by its cutscene).
    - Here the sun and the moon meet: **noon and midnight at once**, the moment the
      clock broke (*Totality*, *Zero Hour*).
    - The **Echo is made of every second Tick has rewound**: all the moments he undid

@@ -97,6 +97,9 @@ enum Hammer { REST, WINDUP, SLAM, HOLD, LIFT }
 var hits := 0
 var is_defeated := false      ## the fight is over (no more danger)
 var is_finished := false      ## ...and the defeat is done, exit open
+## While true (its introduction cutscene, ForemanIntro), the hammer rests and no
+## crate comes down. The fight starts when it's set back to false.
+var calm := false
 
 var _state := Hammer.REST
 var _timer := START_DELAY
@@ -170,6 +173,9 @@ func _physics_process(delta: float) -> void:
 	if TimeManager.is_frozen and not TimeManager.is_rewinding:
 		return            # Tick is dead: everything waits for you to rewind or give up
 	if is_defeated:
+		return
+	if calm:
+		_pose()
 		return
 	# The hammer is gold: its rhythm goes on while you rewind.
 	_run_hammer(delta)

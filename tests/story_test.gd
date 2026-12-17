@@ -1,18 +1,19 @@
 extends Node
-## Test for the level cutscenes (LevelCutscene): the Regulator's introduction
-## (World 1's boss) and the arrival at High Noon (2-1).
+## Test for the level cutscenes (LevelCutscene): every level that has one
+## (a "story" in GameState.LEVELS): each boss's introduction, and the arrival
+## in each world after the first.
 ##   - the level opens with its cutscene the first time, with the controls,
 ##     the timer, the HUD and the rewind held
-##   - the Regulator stays calm meanwhile: it breaks no tiles
+##   - the boss stays calm meanwhile: it hurts nobody (and the Regulator
+##     breaks no tiles), and the fight starts when it ends
 ##   - played to the end, or skipped with Esc, it hands the game back whole,
 ##     and remembers it was seen
 ##   - it doesn't come back when the level is started again
-##   - High Noon: the level's own sky and sun are back afterwards, the hour
+##   - an arrival: the level's own sky and sun are back afterwards, the hour
 ##     gate is gone, and Tick can be seen
 ##   Godot --headless --path . res://tests/story_test.tscn
 
 const REGULATOR_LEVEL := 30
-const NOON_LEVEL := 5
 
 var _fails := 0
 
@@ -30,8 +31,15 @@ func _run() -> void:
 	get_tree().root.add_child(dummy)
 	get_tree().current_scene = dummy
 
-	for index in [REGULATOR_LEVEL, NOON_LEVEL]:
+	var with_story := []
+	for i in GameState.LEVELS.size():
+		if GameState.LEVELS[i].has("story"):
+			with_story.append(i)
+	_check("every boss but the last has an introduction, every world after the first an arrival",
+			with_story.size() == 11, "(%d)" % with_story.size())
+	for index in with_story:
 		var label: String = GameState.LEVELS[index].name
+		var is_boss: bool = GameState.LEVELS[index].get("boss", false)
 
 		# --- Played to the end (sped up) ---
 		GameState.stories_seen = {}
@@ -43,9 +51,10 @@ func _run() -> void:
 		_check(label + ": the cutscene holds the controls", player != null and player.locked)
 		_check(label + ": the timer waits", not GameState.timer_running)
 		_check(label + ": no rewind meanwhile", not TimeManager.enabled)
-		var boss := get_tree().get_first_node_in_group("boss") as Regulator
+		var boss := get_tree().get_first_node_in_group("boss")
+		if is_boss:
+			_check(label + ": the boss is calm", boss != null and boss.calm)
 		if index == REGULATOR_LEVEL:
-			_check(label + ": the Regulator is calm", boss != null and boss.calm)
 			_check(label + ": no tile broken as it starts", _broken_tiles() == 0, "(%d)" % _broken_tiles())
 		var sky := _sky_state()
 		Engine.time_scale = 10.0
@@ -62,10 +71,12 @@ func _run() -> void:
 		await _frames(3)
 		_check_handed_over(label + ", after it")
 		_check(label + ": remembered as seen", GameState.story_for(index) == "")
-		if index == REGULATOR_LEVEL:
+		_check(label + ": Tick came through it unhurt", player != null and not player.dead)
+		if is_boss:
 			_check(label + ": the fight is on", boss != null and not boss.calm)
+			_check(label + ": and nobody's been hit yet", boss != null and boss.hits_left() == boss.MAX_HITS)
 		else:
-			_check_noon_restored(label, sky)
+			_check_restored(label, sky)
 
 		# --- Not again ---
 		GameState.restart_level()
@@ -86,10 +97,10 @@ func _run() -> void:
 		_check(label + ": Esc skips it", _story() == null)
 		_check_handed_over(label + ", after skipping")
 		_check(label + ": skipping remembers it too", GameState.story_for(index) == "")
-		if index == NOON_LEVEL:
-			_check_noon_restored(label + " (skipped)", sky)
+		if not is_boss:
+			_check_restored(label + " (skipped)", sky)
 		else:
-			boss = get_tree().get_first_node_in_group("boss") as Regulator
+			boss = get_tree().get_first_node_in_group("boss")
 			_check(label + ": skipping starts the fight", boss != null and not boss.calm)
 
 	print("STORY TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
@@ -107,7 +118,7 @@ func _sky_state() -> Dictionary:
 		"sun": sun.transform if sun else Transform3D()}
 
 
-func _check_noon_restored(label: String, before: Dictionary) -> void:
+func _check_restored(label: String, before: Dictionary) -> void:
 	var s := get_tree().current_scene
 	var env := s.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	var sun := s.get_node_or_null("Sun") as DirectionalLight3D

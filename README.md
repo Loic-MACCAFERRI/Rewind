@@ -175,7 +175,14 @@ scripts/
                        camera, subtitles, skip, the hand-over to the player's camera)
     tick_story.gd      Tick's story: the second cutscene, played inside level 1-1 right after
     regulator_intro.gd the Regulator's introduction (World 1's boss, the first time)
+    warden_intro.gd    the Night Warden's introduction (World 3's boss)
+    sentinel_intro.gd, foreman_intro.gd, stormcaller_intro.gd, echo_intro.gd
+                       the other bosses' introductions (Worlds 2, 4, 5 and 6)
     noon_arrival.gd    arriving at High Noon (2-1, the first time): why it's a desert
+    world_arrival.gd   the base of the other arrivals in a new world (the sky changes,
+                       an hour gate, the land, what's ahead)
+    midnight_arrival.gd, clockwork_arrival.gd, skyward_arrival.gd, eclipse_arrival.gd
+                       arriving at Worlds 3 to 6 (3-1, 4-1, 5-1, 6-1, the first time)
     clock_hall.gd      the Great Clock's hall and its Keeper (both cutscenes use it)
     keeper_rig.gd      turns the Keeper's chest gear, pendulum and chest through its bones
     keeper_grip.gd     turns the Keeper's hands to the crank's bar and closes its fingers round it
@@ -627,7 +634,7 @@ How it's built (`scripts/ui/tick_story.gd`, on top of `LevelCutscene`, below):
 
 ## Cutscenes inside levels (`LevelCutscene`)
 
-Tick's story, the Regulator's introduction and the arrival at High Noon all play
+Tick's story, every boss's introduction and every arrival in a new world play
 inside their level and share one base class, `scripts/ui/level_cutscene.gd`. A
 cutscene only tells its story; the base does the rest:
 - **Holding the game still:** `Player.locked` makes Tick ignore the keys and the mouse
@@ -680,6 +687,30 @@ About 40 seconds, and it answers "why am I suddenly in a desert?":
    onto the Sundial Sentinel's arena, 150 m past the exit (`Scenery.landmark_position`).
 - The level's own Environment and sun are put back exactly at the end: the cutscene
   works on a copy of the Environment, and saves the sun's transform, colour and energy.
+
+### Every boss has an introduction, every world an arrival
+The story between two worlds has two halves: the boss's **introduction** (the first
+time its level starts: what it is, why Tick must beat it, and the fight's rules), and
+the **arrival** at the next world (the first time its first level starts: what the
+boss's defeat changed, and how Tick got here). The Keeper of Dawn's are the two
+endings instead (`ending.gd`).
+
+- **The other boss introductions** (`sentinel_intro.gd`, `foreman_intro.gd`,
+  `stormcaller_intro.gd`, `echo_intro.gd`) follow the Regulator's: about 40 seconds,
+  Tick walks in, a few slow shots of the arena with narration, then back behind him
+  as the fight starts. Each boss has a **`calm`** switch for it (the Sentinel's sun
+  stays at noon, the Foreman's hammer rests, the Stormcaller only circles, the Echo
+  doesn't count Tick's steps yet), switched off as you get the controls.
+- **The Echo's** shows a stand-in (an `EchoGhost`, the same model) rising out of the
+  floor and sinking back: the real Echo only appears once Tick moves.
+- **The arrivals at Worlds 3 to 6** (`midnight_arrival.gd` ... `eclipse_arrival.gd`)
+  only hold their lines and the world they come from; `world_arrival.gd` stages them
+  all the same way, like chapters of one story: under the sky, which blends from the
+  last world's into this one's; Tick stepping out of an hour gate; up over the new
+  land; then a zoom towards the world's landmark in the sky (the moon, the gears, the
+  eclipse), pointing at what's waiting at the end of the world.
+- **`tests/cutscene_shots.tscn`** takes screenshots of any of them (needs a window):
+  `-- <folder> [en|fr] [level index ...]`.
 
 ## The level editor
 
