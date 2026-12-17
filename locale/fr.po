@@ -1877,3 +1877,30 @@ msgstr "« Viens. Regardons-le ensemble. »"
 
 msgid "\"Good morning, Tick.\""
 msgstr "« Bonjour, Tick. »"
+
+# Level files: export and import (scripts/editor/level_list.gd)
+msgid "Import level"
+msgstr "Importer un niveau"
+
+msgid "Export"
+msgstr "Exporter"
+
+msgid "Saved to %s"
+msgstr "Enregistré dans %s"
+
+msgid "Couldn't save the file"
+msgstr "Impossible d'enregistrer le fichier"
+
+msgid "Rewind Runner level"
+msgstr "Niveau Rewind Runner"
+
+msgid "Imported %d level"
+msgid_plural "Imported %d levels"
+msgstr[0] "%d niveau importé"
+msgstr[1] "%d niveaux importés"
+
+msgid "Imported %d of %d files (the others aren't levels)"
+msgstr "%d fichiers sur %d importés (les autres ne sont pas des niveaux)"
+
+msgid "That file isn't a Rewind Runner level"
+msgstr "Ce fichier n'est pas un niveau Rewind Runner"

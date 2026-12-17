@@ -163,7 +163,7 @@ scripts/
     build_together_page.gd  host a room for one of your levels, or join one with a code
   editor/
     custom_levels.gd   your own levels: the data, saving, building them into real levels
-    level_list.gd      the "Level editor" page: your levels, New, Edit, Play, Delete
+    level_list.gd      the "Level editor" page: your levels, New, Edit, Play, Export, Delete, Import
     level_editor.gd    the 3D editor (scenes/menus/level_editor.tscn)
   ui/
     ui_style.gd        palette, fonts, spacing helpers: the one place to restyle the UI
@@ -209,6 +209,7 @@ shaders/         grid ground, golden immune glow, rewind post-process,
 tests/           automated tests (see below)
 tools/levelgen.py  script used to generate the first version of the levels (optional)
 tools/build_keeper.gd  builds assets/characters/Keeper.glb from code
+tools/level_from_file.tscn  turns an exported level file (.rwlevel) into a level scene for the story
 tools/keeper_sheet.py  draws the Keeper's reference sheet (reference/keeper_reference.svg)
 ```
 
@@ -687,6 +688,25 @@ It opens once the whole game is beaten: every level finished, bosses included
 **Level editor** page (`scripts/editor/level_list.gd`) lists your levels with Edit,
 Play and Delete (press Delete twice; Undo, or Ctrl+Z, brings back the last one
 while you're on the page), plus **New level**.
+
+**Level files.** **Export** saves a level as a `.rwlevel` file in
+`Documents\Rewind Runner\Levels` and shows it in the file explorer; **Import level**
+(or I) opens Windows' "Open" window to bring one or more back in, each as a new level.
+Use them to move levels to another computer, or to hand a level over to be made part
+of the game. A `.rwlevel` is plain JSON (open it in Notepad):
+`{"game": "Rewind Runner", "format": 1, "level": {...}}`, where `level` is what the
+editor saves (`CustomLevels`, top of the file) without this computer's own details
+(its id, cleared or not, online or not). Importing checks the file like a download
+(`CustomLevels.sanitize`), but keeps a level that has no exit yet. To turn one into a
+story level:
+
+```
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/level_from_file.tscn -- "My level.rwlevel" res://levels/level_38.tscn
+```
+
+It builds the scene the same way the editor plays it. Adding it to `GameState.LEVELS`
+(its world, place in the order and description) and writing its hint is still done
+by hand.
 
 The editor (`scenes/menus/level_editor.tscn`, `scripts/editor/level_editor.gd`):
 

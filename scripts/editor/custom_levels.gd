@@ -284,7 +284,10 @@ const MAX_PIECES := 2000          ## blocks or things in one level, at most
 ## things, materials and settings, numbers within their ranges, one start and
 ## one exit. Anything else is dropped, so a bad file can't make the game build
 ## something it shouldn't. Returns {} if there's no level left to play.
-static func sanitize(raw: Variant) -> Dictionary:
+##
+## `playable` = false keeps a level that has no start or exit yet: a level file
+## you exported half-finished (see import_file) must still come back.
+static func sanitize(raw: Variant, playable := true) -> Dictionary:
 	if not raw is Dictionary or not raw.get("blocks") is Array or not raw.get("items") is Array:
 		return {}
 	var out := {"id": "online", "name": str(raw.get("name", "Level")).left(40),
@@ -302,7 +305,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 			continue                                   # one start, one exit
 		seen[item.type] = true
 		out.items.append(item)
-	return out if problem(out) == "" else {}
+	return out if not playable or problem(out) == "" else {}
 
 
 ## One block from a stranger, checked (see sanitize): {} if it's no good.
@@ -370,6 +373,91 @@ static func payload(data: Dictionary) -> String:
 		c.erase("pid")
 		items.append(c)
 	return JSON.stringify({"blocks": blocks, "items": items})
+
+
+# ---------------------------------------------------------------- level files
+
+## A level can leave the game as a file, and come back in: to keep a copy, to
+## move it to another computer, or to give it to someone (or to Claude, to
+## turn into one of the game's own levels: see tools/level_from_file.gd).
+##
+## A level file ends in ".rwlevel" (Rewind Runner level). Inside, it's plain
+## JSON, readable in any text editor:
+##   {
+##     "game": "Rewind Runner",
+##     "format": 1,
+##     "level": {"name": ..., "world": ..., "blocks": [...], "items": [...]}
+##   }
+## "level" is exactly what the editor saves (see the top of this file), minus
+## what only matters on this computer: its id, whether you cleared it, and
+## whether it's online. "format" is there so a later version of the game can
+## still read today's files, if what's inside ever changes.
+##
+## Importing reads it like a download from a stranger (sanitize): a file can
+## come from anywhere, and a broken or edited one must not break the game.
+const FILE_EXT := "rwlevel"
+const FILE_FORMAT := 1
+const MAX_FILE_SIZE := 4_000_000  ## bytes: far bigger than any real level
+
+## Where exports go: Documents/Rewind Runner/Levels, easy to find (the save
+## folder is hidden away in AppData). A variable, so the tests can use a
+## folder of their own and never write into your Documents.
+static var export_dir := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join("Rewind Runner").path_join("Levels")
+
+
+## The text of a level file for `data`.
+static func file_text(data: Dictionary) -> String:
+	var level: Dictionary = JSON.parse_string(payload(data))   # blocks and items, without "pid"
+	level = {"name": String(data.get("name", "Level")), "world": int(data.get("world", 0)),
+		"blocks": level.blocks, "items": level.items}
+	return JSON.stringify({"game": "Rewind Runner", "format": FILE_FORMAT, "level": level}, "\t")
+
+
+## Save `data` as a level file in export_dir, named after the level ("My
+## level.rwlevel"; "My level (2).rwlevel" if that's taken). Returns the
+## file's full path, or "" if it couldn't be written.
+static func export_file(data: Dictionary) -> String:
+	DirAccess.make_dir_recursive_absolute(export_dir)
+	var base := String(data.get("name", "")).strip_edges().validate_filename()
+	if base == "":
+		base = "Level"
+	var path := export_dir.path_join("%s.%s" % [base, FILE_EXT])
+	var n := 2
+	while FileAccess.file_exists(path):
+		path = export_dir.path_join("%s (%d).%s" % [base, n, FILE_EXT])
+		n += 1
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_string(file_text(data))
+	f.close()
+	return path
+
+
+## Read a level file and add it to your levels, as a new level (it never
+## replaces one you have). Also takes a bare level, like the .json files in
+## user://levels/. Returns the new level, or {} if the file isn't a level.
+static func import_file(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() > MAX_FILE_SIZE:
+		return {}
+	var raw = JSON.parse_string(f.get_as_text())
+	if raw is Dictionary and raw.get("level") is Dictionary:
+		raw = raw.level
+	var data := sanitize(raw, false)
+	if data.is_empty():
+		return {}
+	# A new id: the time, plus a number if a level was just made in the same
+	# second (importing several files at once).
+	var stamp := int(Time.get_unix_time_from_system())
+	var id := "lvl_%d" % stamp
+	var k := 1
+	while FileAccess.file_exists(DIR + id + ".json"):
+		id = "lvl_%d_%d" % [stamp, k]
+		k += 1
+	data.id = id
+	save(data)
+	return data
 
 
 # ---------------------------------------------------------------- playing

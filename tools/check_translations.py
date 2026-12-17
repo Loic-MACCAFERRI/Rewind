@@ -55,7 +55,7 @@ def po_ids(path):
 def looks_like_text(s):
     if len(s) < 2 or not re.search(r"[A-Za-z]", s) or s in IGNORE:
         return False
-    if "://" in s or s.startswith(("res:", "user:", ":")):
+    if "://" in s or s.startswith(("res:", "user:", ":", "*.")):   # paths, file filters
         return False
     if re.fullmatch(r"[^A-Za-z]*(%[-+0-9.]*[sdf][^A-Za-z]*)+", s):   # only numbers to fill in
         return False

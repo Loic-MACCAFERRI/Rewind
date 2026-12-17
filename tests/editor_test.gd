@@ -432,9 +432,77 @@ func _run() -> void:
 	_check("nor one that isn't a level at all", CustomLevels.sanitize("hello").is_empty()
 			and CustomLevels.sanitize({"blocks": 5, "items": []}).is_empty())
 
+	await _test_level_files(tree)
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.save_path))
 	print("EDITOR TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	tree.quit(_fails)
+
+
+## Export a level as a .rwlevel file, then import it back (CustomLevels
+## export_file / import_file, and the level list's Import). The files go in a
+## folder of the test's own, never in your Documents.
+func _test_level_files(tree: SceneTree) -> void:
+	CustomLevels.export_dir = "user://test_exports"
+	var dir := ProjectSettings.globalize_path(CustomLevels.export_dir)
+	if DirAccess.dir_exists_absolute(dir):
+		for f in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir.path_join(f))
+	var data := CustomLevels.new_level()
+	data.id = "lvl_export_test"
+	data.name = "Bridge: the \"long\" one?"           # characters a file name can't have
+	data.world = 3
+	data.items.append({"type": "exit", "pos": [0.0, 0.0, -5.0], "dir": 0})
+	data.items.append({"type": "mover", "pos": [0.0, 0.0, -3.0], "dir": 4, "set": {"period": 2.5}, "pid": 7})
+	data["cleared"] = {"hash": "abc", "time": 3.0}
+	data["online_id"] = "xyz"
+	var path := CustomLevels.export_file(data)
+	_check("export writes a .rwlevel file", path.ends_with(".rwlevel") and FileAccess.file_exists(path), path)
+	var again := CustomLevels.export_file(data)
+	_check("...and never overwrites one", again != path and again.ends_with("(2).rwlevel"), again)
+	var file = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_check("...it's JSON: the game's name, a format number, and the level",
+			file is Dictionary and file.get("game") == "Rewind Runner" and int(file.get("format", 0)) == 1
+			and file.level.name == data.name and int(file.level.world) == 3)
+	_check("...without what only matters on this computer",
+			not file.level.has("id") and not file.level.has("cleared") and not file.level.has("online_id")
+			and not JSON.stringify(file).contains("\"pid\""))
+
+	var page := LevelList.new()
+	tree.root.add_child(page)
+	await _frames(2)
+	page.import_files(PackedStringArray([path]))
+	var back := {}
+	for l in CustomLevels.list():
+		if l.name == data.name and l.id != data.id:
+			back = l
+	_check("import adds it to your levels, as a new one", not back.is_empty())
+	if not back.is_empty():
+		_check("...the same level: same fingerprint", CustomLevels.fingerprint(back) == CustomLevels.fingerprint(data))
+		_check("...not cleared, not online (that was the other computer)",
+				not CustomLevels.is_cleared(back) and not back.has("online_id"))
+		CustomLevels.delete(back.id)
+	# A half-finished level (no exit yet) comes back too.
+	var half := CustomLevels.new_level()
+	half.id = "lvl_half_test"
+	var half_path := CustomLevels.export_file(half)
+	var half_back := CustomLevels.import_file(half_path)
+	_check("a level with no exit yet can still be imported", not half_back.is_empty())
+	if not half_back.is_empty():
+		CustomLevels.delete(half_back.id)
+	# Something that isn't a level.
+	var junk := CustomLevels.export_dir.path_join("junk.rwlevel")
+	var f := FileAccess.open(junk, FileAccess.WRITE)
+	f.store_string("hello")
+	f.close()
+	_check("a file that isn't a level is refused", CustomLevels.import_file(junk).is_empty())
+	var before := CustomLevels.list().size()
+	page.import_files(PackedStringArray([junk]))
+	_check("...and adds nothing", CustomLevels.list().size() == before)
+	page.queue_free()
+	for name in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(name))
+	DirAccess.remove_absolute(dir)
 
 
 ## Holding the left button and turning the wheel builds up (or down), as one block.
