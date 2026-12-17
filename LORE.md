@@ -218,9 +218,27 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
      black moon slides off the sun, hit by hit. At the end the Echo falls to its knees,
      turns from black to white in the light, gets up, looks at him, and goes up into the
      morning. It isn't killed: he stops holding on to it.
-7. **The top of the Great Clock: the Keeper of Dawn** (the final boss).
+   - **The fake ending** (in the game): dawn, "The End", the credits... which jam,
+     tick backwards and roll back up, as the eclipse comes back. The one who broke the
+     clock by turning it backwards is still at it: on top of the Great Clock, the
+     Keeper of Dawn appears in gold. "You came a long way, little one. But the Great
+     Clock must never turn forward again. Come up here. I'll show you why." A beam of
+     gold lifts Tick up to it.
+7. **The top of the Great Clock: the Keeper of Dawn** (the final boss, in the game).
    - Tick finds his maker, who broke the clock to stop the last night, and who begs
      him not to mend it (see "The break" above).
+   - The arena is the clock face itself, lying in the sky at the moment before dawn
+     (the moment the Keeper is holding back). The Keeper stands on the hub, still
+     sealed in gold.
+   - **Decided: Tick doesn't beat his maker.** He never hits it. He **winds the clock
+     forward**: three wind-up keys (like the one on his own back) round the face. The
+     Keeper turns the clock back, and its hands **drag Tick back in time**, undoing the
+     winding. Like the Echo, it's a fight where you let time run forward.
+   - Each key wound makes the hands jump an hour forward, and the sky a little lighter.
+   - The end: the hands stop. The Keeper's gold fades (it lets its hour go back into
+     time), the hands tick forward, one tick at a time, and it turns to watch the sun
+     come up. **The true ending**: the same dawn as the fake one, Tick and the Keeper
+     side by side, and this time the credits roll to the end.
 
 ### What the ending could say
 Tick has been **undoing his mistakes** all game. The Echo is made of those mistakes;
@@ -238,8 +256,9 @@ forward now, **and that's fine**.
 - ~~Why did the clock break?~~ Decided: "The last night" (above); the Keeper of Dawn
   is the final boss, after the Echo. Still open: is the Regulator (World 1's boss)
   something it left behind? (Its cutscene says only that it's sealed in gold "like the
-  Keepers' hours", which leaves room for it.) And how does the final fight end: does Tick have to beat
-  his maker, or convince it?
+  Keepers' hours", which leaves room for it.) ~~And how does the final fight end?~~
+  Decided: Tick doesn't beat his maker, he winds the clock forward until it lets go
+  (see World 7 above).
 - **Is the great clock a machine, a living thing, or a god?**
 - **Are the Keepers villains, or victims** who were afraid of losing their hour?
   The Stormcaller twist works best if at least one of them is sympathetic.

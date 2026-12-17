@@ -25,6 +25,7 @@ const PADS := [
 	[Vector2(-13, -1.0), Vector2(-7.5, 3.0), Vector2(-1.5, -1.5), Vector2(4.5, 2.5), Vector2(12, -0.5)],
 	[Vector2(-12.5, 2.0), Vector2(-6.5, -2.5), Vector2(-0.5, 2.5), Vector2(5.5, -2.0), Vector2(12, 1.5)],
 	[Vector2(-13, 0.0), Vector2(-7, 3.5), Vector2(-1, 0.5), Vector2(5, -3.0), Vector2(12, 0.5)],
+	[],   # the Great Clock: only its boss (on BOSS_SPOT)
 ]
 
 ## Each world's look on the map. Sky and fog come from the world's own
@@ -67,6 +68,12 @@ const THEMES := [
 		"ground": Color(0.2, 0.15, 0.17), "line": Color(0.29, 0.2, 0.23),
 		"under": Color(0.1, 0.07, 0.09), "path": Color(0.85, 0.55, 0.62), "night": 1.0,
 	},
+	{   # The Great Clock: cream and brass, the moment before dawn
+		"env": "res://environment/world_7_env.tres",
+		"sun": Color(1, 0.72, 0.55), "energy": 1.0, "pitch": -18.0,
+		"ground": Color(0.6, 0.54, 0.46), "line": Color(0.7, 0.6, 0.44),
+		"under": Color(0.28, 0.26, 0.34), "path": Color(1.0, 0.86, 0.6), "night": 0.4,
+	},
 ]
 
 const BOSS_SPOT := Vector2(15.5, -5.0)
@@ -102,12 +109,17 @@ func _ready() -> void:
 	_build_light()
 	for i in GameState.LEVELS.size():
 		_pads.append(_layout(i))
-	for w in GameState.WORLDS.size():
+	# The last world (the Great Clock) is a secret until it opens: no island,
+	# no bridge, no pad (see GameState.visible_worlds).
+	var shown := GameState.visible_worlds()
+	for w in shown:
 		_build_island(w)
 	for p in GameState.play_order.size() - 1:
-		_build_route(p)
+		if GameState.world_of(GameState.play_order[p + 1]) < shown:
+			_build_route(p)
 	for i in GameState.LEVELS.size():
-		_build_pad(i)
+		if GameState.world_of(i) < shown:
+			_build_pad(i)
 	_build_cursor()
 
 	camera = Camera3D.new()
@@ -371,6 +383,7 @@ func _build_island(w: int) -> void:
 		3: _decor_clockwork(root, th)
 		4: _decor_skyward(root, th)
 		5: _decor_eclipse(root, th)
+		6: _decor_great_clock(root, th)
 
 
 ## Clouds drifting below and beside an island (hidden on night islands).
@@ -649,6 +662,19 @@ func _build_boss_marker(pad: Node3D, beaten: bool, w := 0) -> void:
 			hover.add_child(corona)
 			if beaten:
 				hover.add_child(MapProps.ball(0.3, MapProps.mat(Color(0.03, 0.01, 0.03)), Vector3(0.95, 0.5, 0)))
+		6:   # The Keeper of Dawn: a sun half over the horizon, with a clock's
+			# hands on it (once beaten, it's risen whole and the hands turn)
+			var sun := MapProps.motion(Vector3.FORWARD, 0.0)
+			sun.add_child(MapProps.ball(0.55, MapProps.mat(Color(1.0, 0.85, 0.5), 1.6 if beaten else 0.5)))
+			var hands := MapProps.motion(Vector3.BACK, 0.8 if beaten else -0.4)
+			hands.position.z = 0.5
+			hands.add_child(MapProps.box(Vector3(0.08, 0.42, 0.06), MapProps.mat(Color(0.25, 0.2, 0.2)), Vector3(0, 0.2, 0)))
+			hands.add_child(MapProps.box(Vector3(0.08, 0.28, 0.06), MapProps.mat(Color(0.25, 0.2, 0.2)), Vector3(0.13, 0, 0)))
+			sun.add_child(hands)
+			if not beaten:
+				sun.position.y = -0.3
+				hover.add_child(MapProps.box(Vector3(1.8, 0.08, 0.3), emblem_mat, Vector3(0, -0.3, 0.6)))   # the horizon
+			hover.add_child(sun)
 		_:   # The Regulator: a gear
 			hover.add_child(MapProps.gear(0.9, 10, 0.25, emblem_mat, 0.0 if beaten else 0.8))
 
@@ -783,3 +809,33 @@ func _decor_eclipse(root: Node3D, th: Dictionary) -> void:
 	bob.position = Vector3(1.5, 3.0, -9.5)
 	bob.add_child(g)
 	root.add_child(bob)
+
+
+## The Great Clock: the top of the clock tower, cream and brass, with the sun
+## about to rise behind it. (A secret world: only built once it's open.)
+func _decor_great_clock(root: Node3D, th: Dictionary) -> void:
+	var stone := MapProps.grid_mat((th.under as Color).lightened(0.15), (th.under as Color).lightened(0.25))
+	var brass := MapProps.mat(Color(0.75, 0.58, 0.32), 0.0, 0.75, 0.3)
+	var face := MapProps.mat(Color(1.0, 0.94, 0.82), 0.5)
+	var dark := MapProps.mat(Color(0.2, 0.17, 0.2))
+	var gold: Color = GameState.WORLDS[6].accent
+	# The tower, with its great clock face, rising from the back of the island.
+	var tower := MapProps.tower(5.0, 14.0, stone, brass, face, dark)
+	tower.position = Vector3(-4.0, 0, -8.0)
+	root.add_child(tower)
+	# The sun, just under the horizon behind it.
+	var sun := Node3D.new()
+	sun.position = Vector3(6, -3, -46)
+	var disc := MapProps.mat(Color(1.0, 0.8, 0.5), 3.0)
+	disc.disable_fog = true
+	sun.add_child(MapProps.ball(6.0, disc))
+	root.add_child(sun)
+	# Gears lying about, and lamps along the bridge's end.
+	for g in [[Vector3(5.0, 2.6, -8.5), 1.3], [Vector3(9.5, 1.8, -7.8), 0.9]]:
+		var gear := MapProps.gear(g[1], 9, 0.35, brass, 0.3)
+		gear.position = g[0]
+		root.add_child(gear)
+	for p in [Vector3(-14.5, 0, 4.6), Vector3(4.0, 0, 5.0), Vector3(12.5, 0, 3.0)]:
+		var l := MapProps.lamp(2.0, dark, gold)
+		l.position = p
+		root.add_child(l)

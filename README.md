@@ -153,6 +153,7 @@ scripts/
   bosses/sundial_sentinel.gd  World 2 boss: the dial, the turning sun, flares, sunset
   bosses/echo.gd     World 6 boss: follows 3 s behind, the light, the shades, the dawn
   bosses/echo_ghost.gd  the black copy of Tick that replays his past
+  bosses/keeper.gd   World 7 (final) boss: the clock face, the keys, the hands that drag you back
   online/
     online.gd          the Online autoload: accounts, upload, browse, download, report
     online_config.gd   which Firebase project (fill in, see FIREBASE_SETUP.md)
@@ -168,6 +169,8 @@ scripts/
     ui_style.gd        palette, fonts, spacing helpers: the one place to restyle the UI
     title_screen.gd    title page (hosts the world map and settings pages)
     intro_cutscene.gd  the opening cutscene (scenes/menus/intro.tscn), played on the first Play
+    ending.gd          both endings (scenes/menus/ending.tscn): the fake one after the Echo
+                       (the credits jam and roll back), and the true one after the Keeper
     level_cutscene.gd  the base of every cutscene played inside a level (holds the game,
                        camera, subtitles, skip, the hand-over to the player's camera)
     tick_story.gd      Tick's story: the second cutscene, played inside level 1-1 right after
@@ -327,7 +330,9 @@ tears the light back out; the Foreman's hammer crushes your crate flat, and rewi
 while the hammer is still down makes the crate spring back and crack it; the Stormcaller
 throws *you* off the sky, and rewinding drags you back right through it. The last one,
 the Echo, turns the rule around: it's made of rewound time, so rewinding feeds it, and
-you beat it by letting time run forward. In code, each boss checks for its hit *while*
+you beat it by letting time run forward. The final boss, the Keeper of Dawn, does it
+too: it turns the clock back, and its hands force a rewind on Tick
+(`TimeManager.pull_back`), which unwinds the keys he's winding. In code, each boss checks for its hit *while*
 `TimeManager.is_rewinding` (in the other levels, objects mostly sit still then). Boss levels were added after all 30 levels existed,
 so they sit at the **end** of `GameState.LEVELS` (old saves stay valid) but are
 **played** as the 6th level of their world: `GameState.play_order` gives the real
@@ -1196,6 +1201,36 @@ accept it in their `plates` list without any change.
      on the ring at the right time if Tick was there (3 - fuse) seconds before he stepped
      on the switch. So a longer run needs a shorter delay.
    - **`echo_test` plays the whole fight** with key presses only and without rewinding.
+   - **Then the fake ending** (`scripts/ui/ending.gd`): the first time you finish the Echo,
+     there's no "Level complete" screen. Dawn, "The End", the credits... which jam, tick
+     backwards and roll back up, while the sky goes back to the eclipse. On top of the
+     Great Clock, far away, the Keeper of Dawn appears in gold, and a beam lifts Tick up
+     to it: World 7.
+
+**World 7: The Great Clock** is a secret world with a single level. The map and the
+level counts hide it until it opens (`GameState.visible_worlds`), so the fake ending
+isn't spoiled.
+
+**7-B. Final boss: The Keeper of Dawn** (`level_37`, `scripts/bosses/keeper.gd`): the
+   top of the Great Clock, a clock face lying in the sky before dawn. The Keeper, who
+   built Tick and broke the clock to stop the last night, stands on the hub in its gold.
+   Tick never hits it: he **winds the clock forward**. Stand on the glowing key's plate
+   and the key winds (3 to 4.4 s). The Keeper's **hands** sweep the face backwards; one
+   that touches Tick **drags him back 2 seconds** (a forced rewind,
+   `TimeManager.pull_back`), and the key unwinds with him. Jump over them. Three keys:
+   one hand; a faster hand and a short one; then the short hand turns the other way and
+   the Keeper sends **waves** of backward time across the face. Each key wound makes the
+   hands jump an hour forward and the sky a little lighter. At the end the hands stop,
+   the Keeper's gold fades, the hands tick forward, and the sun comes up.
+   - **The keys follow the rewind** (they have a `Rewindable`), so your own rewind
+     unwinds them too. A wound key stops recording: it can't be undone.
+   - **`pull_back(frames)`** plays the rewind exactly like holding the key (same
+     `is_rewinding`, same signals, same `_step_back`), so the screen effect, the sound
+     and every object follow it for free. It costs no meter.
+   - **The true ending** follows the first time you finish it: the same dawn, Tick and
+     the Keeper side by side, and the credits roll all the way to the end.
+   - **`dawn_test` plays the whole fight** with key presses only, and checks the forced
+     rewind, the keys, both endings and the hidden world.
 
 ## Tests
 
@@ -1212,6 +1247,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/warden_tes
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/foreman_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/stormcaller_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/echo_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/dawn_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn

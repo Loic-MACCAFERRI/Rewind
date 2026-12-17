@@ -39,7 +39,7 @@ func _run() -> void:
 	var sky_before: Color = (load("res://environment/world_6_env.tres") as Environment).sky.sky_material.sky_top_color
 
 	_check("it's a boss in World 6", GameState.is_boss(ECHO) and GameState.world_of(ECHO) == 5)
-	_check("played after 6-5, the last level of all", GameState.next_of(29) == ECHO and GameState.next_of(ECHO) == -1,
+	_check("played after 6-5, before the Keeper of Dawn", GameState.next_of(29) == ECHO and GameState.next_of(ECHO) == 36,
 			"%d, %d" % [GameState.next_of(29), GameState.next_of(ECHO)])
 	GameState.start_level(ECHO)
 	await _frames(10)

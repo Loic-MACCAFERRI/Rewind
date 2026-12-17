@@ -149,7 +149,7 @@ func _build_overlay() -> void:
 	tabs.add_theme_constant_override("separation", 8)
 	UIStyle.pin(tabs, Vector2(0, 0), Vector2(48, 40))
 	add_child(tabs)
-	for w in GameState.WORLDS.size():
+	for w in GameState.visible_worlds():       # the secret last world stays hidden until it opens
 		var info: Dictionary = GameState.WORLDS[w]
 		var tab := UIWorldTab.new()
 		tab.world = w
@@ -172,7 +172,7 @@ func _build_overlay() -> void:
 	stats.add_theme_constant_override("separation", 32)
 	UIStyle.pin(stats, Vector2(1, 0), Vector2(-48, 44), Control.GROW_DIRECTION_BEGIN)
 	add_child(stats)
-	stats.add_child(_stat("%d / %d" % [done, GameState.LEVELS.size()], "completed"))
+	stats.add_child(_stat("%d / %d" % [done, GameState.shown_level_count()], "completed"))
 	stats.add_child(_stat(UIStyle.time_text(total) if done > 0 else "--:--.--", "total best time"))
 
 	# Bottom left: what's on the spot Tick stands on.
@@ -361,7 +361,7 @@ func _deny() -> void:
 ## Jump to world w (Q / E or a tab): Tick lands on that world's suggested spot
 ## and the camera glides over.
 func _switch_world(w: int) -> void:
-	if w < 0 or w >= GameState.WORLDS.size() or w == GameState.world_of(current) or _hop >= 0.0 or _unlocking:
+	if w < 0 or w >= GameState.visible_worlds() or w == GameState.world_of(current) or _hop >= 0.0 or _unlocking:
 		return
 	if not GameState.world_unlocked(w):
 		_deny()
@@ -444,6 +444,8 @@ func _gui_input(event: InputEvent) -> void:
 	var best := -1
 	var best_d := 56.0      # pixels
 	for i in GameState.LEVELS.size():
+		if GameState.world_of(i) >= GameState.visible_worlds():
+			continue                            # a hidden world's pad isn't there
 		var p := _map.pad_position(i)
 		if _map.camera.is_position_behind(p):
 			continue

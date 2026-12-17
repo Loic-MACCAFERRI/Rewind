@@ -23,6 +23,9 @@ const WORLDS := [
 	{"name": "Clockwork", "desc": "Belts and sweepers in the machine", "accent": Color("ff8f6b")},
 	{"name": "Skyward", "desc": "Springs and blocks that blink away", "accent": Color("6fe3b0")},
 	{"name": "Eclipse", "desc": "Race the countdown, then everything", "accent": Color("ff6fa8")},
+	# A secret world: the map hides it until it's open (see visible_worlds), so
+	# it doesn't spoil the false ending after the Echo.
+	{"name": "The Great Clock", "desc": "The top of the clock, at the edge of dawn", "accent": Color("ffcf6b")},
 ]
 
 ## Every level. Save data uses the index in this list, so only ever ADD levels
@@ -36,6 +39,10 @@ const WORLDS := [
 ##
 ## "story" (optional): a LevelCutscene script that plays the first time the
 ## level starts (see Level._ready and `stories_seen`).
+## "ending" (optional): finishing the level the first time plays an ending
+## (EndingScene) instead of the "Level complete" screen: "fake" after the Echo
+## (the credits roll... then jam, and the Keeper of Dawn comes for Tick),
+## "true" after the Keeper (the credits roll to the end).
 const LEVELS := [
 	# World 1: First Light
 	{"world": 0, "path": "res://levels/level_1.tscn", "name": "First Steps",
@@ -118,7 +125,12 @@ const LEVELS := [
 	{"world": 4, "path": "res://levels/level_35.tscn", "name": "The Stormcaller",
 		"desc": "It throws you off the sky: rewind back through it", "boss": true},
 	{"world": 5, "path": "res://levels/level_36.tscn", "name": "The Echo",
-		"desc": "It walks in your steps: lead it into the light", "boss": true},
+		"desc": "It walks in your steps: lead it into the light", "boss": true,
+		"ending": "fake"},
+	# World 7, the Great Clock: only its boss, the last fight of the game.
+	{"world": 6, "path": "res://levels/level_37.tscn", "name": "The Keeper of Dawn",
+		"desc": "Wind the clock forward while it turns it back", "boss": true,
+		"ending": "true"},
 ]
 
 var editor_open := false      ## the level editor has been opened once (see game_beaten)
@@ -140,6 +152,8 @@ var tick_story_pending := false ## set as the opening ends: level 1-1 then opens
 ## The level cutscenes already played, by id (the script's path): each plays
 ## once per save. Saved.
 var stories_seen := {}
+const ENDING_SCENE := "res://scenes/menus/ending.tscn"
+var ending := ""                ## the ending EndingScene plays: "fake" or "true" (see ending_after)
 ## Tests turn this off, so levels start straight away whatever the save says.
 var play_stories := true
 ## Where "Quit to menu" goes after a custom level (see CustomLevels.play):
@@ -349,6 +363,38 @@ func story_for(index: int) -> String:
 		return ""
 	var path: String = LEVELS[index].get("story", "")
 	return "" if stories_seen.has(path) else path
+
+
+## The ending to play now that `index` has been finished ("" = none: show the
+## usual "Level complete" screen). Each ending plays once per save.
+func ending_after(index: int) -> String:
+	if index < 0 or not play_stories or flew_this_run:
+		return ""
+	var kind: String = LEVELS[index].get("ending", "")
+	return "" if kind == "" or stories_seen.has("ending_" + kind) else kind
+
+
+## Play an ending (see EndingScene, which reads `ending`).
+func play_ending(kind: String) -> void:
+	ending = kind
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## How many worlds the map shows: the last one, the Great Clock, stays hidden
+## until its level is open.
+func visible_worlds() -> int:
+	var last := WORLDS.size() - 1
+	return WORLDS.size() if world_unlocked(last) else last
+
+
+## How many levels the game shows: the hidden world's don't count until it opens.
+func shown_level_count() -> int:
+	var n := 0
+	for i in LEVELS.size():
+		if world_of(i) < visible_worlds():
+			n += 1
+	return n
 
 
 func mark_story_seen(id: String) -> void:

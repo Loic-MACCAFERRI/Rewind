@@ -1801,3 +1801,63 @@ msgstr "Oui"
 
 msgid "No"
 msgstr "Non"
+
+msgid "The Great Clock"
+msgstr "La Grande Horloge"
+
+msgid "The top of the clock, at the edge of dawn"
+msgstr "Le sommet de l'horloge, au bord de l'aube"
+
+msgid "The Keeper of Dawn"
+msgstr "Le Gardien de l'Aube"
+
+msgid "Wind the clock forward while it turns it back"
+msgstr "Remonte l'horloge pendant qu'elle la fait reculer"
+
+msgid "Stand on the glowing key's plate to wind the clock forward.\nThe Keeper's hands drag you back in time: jump over them"
+msgstr "Reste sur le plateau de la clé qui brille pour remonter l'horloge.\nLes aiguilles du Gardien te ramènent en arrière : saute par-dessus"
+
+msgid "Being dragged back unwinds the key.\nJump over the Keeper's hands"
+msgstr "Être ramené en arrière dévisse la clé.\nSaute par-dessus les aiguilles du Gardien"
+
+msgid "The Keeper's hands drag you back in time: jump over them"
+msgstr "Les aiguilles du Gardien te ramènent en arrière : saute par-dessus"
+
+msgid "The clock moved forward. Now wind the next key"
+msgstr "L'horloge a avancé. Remonte maintenant la clé suivante"
+
+msgid "Last key. Its waves drag you back too: jump them"
+msgstr "Dernière clé. Ses ondes te ramènent en arrière aussi : saute-les"
+
+msgid "The Great Clock is running again. The exit is open"
+msgstr "La Grande Horloge tourne à nouveau. La sortie est ouverte"
+
+msgid "Starring"
+msgstr "Avec"
+
+msgid "Bosses"
+msgstr "Boss"
+
+msgid "Worlds"
+msgstr "Mondes"
+
+msgid "Made with"
+msgstr "Fait avec"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Thank you for playing"
+msgstr "Merci d'avoir joué"
+
+msgid "\"You came a long way, little one.\""
+msgstr "« Tu viens de loin, mon petit. »"
+
+msgid "\"But the Great Clock must never turn forward again.\""
+msgstr "« Mais la Grande Horloge ne doit plus jamais avancer. »"
+
+msgid "\"Come up here. I'll show you why.\""
+msgstr "« Monte jusqu'ici. Je vais te montrer pourquoi. »"
+
+msgid "The End"
+msgstr "Fin"

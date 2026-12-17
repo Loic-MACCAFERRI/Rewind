@@ -36,7 +36,8 @@ func _run() -> void:
 
 		var scenery: Scenery = tree.current_scene.get_node_or_null("Scenery")
 		# Every level has its world's landscape, one theme per world.
-		var themes := ["gorge", "desert", "night", "machine", "sky", "eclipse"]
+		# (World 7, the Great Clock, stands above the clouds: the "sky" theme.)
+		var themes := ["gorge", "desert", "night", "machine", "sky", "eclipse", "sky"]
 		_check(label + ": has its landscape", scenery != null and scenery.get_node_or_null("Land") != null)
 		_check(label + ": the right landscape", scenery != null
 				and scenery.theme == themes[GameState.LEVELS[i].world])

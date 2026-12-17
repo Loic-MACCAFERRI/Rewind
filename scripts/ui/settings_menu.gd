@@ -141,7 +141,7 @@ func _save_section(v: VBoxContainer) -> void:
 	v.add_child(UIStyle.caption("Save data"))
 	var row := HBoxContainer.new()
 	var done := GameState.best_times.size()
-	var info := UIStyle.label(tr("%d of %d levels completed") % [done, GameState.LEVELS.size()], "body", 15, UIStyle.MUTED)
+	var info := UIStyle.label(tr("%d of %d levels completed") % [done, GameState.shown_level_count()], "body", 15, UIStyle.MUTED)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(info)

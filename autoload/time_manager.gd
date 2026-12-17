@@ -49,6 +49,9 @@ var death_timer := 0.0
 var cooldown := 0.0         ## > 0 while rewinding is locked after running out
 
 var _need_release := false  ## true until the rewind key is let go after running out
+## Frames of FORCED rewind still to play (see pull_back): the Keeper of Dawn
+## drags Tick back in time, whether he holds the key or not.
+var pull_frames := 0
 
 var _rewindables: Array = []   # Array[Rewindable]; untyped to avoid load-order issues
 
@@ -88,6 +91,7 @@ func begin_level() -> void:
 	death_timer = 0.0
 	cooldown = 0.0
 	_need_release = false
+	pull_frames = 0
 	for r in _rewindables:
 		r.clear_history()
 
@@ -98,6 +102,7 @@ func end_level() -> void:
 		rewind_stopped.emit()
 	enabled = false
 	is_frozen = false
+	pull_frames = 0
 
 
 # ---------------------------------------------------------------- main loop
@@ -110,6 +115,17 @@ func _physics_process(delta: float) -> void:
 	if _need_release and not pressed:
 		_need_release = false
 	cooldown = maxf(cooldown - delta, 0.0)
+
+	# A forced rewind (pull_back) comes first: it plays whatever the keys say,
+	# and costs no meter (it's done TO Tick, not by him).
+	if pull_frames > 0 and frames_available > 0 and not is_frozen:
+		pull_frames -= 1
+		if not is_rewinding:
+			is_rewinding = true
+			rewind_started.emit()
+		_step_back()
+		return
+	pull_frames = 0
 
 	var wants := pressed and not is_locked()
 	var can := frames_available > 0 and meter > 0.0
@@ -161,6 +177,24 @@ func _record_all() -> void:
 	for r in _rewindables:
 		r.record()
 	frames_available = mini(frames_available + 1, MAX_FRAMES)
+
+
+# ---------------------------------------------------------------- forced rewind
+
+## Rewind the world by `frames` (as far as the history goes), as if the key
+## were held, but without the key and without using the meter. Used by the
+## Keeper of Dawn, World 7's boss, who turns the clock backwards. Everything
+## that follows the rewind (the screen effect, the sound, Rewindables, gold
+## ignoring it) works exactly as for a normal rewind, because it IS one: the
+## same is_rewinding, the same signals, the same _step_back().
+func pull_back(frames: int) -> void:
+	if enabled:
+		pull_frames = maxi(pull_frames, frames)
+
+
+## True while a forced rewind is playing.
+func is_pulled() -> bool:
+	return pull_frames > 0 and is_rewinding
 
 
 # ---------------------------------------------------------------- player hooks

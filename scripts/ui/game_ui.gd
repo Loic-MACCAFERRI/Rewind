@@ -292,6 +292,12 @@ func _on_level_completed(time: float, best: float, new_best: bool) -> void:
 	# Let the exit animation play (Tick goes through the ring, see
 	# GoalPortal._exit), then half a second more before the screen comes up.
 	await get_tree().create_timer(GoalPortal.EXIT_TIME + 0.5).timeout
+	# The Echo and the Keeper of Dawn end the story: the first time, an
+	# ending plays instead of this screen (see GameState.ending_after).
+	var ending := GameState.ending_after(GameState.current_level)
+	if ending != "":
+		GameState.play_ending(ending)
+		return
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if _pause:

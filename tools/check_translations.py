@@ -27,6 +27,7 @@ ClockHands Hall Gorge Keeper Skeleton3D Chest AnimationPlayer KeeperMesh UpperAr
 LowerArm Hand Grip Wrist Elbow LeftHand RightHand Proximal Intermediate ChestGear
 Pendulum Label PanelContainer HSlider LineEdit Bahnschrift Arial Inter BOSS REWIND
 Escape XII II III IV VI VII VIII IX XI Debug English Français F3 Mode Quota
+Hands Arena GreatClock
 """.split()) | {
     # Several words, but still never shown to players (debug, logs, fonts...).
     "that code is taken", "how much are we running", "not reassembling", "not a ghost",
@@ -34,6 +35,8 @@ Escape XII II III IV VI VII VIII IX XI Debug English Français F3 Mode Quota
     "Arial Narrow", "Segoe UI", "Helvetica Neue", "Unknown sound: ", "tick tick",
     "fresh start", "checkpoint reload", "a while", "Web API key",
     "Authorization: Bearer ", "Content-Type: ", "%s: plate %s not found",
+    # Names that stay the same in every language (the credits).
+    "Rewind Runner", "Godot Engine",
 }
 
 # Lines of a .tscn scene that hold text shown to players: `text` (Labels,

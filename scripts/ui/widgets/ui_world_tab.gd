@@ -23,7 +23,7 @@ var selected := false:
 		queue_redraw()
 
 const FULL_W := 248.0
-const COMPACT_W := 112.0
+const COMPACT_W := 104.0     ## (narrow enough for seven worlds and the stats in one row)
 
 
 func _init() -> void:
@@ -71,8 +71,11 @@ func _draw() -> void:
 				draw_arc(d, 3.5, 0, TAU, 16, UIStyle.DIM, 1.2, true)
 		return
 	var name_color := UIStyle.TEXT if selected else (UIStyle.DIM if locked else UIStyle.MUTED)
+	# The name gets the room the dots don't use: 90 px are kept for six dots,
+	# and a world with fewer (the Great Clock has one) gives the rest back.
+	var room := size.x - 90.0 + maxi(6 - done.size(), 0) * 12.0
 	draw_string(UIStyle.font("heading"), Vector2(x, 47), tr(title), HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - 90, 21, name_color)
+			room, 21, name_color)
 
 	# Right side: progress dots, or a padlock.
 	var right := size.x - 16.0
