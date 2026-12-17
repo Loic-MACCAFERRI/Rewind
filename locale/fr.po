@@ -1861,3 +1861,19 @@ msgstr "« Monte jusqu'ici. Je vais te montrer pourquoi. »"
 
 msgid "The End"
 msgstr "Fin"
+
+# The true ending, on top of the Great Clock (scripts/ui/ending.gd)
+msgid "\"I built you to look after this clock, little one.\""
+msgstr "« Je t'ai construit pour veiller sur cette horloge, mon petit. »"
+
+msgid "\"Then I broke it, so the last night would never come.\""
+msgstr "« Puis je l'ai brisée, pour que la dernière nuit n'arrive jamais. »"
+
+msgid "\"But the night has passed. You carried the morning all the way up here.\""
+msgstr "« Mais la nuit est passée. Tu as porté le matin jusqu'ici. »"
+
+msgid "\"Come. Let's watch it together.\""
+msgstr "« Viens. Regardons-le ensemble. »"
+
+msgid "\"Good morning, Tick.\""
+msgstr "« Bonjour, Tick. »"

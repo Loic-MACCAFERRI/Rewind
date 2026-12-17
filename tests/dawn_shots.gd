@@ -34,7 +34,7 @@ func _run() -> void:
 	if _only in ["", "fake"]:
 		await _ending("fake", [1.0, 4.0, 9.0, 17.0, 21.5, 24.5, 27.5, 31.0, 38.0, 41.5])
 	if _only in ["", "true"]:
-		await _ending("true", [2.0, 6.0, 14.0, 26.0, 36.0])
+		await _ending("true", [2.0, 7.0, 19.0, 24.5, 29.0, 32.0, 34.5, 42.0, 55.0, 66.0])
 	get_tree().quit()
 
 

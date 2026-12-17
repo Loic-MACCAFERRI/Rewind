@@ -12,14 +12,19 @@ extends Node3D
 ##   (Rewinding the credits is the joke and the threat in one: the one who
 ##   broke the clock by turning it backwards is still at it.)
 ##
-## "true": after the Keeper of Dawn. The same edge of the same arena, at full
-##   morning. This time the Keeper stands beside Tick, no longer gold, and the
-##   credits roll all the way to "Thank you for playing". Then the map.
+## "true": after the Keeper of Dawn. It opens where the fight ended, on top of
+##   the Great Clock (copied from levels/level_37.tscn, with the real Keeper
+##   boss built on it, at rest). The Keeper, no longer gold, turns to Tick and
+##   tells him what it did, and the two of them walk to the edge of the clock
+##   face to watch the sunrise. "The End" comes up there, and the credits roll
+##   beside the two of them all the way to "Thank you for playing". Then the
+##   map. (It all stays on the clock: cutting to somewhere else for the
+##   credits made the ending feel like a missing page.)
 ##
-## Like the opening (IntroCutscene), the set is borrowed from a real level:
-## the Echo's arena is copied from levels/level_36.tscn with its Scenery seed,
-## so it's the very place you just fought in. The distant Great Clock and the
-## credits are built here, in code.
+## Like the opening (IntroCutscene), each set is borrowed from a real level, so
+## it's the very place you just fought in: the Echo's arena is copied from
+## levels/level_36.tscn, the clock top from levels/level_37.tscn, each with its
+## Scenery seed. The distant Great Clock and the credits are built here, in code.
 ##
 ## Esc or Enter skips (straight to what comes next). Each ending plays once
 ## per save (GameState.ending_after).
@@ -27,6 +32,7 @@ extends Node3D
 const ECHO_LEVEL := 35
 const KEEPER_LEVEL := 36
 const KEEPER_MODEL := preload("res://assets/characters/Keeper_rigged.glb")
+const KEEPER_BOSS := preload("res://scenes/bosses/keeper.tscn")
 const TICK := preload("res://assets/characters/Tick.glb")
 const GLOW_SHADER := preload("res://shaders/immune_glow.gdshader")
 const POSTFX_SHADER := preload("res://shaders/rewind_postfx.gdshader")
@@ -90,6 +96,11 @@ var _clock_hands: Array[Node3D] = []
 var _clock_speed := 0.3           ## the distant clock's hands (radians per second; < 0 = backwards)
 var _sun_dir := Vector3.FORWARD   ## from the arena towards the sun
 
+# --- The top of the Great Clock (the true ending's first scene) ---
+var _top: Node3D                  ## the whole set
+var _boss: KeeperOfDawn           ## the real boss, built at rest (no player = no fight)
+var _top_tick: Node3D
+
 # --- Camera and screen ---
 var _cam: Camera3D
 var _cam_xf := Transform3D()
@@ -112,9 +123,13 @@ func _ready() -> void:
 	_cam.far = 900
 	add_child(_cam)
 	_cam.current = true
-	_build_arena()
-	_build_clock()
-	_build_tick()
+	# Each ending has its own set: the Echo's arena, or the clock top.
+	if fake:
+		_build_arena()
+		_build_clock()
+		_build_tick()
+	else:
+		_build_top()
 	_screen = CutsceneScreen.new()
 	add_child(_screen)
 	_build_credits()
@@ -124,22 +139,16 @@ func _ready() -> void:
 # ================================================================= timeline
 
 func _run() -> void:
+	if not fake:
+		await _on_the_clock()
+		return
 	# Full morning: the moon off the sun, the sky lit (the Echo's last hit).
 	_apply_day(1.0)
 	_scenery.slide_moon(3.2, 0.01)
-	# Behind Tick, looking just over his head at the horizon under the sun. In
-	# the true ending, from further back and to the left: Tick in front, the
-	# Keeper (much taller) beside him on the right.
+	# Behind Tick, looking just over his head at the horizon under the sun.
 	var look := _tick.global_position + Vector3(_sun_dir.x, 0.08, _sun_dir.z) * 40.0
 	var near := _tick.global_position + Vector3(1.2, 1.3, 3.6)
-	if not fake:
-		# From behind and to the right: the two of them stand in the left
-		# third of the picture, the credits roll down the middle.
-		near = _tick.global_position + Vector3(6.0, 2.0, 7.0)
-		look = _tick.global_position + Vector3(-1.0, 3.5, -20.0)
-		_dolly(near, look, near + Vector3(1.0, 0.8, 2.0), look, 40.0)
-	else:
-		_dolly(near, look, near + Vector3(0.5, 3.0, 6.0), look + Vector3(0, 7, 0), 26.0)
+	_dolly(near, look, near + Vector3(0.5, 3.0, 6.0), look + Vector3(0, 7, 0), 26.0)
 	_screen.white.color.a = 1.0
 	_screen.black.color.a = 0.0
 	await _fade(_screen.white, 0.0, 1.8)
@@ -149,9 +158,6 @@ func _run() -> void:
 	await _show_the_end(3.2)
 	if _done: return
 	_roll_speed = ROLL_SPEED
-	if not fake:
-		await _true_ending()
-		return
 
 	# The credits roll on for a while, as if nothing could go wrong...
 	if not await _wait(13.0): return
@@ -206,6 +212,121 @@ func _run() -> void:
 	if not await _wait(1.1): return
 	await _fade(_screen.white, 1.0, 0.6)
 	_finish()
+
+
+## The true ending's first scene, on top of the Great Clock, picking up where
+## the fight's last shot left off: the hands still, the three keys wound, the
+## sun just up. It ends there too, with the credits.
+func _on_the_clock() -> void:
+	var keeper := _boss.keeper
+	var tick := _top_tick
+	_screen.white.color.a = 1.0
+	_screen.black.color.a = 0.0      # (the screen starts behind its black curtain)
+	# The boss looks for the sky on the frame after it's built (and finds none
+	# here); wait for that, then hand it ours and jump to sunrise.
+	await get_tree().process_frame
+	_morning_on_the_clock()
+	keeper.rotation.y = PI                       # still facing the sunrise
+	# The same wide shot the fight ended on, drifting round to Tick's side.
+	_dolly(Vector3(-1.5, 3.0, 10.5), Vector3(-0.3, 2.4, 0.0),
+			Vector3(-3.4, 2.0, 7.6), Vector3(-0.4, 2.4, 0.0), 6.0)
+	await _fade(_screen.white, 0.0, 1.4)
+	if not await _wait(1.2): return
+
+	# 1. The Keeper turns from the sunrise to Tick. (The model looks along +Z,
+	#    so to look at a point (x, z) from the hub it turns by atan2(x, z).)
+	Sfx.play("tick", -6.0, 0.0)
+	create_tween().tween_property(keeper, "rotation:y",
+			atan2(tick.position.x, tick.position.z), 1.6).set_trans(Tween.TRANS_SINE)
+	if not await _wait(1.8): return
+
+	# 2. Over Tick's shoulder, looking up at it. It tells him what it did.
+	_dolly(Vector3(-3.4, 1.8, 8.4), Vector3(0.0, 2.6, 0.0),
+			Vector3(-3.0, 1.7, 7.6), Vector3(0.0, 2.7, 0.0), 16.0)
+	if not await _say("\"I built you to look after this clock, little one.\"", 3.4): return
+	if not await _say("\"Then I broke it, so the last night would never come.\"", 3.6): return
+	if not await _say("\"But the night has passed. You carried the morning all the way up here.\"", 4.0): return
+	if not await _say("\"Come. Let's watch it together.\"", 3.0): return
+	# Tick hops, pleased.
+	Sfx.play("jump", -6.0)
+	var hop := create_tween()
+	hop.tween_property(tick, "position:y", tick.position.y + 0.45, 0.16).set_ease(Tween.EASE_OUT)
+	hop.tween_property(tick, "position:y", tick.position.y, 0.16).set_ease(Tween.EASE_IN)
+	if not await _wait(0.8): return
+
+	# 3. They walk to the edge of the face, towards the sun. Tick goes round
+	#    the hub on the left (the stopped hands lie on the right); the Keeper
+	#    steps down off the hub and glides beside him.
+	_cut(Vector3(0.6, 4.2, 12.5), Vector3(0.0, 1.2, -8.0))
+	_dolly(Vector3(0.6, 4.2, 12.5), Vector3(0.0, 1.2, -8.0),
+			Vector3(0.0, 2.6, 2.8), Vector3(0.0, 3.6, -30.0), 6.5)
+	_walk(tick, [Vector3(-2.6, 0.05, 0.4), Vector3(-1.0, 0.05, -7.2)], [1.4, 2.8])
+	var glide := create_tween()
+	glide.tween_interval(0.5)
+	glide.tween_property(keeper, "rotation:y", atan2(1.0, -7.0), 0.8).set_trans(Tween.TRANS_SINE)
+	glide.tween_property(keeper, "position", Vector3(1.0, 0.0, -6.8), 3.4).set_trans(Tween.TRANS_SINE)
+	glide.tween_property(keeper, "rotation:y", PI, 0.8).set_trans(Tween.TRANS_SINE)
+	if not await _wait(5.0): return
+
+	# 4. Side by side at the edge, facing the sunrise.
+	for k in 4:
+		get_tree().create_timer(0.3 + k * 0.25).timeout.connect(Sfx.play.bind("chime", -10.0))
+	if not await _wait(1.6): return
+	if not await _say("\"Good morning, Tick.\"", 2.6): return
+
+	# 5. The camera swings out to their right and slowly backs away: the two of
+	#    them stand in the left part of the picture, looking at the sun, and
+	#    the credits roll up the right part (see _build_credits).
+	var from := Vector3(3.0, 2.4, 2.6)
+	var look := Vector3(6.0, 3.2, -30.0)
+	_dolly(Vector3(0.0, 2.6, 2.8), Vector3(0.0, 3.6, -30.0), from, look, 3.0)
+	if not await _wait(3.0): return
+	_dolly(from, look, from + Vector3(1.2, 0.8, 3.0), look, 40.0)
+	for k in 4:
+		get_tree().create_timer(0.4 + k * 0.25).timeout.connect(Sfx.play.bind("chime", -10.0))
+	await _show_the_end(3.2)
+	if _done: return
+	_roll_speed = ROLL_SPEED
+	await _true_ending()
+
+
+## Walk a model through some points (taking `times[i]` seconds to reach point
+## i), turned the way it goes, bobbing a little at each step. The models have
+## no walk animation, so the bob is what makes it read as walking.
+func _walk(who: Node3D, points: Array, times: Array) -> void:
+	var path := create_tween()
+	var from := who.position
+	var total := 0.0
+	for i in points.size():
+		var to: Vector3 = points[i]
+		var d := to - from
+		# (The node looks along -Z, so it turns by atan2(-x, -z).)
+		path.tween_property(who, "rotation:y", atan2(-d.x, -d.z), 0.2)
+		path.tween_property(who, "position", to, times[i])
+		from = to
+		total += times[i] + 0.2
+	var model := who.get_child(0) as Node3D
+	var steps := int(total / 0.3)
+	var bob := create_tween().set_loops(steps)
+	bob.tween_property(model, "position:y", 0.08, 0.15).set_ease(Tween.EASE_OUT)
+	bob.tween_property(model, "position:y", 0.0, 0.15).set_ease(Tween.EASE_IN)
+	bob.loop_finished.connect(func(_l: int) -> void: Sfx.play("land", -18.0, 0.0))
+
+
+## Hand the boss the clock top's sky and sun, and set them at sunrise (the
+## way its own fight ended: KeeperOfDawn._apply_day(1)). Its gold is gone,
+## its keys are wound, its hands are still.
+func _morning_on_the_clock() -> void:
+	var we := _top.get_node("WorldEnvironment") as WorldEnvironment
+	var sun := _top.get_node("Sun") as DirectionalLight3D
+	_boss._env = we.environment
+	for k: String in KeeperOfDawn.SKY:
+		_boss._night[k] = _boss._env.sky.sky_material.get(k)
+	_boss._night["ambient"] = _boss._env.ambient_light_color
+	_boss._night["fog"] = _boss._env.fog_light_color
+	_boss._sun = sun
+	_boss._sun_night = [sun.light_color, sun.light_energy, sun.rotation.x]
+	_boss._apply_day(1.0)
 
 
 ## The real end: the credits roll all the way to "Thank you for playing", and
@@ -388,27 +509,25 @@ func _build_clock() -> void:
 	if anim:
 		anim.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 		anim.play("Idle")
-	if fake:
-		_keeper.position = CLOCK_AT + Vector3(0, CLOCK_HEIGHT, 0)
-		_keeper.rotation.y = atan2(-CLOCK_AT.x, -CLOCK_AT.z)    # facing the arena
-		_keeper_gold = ShaderMaterial.new()
-		_keeper_gold.shader = GLOW_SHADER
-		var mesh := _keeper.find_child("KeeperMesh", true, false) as MeshInstance3D
-		if mesh:
-			mesh.material_overlay = _keeper_gold
-		var light := OmniLight3D.new()
-		light.light_color = GOLD
-		light.light_energy = 4.0
-		light.omni_range = 12.0
-		light.position.y = 3.0
-		_keeper.add_child(light)
-		_keeper.visible = false
+	_keeper.position = CLOCK_AT + Vector3(0, CLOCK_HEIGHT, 0)
+	_keeper.rotation.y = atan2(-CLOCK_AT.x, -CLOCK_AT.z)    # facing the arena
+	_keeper_gold = ShaderMaterial.new()
+	_keeper_gold.shader = GLOW_SHADER
+	var mesh := _keeper.find_child("KeeperMesh", true, false) as MeshInstance3D
+	if mesh:
+		mesh.material_overlay = _keeper_gold
+	var light := OmniLight3D.new()
+	light.light_color = GOLD
+	light.light_energy = 4.0
+	light.omni_range = 12.0
+	light.position.y = 3.0
+	_keeper.add_child(light)
+	_keeper.visible = false
 	add_child(_keeper)
 
 
 ## Tick, at the edge of the arena, looking at the sun. (Just his model, not the
-## player: nothing here is played.) In the true ending the Keeper stands next
-## to him, no longer gold.
+## player: nothing here is played.)
 func _build_tick() -> void:
 	_tick = Node3D.new()
 	_tick.name = "Tick"
@@ -419,9 +538,47 @@ func _build_tick() -> void:
 	var at := Vector3(0.0, 0.0, -7.5)
 	_tick.position = at
 	_tick.rotation.y = atan2(-_sun_dir.x, -_sun_dir.z)
-	if not fake:
-		_keeper.position = at + Vector3(1.8, 0.0, 0.4)
-		_keeper.rotation.y = atan2(_sun_dir.x, _sun_dir.z)    # the model looks along +Z
+
+
+## The top of the Great Clock, for the true ending's first scene: the Keeper
+## level's floor, sun, sky and Scenery (like _build_arena does for the Echo),
+## and the real KeeperOfDawn boss on it. With no player in the scene the boss
+## never starts its fight (its _physics_process waits for one), so it's just
+## its clock face, hub, keys and hands, which we set as the fight left them.
+func _build_top() -> void:
+	_top = Node3D.new()
+	_top.name = "ClockTop"
+	var level: Node = load(GameState.LEVELS[KEEPER_LEVEL].path).instantiate()
+	for part in ["Geometry", "Sun", "Scenery"]:
+		_top.add_child(level.get_node(part).duplicate())
+	var we := WorldEnvironment.new()
+	we.name = "WorldEnvironment"
+	we.environment = (level.get_node("WorldEnvironment") as WorldEnvironment).environment.duplicate(true)
+	_top.add_child(we)
+	level.free()
+	_boss = KEEPER_BOSS.instantiate() as KeeperOfDawn
+	_boss.hits = 2                   # the last phase: both hands are on the face
+	_top.add_child(_boss)            # (its _ready builds everything)
+	add_child(_top)
+	# As the fight left it: every key wound, no gold, the hands still, on the
+	# right of the face (out of the way of the walk to the edge).
+	_boss.is_defeated = true
+	for key in _boss.keys:
+		key.lock()
+	if _boss._mesh:
+		_boss._mesh.material_overlay = null
+	_boss._halo.light_energy = 0.0
+	for i in _boss.hands.size():
+		_boss.hands[i].rotation.y = -1.9 + i * 0.7
+	# Tick, where the fight's last shot put him: in front of the hub, a little
+	# to the left, facing the Keeper.
+	_top_tick = Node3D.new()
+	var model := TICK.instantiate() as Node3D
+	model.rotation.y = PI
+	_top_tick.add_child(model)
+	_top_tick.position = Vector3(-1.2, 0.05, 3.6)
+	_top_tick.rotation.y = atan2(-1.2, 3.6)      # looking back at the hub
+	_top.add_child(_top_tick)
 
 
 ## A thin beam of gold light between two points.
@@ -479,8 +636,13 @@ func _build_credits() -> void:
 	_roll.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_roll.anchor_left = 0.5
 	_roll.anchor_right = 0.5
-	_roll.offset_left = -360
-	_roll.offset_right = 360
+	if not fake:
+		# Up the right part of the screen, beside Tick and the Keeper.
+		_roll.anchor_left = 0.68
+		_roll.anchor_right = 0.68
+	var half := 360 if fake else 300
+	_roll.offset_left = -half
+	_roll.offset_right = half
 	_roll.position.y = get_viewport().get_visible_rect().size.y
 	root.add_child(_roll)
 	for row: Array in CREDITS:

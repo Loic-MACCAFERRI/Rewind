@@ -237,8 +237,12 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
    - Each key wound makes the hands jump an hour forward, and the sky a little lighter.
    - The end: the hands stop. The Keeper's gold fades (it lets its hour go back into
      time), the hands tick forward, one tick at a time, and it turns to watch the sun
-     come up. **The true ending**: the same dawn as the fake one, Tick and the Keeper
-     side by side, and this time the credits roll to the end.
+     come up. **The true ending**: first, still on the clock top, the Keeper turns to
+     Tick: "I built you to look after this clock, little one. Then I broke it, so the
+     last night would never come. But the night has passed. You carried the morning
+     all the way up here. Come. Let's watch it together." They walk to the edge of the
+     face, and it says "Good morning, Tick." "The End" comes up over the two of them,
+     side by side in the sunrise, and this time the credits roll to the end.
 
 ### What the ending could say
 Tick has been **undoing his mistakes** all game. The Echo is made of those mistakes;

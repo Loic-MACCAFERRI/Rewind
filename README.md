@@ -1227,8 +1227,11 @@ isn't spoiled.
    - **`pull_back(frames)`** plays the rewind exactly like holding the key (same
      `is_rewinding`, same signals, same `_step_back`), so the screen effect, the sound
      and every object follow it for free. It costs no meter.
-   - **The true ending** follows the first time you finish it: the same dawn, Tick and
-     the Keeper side by side, and the credits roll all the way to the end.
+   - **The true ending** follows the first time you finish it. It opens on the clock
+     top where the fight ended: `ending.gd` copies the level's set and builds the real
+     `KeeperOfDawn` on it, at rest (with no player in the scene its fight never
+     starts). The Keeper talks to Tick and they walk to the edge together. "The End"
+     comes up there, and the credits roll beside them all the way to the end.
    - **`dawn_test` plays the whole fight** with key presses only, and checks the forced
      rewind, the keys, both endings and the hidden world.
 
