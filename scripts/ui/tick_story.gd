@@ -128,7 +128,7 @@ func _run() -> void:
 	var clock := _clock_position()
 	_dolly(_cam_xf.origin, _spot + Vector3.UP * 0.7, _at(0.9, 0.5, -2.4), clock, 6.0)
 	if not await _wait(1.0): return
-	if not await _say("Up there, the Keepers have sealed their hours away in gold, where time can't touch them.", 5.0): return
+	if not await _say("Up there, the Keepers had sealed their hours away in gold, where time couldn't touch them.", 5.0): return
 	if not await _say("The Keeper of Dawn was never seen again.", 3.0): return
 	if not await _say("Someone has to climb back up, mend the Great Clock, and find out who broke it.", 5.0): return
 	if not await _say("Tick was built to keep the clock wound. So off he went.", 3.6): return

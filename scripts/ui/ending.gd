@@ -243,9 +243,9 @@ func _on_the_clock() -> void:
 	# 2. Over Tick's shoulder, looking up at it. It tells him what it did.
 	_dolly(Vector3(-3.4, 1.8, 8.4), Vector3(0.0, 2.6, 0.0),
 			Vector3(-3.0, 1.7, 7.6), Vector3(0.0, 2.7, 0.0), 16.0)
-	if not await _say("\"I built you to look after this clock, little one.\"", 3.4): return
-	if not await _say("\"Then I broke it, so the last night would never come.\"", 3.6): return
-	if not await _say("\"But the night has passed. You carried the morning all the way up here.\"", 4.0): return
+	if not await _say("\"I built you to keep this clock wound, little one.\"", 3.4): return
+	if not await _say("\"When it began to run down, I was afraid of the last night. So I turned it back.\"", 4.4): return
+	if not await _say("\"But a clock that runs down only needs winding. And you wound it, all the way up here.\"", 4.6): return
 	if not await _say("\"Come. Let's watch it together.\"", 3.0): return
 	# Tick hops, pleased.
 	Sfx.play("jump", -6.0)

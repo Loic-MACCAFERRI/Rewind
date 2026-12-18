@@ -560,8 +560,8 @@ msgstr "Et partout dans le monde, les aiguilles de la Grande Horloge ont tourné
 msgid "The Great Clock broke. The day shattered into pieces, and the hours drifted apart."
 msgstr "La Grande Horloge s'est brisée. Le jour a volé en éclats, et les heures se sont éloignées les unes des autres."
 
-msgid "The last night never came. But noon never came either."
-msgstr "La dernière nuit n'est jamais venue. Mais midi non plus."
+msgid "The last night never came. But now, no hour could follow another."
+msgstr "La dernière nuit n'est jamais venue. Mais plus aucune heure ne pouvait en suivre une autre."
 
 msgid "Deep in the gorge, below the tower, something small was still ticking."
 msgstr "Au fond de la gorge, sous la tour, quelque chose de petit faisait encore tic-tac."
@@ -593,8 +593,8 @@ msgstr "Un éclat du ressort de la Grande Horloge l'avait frappé, et s'était l
 msgid "Three seconds isn't much. But it's enough to undo a mistake."
 msgstr "Trois secondes, ce n'est pas grand-chose. Mais c'est assez pour effacer une erreur."
 
-msgid "Up there, the Keepers have sealed their hours away in gold, where time can't touch them."
-msgstr "Là-haut, les Gardiens ont scellé leurs heures dans l'or, là où le temps ne peut pas les atteindre."
+msgid "Up there, the Keepers had sealed their hours away in gold, where time couldn't touch them."
+msgstr "Là-haut, les Gardiens avaient scellé leurs heures dans l'or, là où le temps ne pouvait pas les atteindre."
 
 msgid "The Keeper of Dawn was never seen again."
 msgstr "On n'a jamais revu le Gardien de l'Aube."
@@ -1610,8 +1610,8 @@ msgstr "La lanterne du Gardien est éteinte. La sortie est ouverte"
 msgid "At the end of the basalt valley, the path ended in a walled courtyard under the moon."
 msgstr "Au bout de la vallée de basalte, le chemin s'arrêtait dans une cour fermée, sous la lune."
 
-msgid "In its middle stood the Night Warden: keeper of the night, of the moon and of sleep."
-msgstr "Au milieu se dressait le Gardien de la Nuit : gardien de la nuit, de la lune et du sommeil."
+msgid "In its middle stood the Night Warden: the Keeper of the Night, of the moon and of sleep."
+msgstr "Au milieu se dressait le Gardien de la Nuit : celui des Gardiens qui veillait sur la nuit, la lune et le sommeil."
 
 msgid "It was the one that sent out the patrols."
 msgstr "C'était lui qui envoyait les patrouilles."
@@ -1863,14 +1863,14 @@ msgid "The End"
 msgstr "Fin"
 
 # The true ending, on top of the Great Clock (scripts/ui/ending.gd)
-msgid "\"I built you to look after this clock, little one.\""
-msgstr "« Je t'ai construit pour veiller sur cette horloge, mon petit. »"
+msgid "\"I built you to keep this clock wound, little one.\""
+msgstr "« Je t'ai construit pour garder cette horloge remontée, petit. »"
 
-msgid "\"Then I broke it, so the last night would never come.\""
-msgstr "« Puis je l'ai brisée, pour que la dernière nuit n'arrive jamais. »"
+msgid "\"When it began to run down, I was afraid of the last night. So I turned it back.\""
+msgstr "« Quand elle a commencé à ralentir, j'ai eu peur de la dernière nuit. Alors je l'ai fait tourner à l'envers. »"
 
-msgid "\"But the night has passed. You carried the morning all the way up here.\""
-msgstr "« Mais la nuit est passée. Tu as porté le matin jusqu'ici. »"
+msgid "\"But a clock that runs down only needs winding. And you wound it, all the way up here.\""
+msgstr "« Mais une horloge qui ralentit n'a besoin que d'être remontée. Et tu l'as remontée, jusqu'ici. »"
 
 msgid "\"Come. Let's watch it together.\""
 msgstr "« Viens. Regardons-le ensemble. »"
@@ -1930,8 +1930,8 @@ msgstr "Pleine de la lumière du couchant, la lanterne du Gardien s'est éteinte
 msgid "Behind it, Tick could hear something: gears, turning."
 msgstr "Derrière, Tick entendait quelque chose : des engrenages qui tournaient."
 
-msgid "The hour gate carried him inside the Great Clock itself, where the hours are made."
-msgstr "La porte des heures l'a emmené à l'intérieur même de la Grande Horloge, là où l'on fabrique les heures."
+msgid "The hour gate carried him back into the Great Clock, deep in its works, where the hours were made."
+msgstr "La porte des heures l'a ramené dans la Grande Horloge, tout au fond de ses rouages, là où l'on fabriquait les heures."
 
 msgid "Belts, sweepers, molten metal: the machine was still running."
 msgstr "Tapis, balayeurs, métal en fusion : la machine tournait encore."
@@ -1981,8 +1981,8 @@ msgstr "Et derrière lui, tout doucement, quelque chose faisait un pas en même 
 msgid "At the end of the canyon, on the face of a giant sundial, stood the Sundial Sentinel."
 msgstr "Au bout du canyon, sur la face d'un immense cadran solaire, se dressait la Sentinelle du Cadran."
 
-msgid "It was the sundial's gnomon. It held the sun at noon, so its hour would never end."
-msgstr "C'était le gnomon du cadran. Elle retenait le soleil à midi, pour que son heure ne finisse jamais."
+msgid "It was the Keeper of Noon, the sundial's gnomon. It held the sun high, so its hour would never end."
+msgstr "C'était la Gardienne de Midi, le gnomon du cadran. Elle retenait le soleil au zénith, pour que son heure ne finisse jamais."
 
 msgid "Its shadow swept the dial like the hand of a clock."
 msgstr "Son ombre balayait le cadran comme l'aiguille d'une horloge."

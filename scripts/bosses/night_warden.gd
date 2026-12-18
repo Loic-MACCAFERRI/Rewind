@@ -1,6 +1,6 @@
 class_name NightWarden
 extends Node3D
-## THE NIGHT WARDEN, World 3's boss: the keeper of the night. It stands in the
+## THE NIGHT WARDEN, World 3's boss: the Keeper of the Night. It stands in the
 ## middle of a round courtyard, and its head is a lantern of moonlight that
 ## sweeps a beam round and round, like a lighthouse. It sees only what its
 ## light touches (LORE.md: "it can see you only under the moon").

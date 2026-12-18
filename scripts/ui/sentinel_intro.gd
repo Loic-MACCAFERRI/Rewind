@@ -45,7 +45,7 @@ func _run() -> void:
 
 	# 2. Up the column to its eye, and the sun overhead.
 	_dolly(centre + Vector3(6.0, 2.5, 7.0), eye, centre + Vector3(4.0, 5.0, 5.5), eye + Vector3(0, 6, 0), 9.0)
-	if not await _say("It was the sundial's gnomon. It held the sun at noon, so its hour would never end.", 5.2): return
+	if not await _say("It was the Keeper of Noon, the sundial's gnomon. It held the sun high, so its hour would never end.", 5.2): return
 
 	# 3. High over the dial: the shadow, like a clock hand.
 	_dolly(centre + Vector3(-10, 20, 12), centre, centre + Vector3(-14, 17, 6), centre, 9.0)

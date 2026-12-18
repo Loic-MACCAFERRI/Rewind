@@ -46,7 +46,7 @@ func _run() -> void:
 
 	# 2. The Warden, close, from below.
 	_dolly(centre + Vector3(5.0, 2.0, 6.0), lantern, centre + Vector3(3.5, 3.0, 4.5), lantern + Vector3(0, 0.5, 0), 9.0)
-	if not await _say("In its middle stood the Night Warden: keeper of the night, of the moon and of sleep.", 4.8): return
+	if not await _say("In its middle stood the Night Warden: the Keeper of the Night, of the moon and of sleep.", 4.8): return
 	if not await _say("It was the one that sent out the patrols.", 3.2): return
 
 	# 3. High over the courtyard, the beam sweeping the flagstones.

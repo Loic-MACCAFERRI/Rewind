@@ -135,7 +135,7 @@ func _run() -> void:
 	_fade(_screen.white, 0.0, 1.6)
 	if not await _wait(1.2): return
 	if not await _say("The Great Clock broke. The day shattered into pieces, and the hours drifted apart.", 5.5): return
-	if not await _say("The last night never came. But noon never came either.", 3.8): return
+	if not await _say("The last night never came. But now, no hour could follow another.", 3.8): return
 	if not await _say("Deep in the gorge, below the tower, something small was still ticking.", 5.0): return
 	await _fade(_screen.black, 1.0, 0.7)
 	_finish()

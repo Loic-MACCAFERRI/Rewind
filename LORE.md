@@ -87,8 +87,8 @@ The world runs on **one great clock**, and each **hour of the day** is a land wi
 someone turned it backwards until it broke (secretly the Keeper of Dawn, to stop the
 end; see "The break" below): the day **shattered into pieces** that drifted apart (the
 floating islands of the map). The Keepers **made their hours gold**, which is to say
-outside of time, and stopped answering to the clock. Since then the hours no longer follow one another: dawn never becomes
-noon. **Tick**, a little maintenance robot built to keep the clock wound, wakes up at
+outside of time, and stopped answering to the clock. Since then the hours no longer follow one another: each piece of
+the day is stuck in its own hour. **Tick**, a little maintenance robot built to keep the clock wound, wakes up at
 the bottom of the gorge with a **three-second spring** in his chest. He sets off to
 wind the day back together, one hour at a time.
 
@@ -117,8 +117,8 @@ wind the day back together, one hour at a time.
   the blue glow in his chest and the hands of the little clock on it, which is to say
   his rewind meter. His pieces flew back together, the same way they do every time
   you rewind after a fall.
-- **His goal**, as the narrator puts it: the Keepers have sealed their hours away in
-  gold, where time can't touch them. The Keeper of Dawn was never seen again. Someone
+- **His goal**, as the narrator puts it: the Keepers had sealed their hours away in
+  gold, where time couldn't touch them. The Keeper of Dawn was never seen again. Someone
   has to climb back up, mend the Great Clock, and **find out who broke it**. Tick was
   built to keep the clock wound, so off he goes.
 
@@ -130,8 +130,8 @@ The player doesn't learn this until the end. The cutscenes only show a silhouett
   coming. It turned the whole clock backwards until the big gear snapped (that's why
   the clock runs backwards in the opening, inside and on the tower). Then the Keepers
   sealed their hours in gold, out of time, to hold the world still. The Keeper of Dawn
-  **saved everyone by freezing them**: "The last night never came. But noon never came
-  either."
+  **saved everyone by freezing them**: "The last night never came. But now, no hour
+  could follow another."
 - **It vanished.** Tick thinks his maker was lost in the blast.
 - **The final boss is the Keeper of Dawn**, after the Echo. Tick reaches the top of
   the Great Clock and finds his maker, who begs him to stop: mending the clock restarts
@@ -255,11 +255,32 @@ the next piece of the day. The arrivals say:
    - The end: the hands stop. The Keeper's gold fades (it lets its hour go back into
      time), the hands tick forward, one tick at a time, and it turns to watch the sun
      come up. **The true ending**: first, still on the clock top, the Keeper turns to
-     Tick: "I built you to look after this clock, little one. Then I broke it, so the
-     last night would never come. But the night has passed. You carried the morning
-     all the way up here. Come. Let's watch it together." They walk to the edge of the
+     Tick: "I built you to keep this clock wound, little one. When it began to run
+     down, I was afraid of the last night. So I turned it back. But a clock that runs
+     down only needs winding. And you wound it, all the way up here. Come. Let's watch it together." They walk to the edge of the
      face, and it says "Good morning, Tick." "The End" comes up over the two of them,
      side by side in the sunrise, and this time the credits roll to the end.
+
+### Keeping the story straight (decided)
+A few threads run through every cutscene; new lines should keep to them.
+- **The Keepers** are the keepers of the hours. Two of the bosses are Keepers: the
+  Sundial Sentinel is the **Keeper of Noon**, the Night Warden the **Keeper of the
+  Night**. The Keeper of Dawn is the third, waiting at the top. The other bosses are
+  parts of the clock (the Regulator is its pendulum, the Foreman its smith), the sky
+  (the Stormcaller) or Tick himself (the Echo). Every boss is gold, out of time.
+- **Why they cling to their hours:** fear of the last night. The Sentinel holds the
+  sun high, the Warden keeps everyone asleep, the Stormcaller won't let a shard fall,
+  and the Keeper of Dawn turned the whole clock back.
+- **The winding.** The clock was *winding down*; Tick was built *to keep it wound*;
+  he carries a wind-up key on his back; the final fight is winding three keys. So the
+  answer was never to turn the clock back: it only needed winding, which is Tick's job.
+  That's what the Keeper admits in the true ending.
+- **Where Tick goes:** the three surviving hours (dawn, noon, night), then back into
+  the Great Clock's works (he had only been in its ruined foot, in World 1), up above
+  the clouds where the shards drift, into the moment of the break (the eclipse), and
+  out on top of the clock. The hour gates (the exit rings) carry him from one piece to
+  the next, so the hours in between (morning, evening) are simply skipped: they were
+  lost when the day shattered.
 
 ### What the ending could say
 Tick has been **undoing his mistakes** all game. The Echo is made of those mistakes;
@@ -281,8 +302,8 @@ forward now, **and that's fine**.
   Decided: Tick doesn't beat his maker, he winds the clock forward until it lets go
   (see World 7 above).
 - **Is the great clock a machine, a living thing, or a god?**
-- **Are the Keepers villains, or victims** who were afraid of losing their hour?
-  The Stormcaller twist works best if at least one of them is sympathetic.
+- ~~Are the Keepers villains, or victims?~~ Decided: frightened, not cruel. They
+  hold on to their hours out of fear of the last night (see "Keeping the story straight").
 - **Does Tick speak?** A silent hero fits how he behaves now (body language: dusting
   himself off, coming apart).
 - ~~The ruined tower in World 1~~ Decided by the opening: it was ruined *by* the break
