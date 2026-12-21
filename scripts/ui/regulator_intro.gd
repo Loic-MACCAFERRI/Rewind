@@ -58,7 +58,7 @@ func _run() -> void:
 	# 3. The whole pendulum, from the front.
 	_dolly(centre + Vector3(0, 7, 21), centre + Vector3(0, 13, 0), centre + Vector3(0, 5, 17), centre + Vector3(0, 10, 0), 10.0)
 	if not await _say("When the clock broke, it lost the count. Ever since, it had beaten out one hour, over and over: dawn, and only dawn.", 6.0): return
-	if not await _say("As long as it swung, the morning could never come.", 3.4): return
+	if not await _say("Dawn had no Keeper left to turn it. As long as it swung, the morning could never come.", 5.2): return
 
 	# 4. Low by the floor, as the gold bob sweeps past.
 	_dolly(centre + Vector3(-6, 1.3, 7), centre + Vector3(0, 3, 0), centre + Vector3(-4.5, 1.6, 6), centre + Vector3(0, 3.5, 0), 6.0)

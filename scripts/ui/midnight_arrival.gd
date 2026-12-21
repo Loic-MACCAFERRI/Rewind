@@ -20,7 +20,7 @@ func _lines() -> Dictionary:
 	return {
 		"sky": [["Beaten by its own shadow, the Sentinel let go of the sun.", 4.0],
 			["At last, the sun went down, and its last light ran away down the canyon.", 4.8]],
-		"gate": [["The hour gate carried Tick on, into the night that followed: Midnight.", 4.6]],
+		"gate": [["The hour gate carried Tick on, into the night: Midnight.", 4.6]],
 		"land": [["Here, the moon hadn't moved since the clock broke.", 3.6],
 			["The whole land lay asleep, and nothing woke up.", 3.6]],
 		"far": [["But something was awake. Out in the dark, it was keeping watch.", 4.4]],

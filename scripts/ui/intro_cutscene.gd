@@ -8,12 +8,15 @@ extends Node3D
 ##   1. Inside the Great Clock: a glowing clock face seen from behind, a wall of
 ##      meshing gears, and a Keeper turning a crank. The narrator says what the
 ##      Great Clock is and what it's for.
-##   2. "One day": the clock was winding down to the last night. A figure at
-##      the crank (a black silhouette: we mustn't know who) turns the whole
-##      clock backwards, faster and faster, everything shakes, and the big gear
-##      snaps. (It was the Keeper of Dawn, the final boss: see LORE.md.)
+##   2. "Someone turned the gears back": the big gear turns the wrong way,
+##      faster and faster, everything shakes, and it snaps. We never see who,
+##      and the narrator only hints at why ("the nights had been growing
+##      longer"): both are the game's mystery. (It was the Keeper of Dawn, the
+##      final boss, and KeeperIntro gives the reason: see LORE.md.)
 ##   3. Outside: the clock tower above the World 1 gorge. Its hands spin
-##      backwards, faster and faster, until the clock blows apart.
+##      backwards, faster and faster, while the sky goes dark red and a black
+##      sun opens behind it: noon and midnight at once. Then the clock blows
+##      apart. (That moment, held still ever since, IS World 6, Eclipse.)
 ##   4. Half a second of white.
 ##   5. The tower as you'll know it: a ruin, smoking. The camera ends exactly
 ##      where level 1-1's camera starts, so the game picks up from that view.
@@ -38,6 +41,10 @@ var _hall: ClockHall               ## inside the Great Clock (shared with TickSt
 var _outside: Node3D              ## the World 1 gorge, with the clock tower
 var _scenery: Scenery
 var _outside_env: Environment
+var _outside_sun: DirectionalLight3D
+var _black_sun: Node3D            ## the eclipse that opens as the clock breaks
+var _from := {}                   ## First Light's look, and the eclipse's (see _darken)
+var _to := {}
 var _start_view := Transform3D()  ## where level 1-1's camera starts (see _level_start_view)
 
 # --- Camera and screen ---
@@ -86,15 +93,17 @@ func _run() -> void:
 	if not await _say("Each hour of the day has a Keeper, who turns its gears. One turn at a time. Never faster.", 5.5): return
 
 	# 2. One day: someone turns the clock backwards, faster and faster, until
-	#    the big gear snaps. We mustn't know who: the figure goes dark (a
-	#    silhouette, ClockHall.shadow), and the whole clock turns backwards.
-	_dolly(Vector3(11.0, 3.4, 2.2), Vector3(4.5, 2.6, -4.5),
-			Vector3(9.0, 3.0, 0.2), Vector3(4.0, 2.8, -4.5), 11.0)
+	#    the big gear snaps. We mustn't know who, so there's nobody in the
+	#    picture: only the gear, turning the wrong way. (The Keeper and the
+	#    crank's handle are taken away: a handle turning by itself looks odd.)
+	_hall.keeper.visible = false
+	_hall._handle.visible = false
+	_dolly(Vector3(-4.2, 3.0, 2.6), Vector3(-0.8, 4.4, -5.0),
+			Vector3(-2.2, 3.0, 0.4), Vector3(-0.2, 4.1, -5.0), 8.5)
 	_hall.reverse = true
-	create_tween().tween_property(_hall, "shadow", 1.0, 1.2)
 	var t := create_tween()
-	t.tween_property(self, "_frenzy", 1.0, 10.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	if not await _say("But the Great Clock was winding down. One day the last night would fall, and no dawn would come after it.", 6.0): return
+	t.tween_property(self, "_frenzy", 1.0, 8.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if not await _say("Lately, the nights had been growing longer.", 3.6): return
 	if not await _say("Someone turned the gears back...", 2.4): return
 	if not await _say("...and back...", 1.8): return
 	if not await _wait(0.6): return
@@ -113,6 +122,12 @@ func _run() -> void:
 	_fade(_screen.black, 0.0, 0.6)
 	if not await _say("And all across the world, the hands of the Great Clock spun backwards.", 5.0): return
 	_dolly(clock + Vector3(-12.0, -5.0, 36.0), clock, clock + Vector3(-5.0, -2.0, 17.0), clock, 5.5)
+	# The sky goes with it: dawn turns into the eclipse, and a black sun opens
+	# beside the tower.
+	create_tween().tween_method(_darken, 0.0, 1.0, 4.0).set_trans(Tween.TRANS_SINE)
+	_black_sun.visible = true
+	create_tween().tween_property(_black_sun, "scale", Vector3.ONE, 3.6) \
+			.from(Vector3.ONE * 0.01).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	var race := create_tween()
 	race.tween_property(self, "_frenzy", 1.0, 5.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	if not await _wait(5.5): return
@@ -135,7 +150,7 @@ func _run() -> void:
 	_fade(_screen.white, 0.0, 1.6)
 	if not await _wait(1.2): return
 	if not await _say("The Great Clock broke. The day shattered into pieces, and the hours drifted apart.", 5.5): return
-	if not await _say("The last night never came. But now, no hour could follow another.", 3.8): return
+	if not await _say("Since then, no hour has followed another.", 3.8): return
 	if not await _say("Deep in the gorge, below the tower, something small was still ticking.", 5.0): return
 	await _fade(_screen.black, 1.0, 0.7)
 	_finish()
@@ -275,7 +290,8 @@ func _show_outside(intact: bool) -> void:
 	_outside.name = "Gorge"
 	var level: Node = load(GameState.LEVELS[FIRST_LEVEL].path).instantiate()
 	_outside.add_child(level.get_node("Geometry").duplicate())
-	_outside.add_child(level.get_node("Sun").duplicate())
+	_outside_sun = level.get_node("Sun").duplicate() as DirectionalLight3D
+	_outside.add_child(_outside_sun)
 	var marks := Node3D.new()
 	marks.name = "Objects"
 	for o in level.get_node("Objects").get_children():
@@ -292,10 +308,42 @@ func _show_outside(intact: bool) -> void:
 	_scenery.tower_intact = intact
 	_outside.add_child(_scenery)              # last, like in a level: it reads the others
 	_start_view = _level_start_view(level.get_node("Player") as Node3D)
-	_outside_env = (level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	# (A copy: _darken changes it, and the file belongs to the levels too.)
+	_outside_env = (level.get_node("WorldEnvironment") as WorldEnvironment).environment.duplicate(true)
 	level.free()                               # never added to the tree: free it by hand
 	add_child(_outside)
 	_env.environment = _outside_env
+	if intact:
+		_from = WorldArrival.look_of(_outside_env, {"sun": _outside_sun.light_color, "energy": _outside_sun.light_energy})
+		var eclipse: Dictionary = MapWorld.THEMES[5]
+		_to = WorldArrival.look_of(load(eclipse.env), eclipse)
+		_build_black_sun()
+
+
+## The sky between First Light's own (0) and World 6's eclipse (1).
+func _darken(f: float) -> void:
+	WorldArrival.blend_look(_outside_env, _outside_sun, _from, _to, f)
+
+
+## World 6's own eclipse, borrowed from Scenery, hung behind the tower and to
+## its right as the last shot sees it. It hangs on a node of its own, so it can
+## open from nothing (by its scale).
+func _build_black_sun() -> void:
+	var clock := _clock_position()
+	var eye := clock + Vector3(-7.0, -3.0, 24.0)          # about where that shot looks from
+	var to_clock := (clock - eye).normalized()
+	_scenery._sky_dir = to_clock.rotated(Vector3.UP, deg_to_rad(-27.0)).rotated(Vector3.RIGHT, deg_to_rad(15.0))
+	var before := _scenery.get_children()
+	var st := _scenery._surface()
+	_scenery._eclipse(st, eye)
+	_scenery._add("BlackSun", st, _scenery._material(true))
+	_black_sun = Node3D.new()
+	_black_sun.position = eye + _scenery._sky_dir * 330.0
+	_scenery.add_child(_black_sun)
+	for n in _scenery.get_children():
+		if n != _black_sun and not before.has(n):
+			n.reparent(_black_sun)
+	_black_sun.visible = false
 
 
 ## Where the game's camera will be when level 1-1 starts: behind and above

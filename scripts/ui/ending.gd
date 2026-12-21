@@ -14,9 +14,11 @@ extends Node3D
 ##
 ## "true": after the Keeper of Dawn. It opens where the fight ended, on top of
 ##   the Great Clock (copied from levels/level_37.tscn, with the real Keeper
-##   boss built on it, at rest). The Keeper, no longer gold, turns to Tick and
-##   tells him what it did, and the two of them walk to the edge of the clock
-##   face to watch the sunrise. "The End" comes up there, and the credits roll
+##   boss built on it, at rest), its hands ticking forward again. A montage
+##   shows the world starting up with it (ClockRestarts). Then the Keeper, no
+##   longer gold, turns to Tick and tells him what it did. Tick offers it the
+##   splinter of spring in his chest; it gives it back. The two of them walk to
+##   the edge of the clock face to watch the sunrise. "The End" comes up there, and the credits roll
 ##   beside the two of them all the way to "Thank you for playing". Then the
 ##   map. (It all stays on the clock: cutting to somewhere else for the
 ##   credits made the ending feel like a missing page.)
@@ -26,8 +28,11 @@ extends Node3D
 ## levels/level_36.tscn, the clock top from levels/level_37.tscn, each with its
 ## Scenery seed. The distant Great Clock and the credits are built here, in code.
 ##
-## Esc or Enter skips (straight to what comes next). Each ending plays once
-## per save (GameState.ending_after).
+## Esc or Enter skips (straight to what comes next). In the fake ending the
+## first press only jumps to the moment the credits jam: someone who believes
+## they're real is the likeliest to press it, and would miss the whole twist. A
+## second press goes to the fight. Each ending plays once per save
+## (GameState.ending_after).
 
 const ECHO_LEVEL := 35
 const KEEPER_LEVEL := 36
@@ -38,6 +43,7 @@ const GLOW_SHADER := preload("res://shaders/immune_glow.gdshader")
 const POSTFX_SHADER := preload("res://shaders/rewind_postfx.gdshader")
 const GOLD := Color(1.0, 0.78, 0.3)
 const ROLL_SPEED := 46.0          ## pixels per second, while the credits roll up
+const CREDITS_TIME := 13.0        ## how long the fake credits roll before they jam
 ## Where the Great Clock stands, far ahead between the cliffs (to the left of
 ## the sun), and how tall
 ## it is (its top is where the Keeper appears).
@@ -100,6 +106,9 @@ var _sun_dir := Vector3.FORWARD   ## from the arena towards the sun
 var _top: Node3D                  ## the whole set
 var _boss: KeeperOfDawn           ## the real boss, built at rest (no player = no fight)
 var _top_tick: Node3D
+var _world: ClockRestarts         ## the montage's sets
+var _islands: Array[Node3D] = []  ## pieces of the day, drifting back together
+var _tick_wait := 1.0             ## time to the hands' next tick
 
 # --- Camera and screen ---
 var _cam: Camera3D
@@ -110,6 +119,10 @@ var _fx: ShaderMaterial           ## the rewind look, while the credits roll bac
 var _the_end: Label
 var _roll: VBoxContainer          ## the credits
 var _roll_speed := 0.0            ## pixels per second up (negative: rolling back)
+var _jam_now := false             ## fake: skip was pressed, jump to the jam
+var _jammed := false              ## fake: the credits have jammed (skip now leaves)
+var _beam: MeshInstance3D         ## the gold beam that lifts Tick (see _aim_beam)
+var _beam_from := Vector3.ZERO
 var _done := false
 
 
@@ -130,6 +143,9 @@ func _ready() -> void:
 		_build_tick()
 	else:
 		_build_top()
+		_build_islands()
+		_world = ClockRestarts.new(self)
+		add_child(_world)
 	_screen = CutsceneScreen.new()
 	add_child(_screen)
 	_build_credits()
@@ -154,14 +170,19 @@ func _run() -> void:
 	await _fade(_screen.white, 0.0, 1.8)
 	for k in 4:
 		get_tree().create_timer(0.4 + k * 0.25).timeout.connect(Sfx.play.bind("chime", -10.0))
-	if not await _wait(1.6): return
-	await _show_the_end(3.2)
-	if _done: return
+	if not await _wait_or_jam(1.6): return
+	if not _jam_now:
+		_show_the_end(3.2)
+		if not await _wait_or_jam(5.4): return
 	_roll_speed = ROLL_SPEED
 
 	# The credits roll on for a while, as if nothing could go wrong...
-	if not await _wait(13.0): return
-	# ...then jam.
+	if not await _wait_or_jam(CREDITS_TIME): return
+	# ...then jam. (Jumped here by a skip: the credits as far up as if they
+	# had been rolling all along, and no more "The End" over them.)
+	_jammed = true
+	_the_end.visible = false
+	_roll.position.y = minf(_roll.position.y, get_viewport().get_visible_rect().size.y - ROLL_SPEED * CREDITS_TIME)
 	_roll_speed = 0.0
 	Sfx.play("snap", -2.0, 0.0)
 	Sfx.play("grind", 0.0)
@@ -205,18 +226,20 @@ func _run() -> void:
 	if not await _say("\"Come up here. I'll show you why.\"", 3.2): return
 	# A beam of gold from the top of the clock lifts Tick away.
 	_cut(_tick.global_position + Vector3(2.0, 1.0, 4.5), _tick.global_position + Vector3(0, 1.2, 0))
-	_beam(top + Vector3(0, 2, 0), _tick.global_position + Vector3(0, 0.6, 0))
+	_build_beam(top + Vector3(0, 2, 0))
 	Sfx.play("charge", -2.0)
+	# He goes ALONG the beam, towards its top; _process keeps its end on him.
 	var lift := create_tween()
-	lift.tween_property(_tick, "position:y", _tick.position.y + 4.0, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	if not await _wait(1.1): return
+	lift.tween_property(_tick, "position", _tick.position + (_beam_from - _tick.position).normalized() * 14.0, 1.8) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if not await _wait(1.2): return
 	await _fade(_screen.white, 1.0, 0.6)
 	_finish()
 
 
 ## The true ending's first scene, on top of the Great Clock, picking up where
-## the fight's last shot left off: the hands still, the three keys wound, the
-## sun just up. It ends there too, with the credits.
+## the fight's last shot left off: the three keys wound, the hands ticking
+## forward (_tick_hands), the sun just up. It ends there too, with the credits.
 func _on_the_clock() -> void:
 	var keeper := _boss.keeper
 	var tick := _top_tick
@@ -231,7 +254,15 @@ func _on_the_clock() -> void:
 	_dolly(Vector3(-1.5, 3.0, 10.5), Vector3(-0.3, 2.4, 0.0),
 			Vector3(-3.4, 2.0, 7.6), Vector3(-0.4, 2.4, 0.0), 6.0)
 	await _fade(_screen.white, 0.0, 1.4)
-	if not await _wait(1.2): return
+	if not await _wait(1.6): return
+
+	# 0. Down below, the world starts up again (see ClockRestarts).
+	_top.visible = false
+	if not await _world.play(): return
+	_top.visible = true
+	_dolly(Vector3(-2.6, 2.6, 9.0), Vector3(-0.3, 2.4, 0.0),
+			Vector3(-3.4, 2.0, 7.6), Vector3(-0.4, 2.4, 0.0), 4.0)
+	if not await _wait(0.8): return
 
 	# 1. The Keeper turns from the sunrise to Tick. (The model looks along +Z,
 	#    so to look at a point (x, z) from the hub it turns by atan2(x, z).)
@@ -242,10 +273,32 @@ func _on_the_clock() -> void:
 
 	# 2. Over Tick's shoulder, looking up at it. It tells him what it did.
 	_dolly(Vector3(-3.4, 1.8, 8.4), Vector3(0.0, 2.6, 0.0),
-			Vector3(-3.0, 1.7, 7.6), Vector3(0.0, 2.7, 0.0), 16.0)
-	if not await _say("\"I built you to keep this clock wound, little one.\"", 3.4): return
-	if not await _say("\"When it began to run down, I was afraid of the last night. So I turned it back.\"", 4.4): return
-	if not await _say("\"But a clock that runs down only needs winding. And you wound it, all the way up here.\"", 4.6): return
+			Vector3(-3.0, 1.7, 7.6), Vector3(0.0, 2.7, 0.0), 15.0)
+	if not await _say("\"I built you to wind the small springs. I never told you the great one was failing.\"", 4.6): return
+	if not await _say("\"I was so afraid of the last night that I took away every morning.\"", 4.4): return
+	if not await _say("\"It will run down again, one day. But not today.\"", 3.8): return
+
+	# 2b. Tick holds out the splinter of spring in his chest: it belongs to the
+	#     clock. The Keeper sends it back to him. (He never had any time of his
+	#     own; and it's why you can still rewind after the ending.)
+	var chest := tick.position + Vector3(0, 0.75, 0) - tick.basis.z * 0.3
+	var palm := chest.lerp(keeper.position + Vector3(0, 2.0, 0.6), 0.5)
+	var aim := palm + Vector3(0.2, 0.75, -0.3)     # both of them, the Keeper's hood included
+	_cut(Vector3(-6.6, 1.5, 5.4), aim)
+	_dolly(Vector3(-6.6, 1.5, 5.4), aim, Vector3(-6.0, 1.5, 5.1), aim, 8.0)
+	var splinter := _build_splinter()
+	splinter.position = chest
+	Sfx.play("chime", -6.0)
+	var offer := create_tween()
+	offer.tween_property(splinter, "position", palm, 1.3).set_trans(Tween.TRANS_SINE)
+	offer.tween_interval(1.2)
+	offer.tween_property(splinter, "position", chest, 1.6).set_trans(Tween.TRANS_SINE)
+	offer.tween_callback(splinter.queue_free)
+	offer.tween_callback(Sfx.play.bind("checkpoint", -8.0))
+	if not await _wait(1.6): return
+	if not await _say("\"Keep it. You should have some time of your own.\"", 3.6): return
+	_dolly(Vector3(-3.2, 1.7, 7.9), Vector3(0.0, 2.6, 0.0),
+			Vector3(-3.0, 1.7, 7.6), Vector3(0.0, 2.7, 0.0), 5.0)
 	if not await _say("\"Come. Let's watch it together.\"", 3.0): return
 	# Tick hops, pleased.
 	Sfx.play("jump", -6.0)
@@ -255,7 +308,7 @@ func _on_the_clock() -> void:
 	if not await _wait(0.8): return
 
 	# 3. They walk to the edge of the face, towards the sun. Tick goes round
-	#    the hub on the left (the stopped hands lie on the right); the Keeper
+	#    the hub on the left (the hands are on the right: see _tick_hands); the Keeper
 	#    steps down off the hub and glides beside him.
 	_cut(Vector3(0.6, 4.2, 12.5), Vector3(0.0, 1.2, -8.0))
 	_dolly(Vector3(0.6, 4.2, 12.5), Vector3(0.0, 1.2, -8.0),
@@ -282,6 +335,10 @@ func _on_the_clock() -> void:
 	_dolly(Vector3(0.0, 2.6, 2.8), Vector3(0.0, 3.6, -30.0), from, look, 3.0)
 	if not await _wait(3.0): return
 	_dolly(from, look, from + Vector3(1.2, 0.8, 3.0), look, 40.0)
+	# Out there, the pieces of the day drift back together.
+	for isle in _islands:
+		create_tween().tween_property(isle, "position", isle.get_meta("home"), 45.0) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	for k in 4:
 		get_tree().create_timer(0.4 + k * 0.25).timeout.connect(Sfx.play.bind("chime", -10.0))
 	await _show_the_end(3.2)
@@ -315,7 +372,7 @@ func _walk(who: Node3D, points: Array, times: Array) -> void:
 
 ## Hand the boss the clock top's sky and sun, and set them at sunrise (the
 ## way its own fight ended: KeeperOfDawn._apply_day(1)). Its gold is gone,
-## its keys are wound, its hands are still.
+## its keys are wound.
 func _morning_on_the_clock() -> void:
 	var we := _top.get_node("WorldEnvironment") as WorldEnvironment
 	var sun := _top.get_node("Sun") as DirectionalLight3D
@@ -362,6 +419,15 @@ func _wait(seconds: float) -> bool:
 	return not _done
 
 
+## Wait, but stop waiting as soon as skip is pressed (fake ending only).
+func _wait_or_jam(seconds: float) -> bool:
+	var left := seconds
+	while left > 0.0 and not _jam_now and not _done:
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+	return not _done
+
+
 func _fade(rect: ColorRect, alpha: float, time: float) -> void:
 	await _screen.fade(rect, alpha, time)
 
@@ -398,7 +464,10 @@ func _finish() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
-		_finish()
+		if fake and not _jammed:
+			_jam_now = true
+		else:
+			_finish()
 
 
 # ================================================================= every frame
@@ -408,8 +477,33 @@ func _process(delta: float) -> void:
 		_roll.position.y -= _roll_speed * delta
 	for i in _clock_hands.size():
 		_clock_hands[i].rotation.z -= _clock_speed * delta / (12.0 if i == 0 else 1.0)
+	_aim_beam()
+	if not fake and not _done:
+		_tick_hands(delta)
 	var jolt := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0.0) * _shake
 	_cam.transform = _cam_xf.translated_local(jolt)
+
+
+## The Great Clock is running: once a second, through the whole ending and the
+## credits, its long hand jumps forward with a tick. Each jump is small (1.5
+## degrees) so that, in the minute and a half this lasts, it never comes round
+## to where Tick and the Keeper stand. The short hand goes twelve times slower.
+func _tick_hands(delta: float) -> void:
+	_tick_wait -= delta
+	if _tick_wait > 0.0:
+		return
+	_tick_wait += 1.0
+	Sfx.play("tick", -14.0, 0.0)
+	for i in _boss.hands.size():
+		# (Seen from above, forward is a negative turn about +Y.)
+		var step := deg_to_rad(1.5) / (1.0 if i == 0 else 12.0)
+		create_tween().tween_property(_boss.hands[i], "rotation:y", _boss.hands[i].rotation.y - step, 0.1)
+
+
+## The sky to see the world with (null: the scene's own). ClockRestarts changes
+## it from shot to shot.
+func look_with(env: Environment) -> void:
+	_cam.environment = env
 
 
 # ================================================================= the sky
@@ -560,7 +654,7 @@ func _build_top() -> void:
 	_boss.hits = 2                   # the last phase: both hands are on the face
 	_top.add_child(_boss)            # (its _ready builds everything)
 	add_child(_top)
-	# As the fight left it: every key wound, no gold, the hands still, on the
+	# As the fight left it: every key wound, no gold, the hands on the
 	# right of the face (out of the way of the walk to the edge).
 	_boss.is_defeated = true
 	for key in _boss.keys:
@@ -581,23 +675,67 @@ func _build_top() -> void:
 	_top.add_child(_top_tick)
 
 
-## A thin beam of gold light between two points.
-func _beam(from: Vector3, to: Vector3) -> void:
-	var length := from.distance_to(to)
+## A few more floating islands, far out to the sides: during the credits they
+## drift in towards the others (their "home").
+func _build_islands() -> void:
+	var scenery := _top.get_node("Scenery") as Scenery
+	for p: Array in [[Vector3(16, -3, -46), Vector3(46, 8, -20), 7.0], [Vector3(34, 2, -74), Vector3(64, 16, -62), 10.0],
+			[Vector3(2, -8, -62), Vector3(-34, -2, -44), 8.0], [Vector3(50, -5, -100), Vector3(86, -14, -84), 12.0]]:
+		var isle := Node3D.new()
+		isle.position = p[0] + p[1]          # how far out it starts
+		isle.set_meta("home", p[0])
+		_top.add_child(isle)
+		var st := scenery._surface()
+		scenery._floating_island(st, Vector3.ZERO, p[2])
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = scenery._material(false)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		isle.add_child(mi)
+		_islands.append(isle)
+
+
+## The splinter of the clock's spring: a small glowing bar, the colour of the
+## light in Tick's chest.
+func _build_splinter() -> Node3D:
+	# (A deep blue, barely lit: a bright one vanishes against the morning sky.)
+	var blue := Color(0.05, 0.45, 1.0)
+	var s := MapProps.box(Vector3(0.1, 0.5, 0.1), MapProps.mat(blue, 1.2))
+	s.rotation.z = 0.5
+	var light := OmniLight3D.new()
+	light.light_color = blue
+	light.light_energy = 1.5
+	light.omni_range = 3.0
+	s.add_child(light)
+	_top.add_child(s)
+	return s
+
+
+## A thin beam of gold light from `from` down to Tick. Its mesh is 1 m long;
+## _aim_beam stretches it, every frame, to wherever he is.
+func _build_beam(from: Vector3) -> void:
+	_beam_from = from
 	var m := MapProps.mat(GOLD, 3.0)
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.disable_fog = true
-	var beam := MapProps.cyl(0.25, length, m)
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(beam)
-	# A cylinder stands along Y: point its Y from `to` towards `from`.
-	var up := (from - to).normalized()
+	_beam = MapProps.cyl(0.25, 1.0, m)
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_beam)
+	_aim_beam()
+
+
+## Keep the beam's lower end on Tick's chest as he's carried along it.
+func _aim_beam() -> void:
+	if _beam == null:
+		return
+	var to := _tick.global_position + Vector3(0, 0.6, 0)
+	# A cylinder stands along Y: point its Y from Tick towards the top, and
+	# make it as long as the distance between them.
+	var up := (_beam_from - to).normalized()
 	var side := up.cross(Vector3.FORWARD).normalized()
 	if side.length() < 0.1:
 		side = Vector3.RIGHT
-	beam.global_transform = Transform3D(Basis(side, up, side.cross(up)), (from + to) / 2.0)
-	beam.scale = Vector3(0.01, 1, 0.01)
-	create_tween().tween_property(beam, "scale", Vector3.ONE, 0.3)
+	_beam.global_transform = Transform3D(Basis(side, up * to.distance_to(_beam_from), side.cross(up)), (_beam_from + to) / 2.0)
 
 
 ## "The End", the credits, and the rewind look, over the picture (under the

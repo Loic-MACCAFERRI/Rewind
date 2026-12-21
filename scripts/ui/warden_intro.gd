@@ -7,13 +7,13 @@ extends LevelCutscene
 ##
 ## The story it tells (see LORE.md, "Midnight: the Night Warden"):
 ##   1. Tick comes into a walled courtyard at the end of the basalt valley.
-##   2. In the middle stands the Night Warden, keeper of the night and of
-##      sleep, the one that sends the patrols.
-##   3. Following its beam over the flagstones: it sees only what its
-##      lantern lights, and whatever it sees, it catches.
+##   2. In the middle stands the Night Warden, the Keeper of the Night and of
+##      sleep. It keeps everyone asleep so nobody will see the last night.
+##   3. Following its beam over the flagstones: it sent the patrols (into
+##      every hour: that's why Tick met some long before), and whatever its
+##      light touches, it catches.
 ##   4. A pillar and the long shadow behind it: somewhere to hide.
-##   5. The glowing crystal: High Noon's sunset, still caught inside. Bring
-##      that light to the Warden, and its lantern would go out.
+##   5. The glowing crystal: High Noon's sunset, still caught inside.
 ##   6. Back to Tick: the beam turns towards him. The fight begins.
 ##
 ## While it plays the Warden is `calm`: its beam turns slowly and sees nobody.
@@ -47,11 +47,12 @@ func _run() -> void:
 	# 2. The Warden, close, from below.
 	_dolly(centre + Vector3(5.0, 2.0, 6.0), lantern, centre + Vector3(3.5, 3.0, 4.5), lantern + Vector3(0, 0.5, 0), 9.0)
 	if not await _say("In its middle stood the Night Warden: the Keeper of the Night, of the moon and of sleep.", 4.8): return
-	if not await _say("It was the one that sent out the patrols.", 3.2): return
+	if not await _say("As long as everyone slept, no one would see the last night.", 4.2): return
 
 	# 3. High over the courtyard, the beam sweeping the flagstones.
 	_dolly(centre + Vector3(-9, 15, 14), centre, centre + Vector3(-13, 13, 8), centre, 9.0)
-	if not await _say("Its lantern saw everything its light touched. And whatever it saw, it caught.", 5.0): return
+	if not await _say("It had sent its patrols into every hour, hunting for anything still ticking.", 4.6): return
+	if not await _say("And whatever its lantern's light touched, it caught.", 3.6): return
 
 	# 4. A pillar and the shadow behind it (the one Tick hides behind).
 	var pillar := Vector3(_start.x, 0, _start.z) * (NightWarden.PILLAR_R / Vector2(_start.x, _start.z).length())
@@ -63,7 +64,6 @@ func _run() -> void:
 	var crystal := _boss.crystal_position(1)
 	_dolly(crystal + Vector3(2.5, 1.6, 2.5), crystal + Vector3(0, 1.3, 0), crystal + Vector3(1.6, 1.8, 1.8), crystal + Vector3(0, 1.3, 0), 7.0)
 	if not await _say("And round the edge, the Sentinel's sunset still glowed, caught inside three crystals.", 4.8): return
-	if not await _say("Bring that light to the Warden, and its lantern would go out.", 3.8): return
 
 	# 6. Behind Tick again: the beam turns his way.
 	var here := _player.global_position

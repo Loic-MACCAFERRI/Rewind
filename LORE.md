@@ -1,18 +1,17 @@
 # Rewind Runner: a base for the lore
 
-This file has two parts:
+This file has three parts:
 
-1. **What the game already says.** The facts the game shows today, through its names,
-   colours, places and rules. The lore must not contradict these.
-2. **A proposed story** built on those facts. Everything there is a suggestion: keep,
-   change or drop any of it.
-
-At the end there's a list of open questions, and some ideas for showing the story
-without cutscenes.
+1. **Canon.** What is decided and in the game: first the rules and places, then the
+   story. New lines, levels and cutscenes must not contradict it.
+2. **Open questions.** Nothing in the game answers these yet.
+3. **Ideas.** Other ways to show the story, not built yet.
 
 ---
 
-## 1. What already exists
+# 1. Canon
+
+## The game's facts
 
 ### The hero
 - **Tick**: a small robot (`Tick.glb`). He can **rewind time by three seconds**, and
@@ -26,7 +25,7 @@ without cutscenes.
 |---|---|
 | **Blue** | things that move: lifts, ferries, boxes, doors, plates (their joints glow) |
 | **Orange** | fragile ground: it crumbles, and in World 2 it grows back by itself |
-| **Gold** | **time-immune**: gold things ignore your rewind (gold doors, boxes, lifts, sweepers, blocks) |
+| **Gold** | **sealed out of time**: gold things ignore your rewind (gold doors, boxes, lifts, sweepers, blocks) |
 | **Teal** | blocks that blink in and out of existence |
 | **Green** | spring pads |
 | **Red** | danger: sweepers, spikes, patrols |
@@ -34,15 +33,21 @@ without cutscenes.
 
 - **Bosses are time-immune**: you can't undo a hit on them, and rewinding doesn't
   move them back. The only time they wait is while Tick is dead.
-- One exception: the **Sundial Sentinel's sun does rewind** with Tick.
+- **Gold seals the body, not the light it casts.** That's why the **Sundial
+  Sentinel's sun does rewind** with Tick, and why the sunset can be torn back out of
+  the Warden's lantern.
 - **So Tick beats them with the rewind**: a boss can't be rewound, but what it does
   can. The Regulator's gear spits his box out, and rewinding flies it back against the
   teeth. The Sentinel holds its sun, and rewinding drags the sun backwards. The Warden
-  swallows the sunset light, and rewinding tears it back out. Every boss fight is
-  "undo what the boss does".
+  swallows the sunset light, and rewinding tears it back out. Those are the first
+  five fights: "undo what the boss does".
+- **The last two turn it round.** The Echo feeds on rewinds, and the Keeper of Dawn's
+  hands rewind Tick against his will. There he wins by letting time run *forward*.
 
-### The six worlds: one day, in order
-The skies already tell a story: the worlds run from dawn to an eclipse.
+### The seven worlds
+They're not one day in order. Three are hours that survived the break (dawn, noon,
+night), and the rest are places: inside the clock, above the clouds, the moment of the
+break, and the top of the clock.
 
 | # | World | Sky | Place (scenery) | Its new trick |
 |---|---|---|---|---|
@@ -52,15 +57,16 @@ The skies already tell a story: the worlds run from dawn to an eclipse.
 | 4 | **Clockwork** | dusk-orange | inside a giant machine: iron, molten metal, gears turning with time | belts, sweepers |
 | 5 | **Skyward** | bright day | floating islands over a sea of cloud | springs, blinking blocks |
 | 6 | **Eclipse** | crimson | obsidian, glowing rifts, a black moon in front of the sun | clock switches, countdowns |
+| 7 | **The Great Clock** (hidden until the Echo is beaten) | just before dawn | a clock face lying in the sky | winding keys, being dragged back |
 
 - On the **world map** each world is a **floating island**, joined to the next by
   bridges of stepping stones. Walking across a bridge blends one world's light into
   the next.
-- Some **level names already hint at a story**: *Clock Tower*, *Sundial*, *A full turn
+- Some **level names already hint at a story**: *Noon Spire*, *Sundial*, *A full turn
   of the clock*, *Golden Gate*, *Totality*, *Penumbra*, *Zero Hour*, and *The final
   run of the night*.
 
-### The bosses so far
+### The bosses
 - **The Regulator** (World 1). A giant clock whose **pendulum** sweeps the arena.
   - The fight takes place **inside the ruined clock tower**, the one you've been
     walking towards all through World 1.
@@ -69,23 +75,24 @@ The skies already tell a story: the worlds run from dawn to an eclipse.
 - **The Sundial Sentinel** (World 2). A stone column standing on a giant sundial; the
   **sun is its weapon**.
   - Stay in its shadow when the sun flares. Hit it by standing on the glowing hour
-    plate when the shadow points at it.
+    plate in its shadow, then **rewinding**: the sun is dragged back the wrong way.
   - When it's beaten, **the sun sets**.
-- **The other four** (all built; see each one below):
+- **The others** (see each one below):
   - the **Night Warden** (Midnight)
   - the **Foreman** (Clockwork)
   - the **Stormcaller** (Skyward)
   - the **Echo** (Eclipse)
+  - the **Keeper of Dawn** (the Great Clock)
 
 ---
 
-## 2. A proposed story
+## The story
 
 ### The premise, in one paragraph
 The world runs on **one great clock**, and each **hour of the day** is a land with a
-**Keeper** who turns it. The clock was winding down to the last night, and one day
-someone turned it backwards until it broke (secretly the Keeper of Dawn, to stop the
-end; see "The break" below): the day **shattered into pieces** that drifted apart (the
+**Keeper** who turns it. The clock's great spring was failing, and one day someone
+turned the clock backwards until it broke (secretly the Keeper of Dawn, to stop the
+last night; see "The break" below): the day **shattered into pieces** that drifted apart (the
 floating islands of the map). The Keepers **made their hours gold**, which is to say
 outside of time, and stopped answering to the clock. Since then the hours no longer follow one another: each piece of
 the day is stuck in its own hour. **Tick**, a little maintenance robot built to keep the clock wound, wakes up at
@@ -98,7 +105,7 @@ wind the day back together, one hour at a time.
 | Tick rewinds 3 seconds, then recharges | A **splinter of the Great Clock's spring** is lodged in his chest: three seconds of time, wound tight. It has to wind itself up again. |
 | Gold ignores the rewind | **Gold is "sunmetal"**: matter that has been taken out of time. That's what the Keepers did to themselves, and it's why their hits can't be undone. |
 | Blue things move | They're the clock's **own machinery**: lifts and ferries still run on its last ticks. |
-| Orange tiles crumble, and some regrow | Ground that has **worn thin from time running wrong**. At High Noon the hours loop, so it grows back. |
+| Orange tiles crumble, and some regrow | Ground that has **worn thin from time running wrong**. At High Noon the hour is frozen: it never moves on, so nothing there stays broken. |
 | Teal blocks blink | Pieces of the world that are **only half in the present**, flickering between moments. |
 | Dying, and pulling yourself back together | Tick isn't killed. He's **knocked out of time**, and the spring pulls him back. |
 | Checkpoints | Places where the clock **still keeps time**: safe moments. |
@@ -106,9 +113,11 @@ wind the day back together, one hour at a time.
 
 ### Tick's backstory (now told in the game, by the second cutscene)
 - **The Keeper of Dawn built him**, long ago, to look after the Great Clock: oil its
-  gears, wind its springs, keep its smallest clocks on time.
+  gears, wind its **small** springs, keep its smallest clocks on time. The great
+  spring was the Keeper's own job, and it never told Tick that one was failing.
 - **He had no time of his own**: only the wind-up key on his back, and whatever the
-  Keeper wound into it. (That's why his chest glass is dark in the memory.)
+  Keeper wound into it: the memory shows the Keeper winding him on its workbench.
+  (That's why his chest glass is dark there.)
 - **The day the clock broke** (the opening cutscene), Tick was in the hall, at the
   foot of the gears, when the lamps went out. Someone was at the crank, turning the
   clock **backwards**; Tick never saw who. He ran to stop them. The big gear snapped,
@@ -123,15 +132,22 @@ wind the day back together, one hour at a time.
   built to keep the clock wound, so off he goes.
 
 ### The break: what really happened (decided: "The last night")
-The player doesn't learn this until the end. The cutscenes only show a silhouette.
-- **The Great Clock was winding down.** Each day was a little shorter than the last,
-  and one day the last night would fall with no dawn after it: the end of the world.
+The player learns it in steps. The opening shows nobody, only the gear turning the
+wrong way ("Lately, the nights had been growing longer"). Tick's story shows a cloaked
+figure. Clockwork shows the crank, worn by one pair of hands. Eclipse shows a shadow at
+the crank, with the Keeper's crest. The fake ending reveals the Keeper, and its
+introduction gives the reason.
+- **The great spring was running down.** Every winding held a little less than the one
+  before, so the nights grew longer. One night it would stop, and no dawn would come
+  after it.
 - **The Keeper of Dawn broke it on purpose**, to stop that last night from ever
   coming. It turned the whole clock backwards until the big gear snapped (that's why
   the clock runs backwards in the opening, inside and on the tower). Then the Keepers
   sealed their hours in gold, out of time, to hold the world still. The Keeper of Dawn
-  **saved everyone by freezing them**: "The last night never came. But now, no hour
-  could follow another."
+  **saved everyone by freezing them**: "If the hours never move, the last one never
+  comes."
+- **The sky went black as it broke**: noon and midnight at once. That moment, held
+  still ever since, is World 6 (Eclipse). The tower's broken hands stopped at twelve.
 - **It vanished.** Tick thinks his maker was lost in the blast.
 - **The final boss is the Keeper of Dawn**, after the Echo. Tick reaches the top of
   the Great Clock and finds his maker, who begs him to stop: mending the clock restarts
@@ -157,18 +173,20 @@ the next piece of the day. The arrivals say:
   keeps watch.
 - **Clockwork:** the Warden's lantern goes out and the dark lifts; behind it, gears.
   The gate carries Tick inside the Great Clock, where the hours are made: nobody told
-  the machine it was broken, and someone deep inside still turns everything to gold.
+  the machine to stop, and someone deep inside still turns everything to gold. A crank
+  lies in the works, worn smooth by one pair of hands, jammed backwards.
 - **Skyward:** with the Foreman's hammer broken, the clock falls quiet. The gate
   carries Tick above the clouds, where the shards of the day drift, gathered by
   something that won't let one fall.
 - **Eclipse:** the Stormcaller lets go and the shards fly home; as they fall into
-  place, the sun and the moon meet. Every hour Tick mended led to this moment, and
-  behind him something takes a step when he does.
+  place, they uncover the one moment still missing. Someone is still standing at the
+  crank. And behind Tick, three seconds late, something takes a step.
 
 1. **First Light: the Regulator** (told in the game, by its cutscene).
    - Tick wakes in the gorge below the ruined clock tower: the foot of the Great Clock.
    - The Regulator is **the Great Clock's pendulum**. Its beat used to tell each hour
      when to hand over to the next.
+   - It isn't a Keeper. Dawn's Keeper has left, so nobody turns that hour any more.
    - When the clock broke it **lost the count**: ever since, it has beaten out one hour
      over and over, dawn and only dawn. As long as it swings, **the morning can't
      come**. That's why Tick has to stop it.
@@ -179,20 +197,24 @@ the next piece of the day. The arrivals say:
    - **From First Light to High Noon** (told by the cutscene at the start of 2-1):
      the sun climbs for the first time since the break, but the whole morning flies
      past in a moment, because **its hours were lost** when the day shattered. At noon
-     the sun stops again. The exit Tick took is an **hour gate** (every level's purple
+     it meets a sun that won't move. The exit Tick took is an **hour gate** (every level's purple
      ring: a door to the next moment); it set him down in the next piece of the day
      still in one piece, High Noon. There the sun hasn't moved since the break, and
      **an hour that never ends has baked the land to sand** and dried its rivers: that's
      why it's a desert. Far down the canyon, something is holding the sun in place.
+     This is where the narrator gives **the plan**: the clock can't be mended while its
+     hours are held, so Tick will free them one by one.
 2. **High Noon: the Sundial Sentinel** (told in the game, by its cutscene).
-   - The Sentinel is the gnomon of a giant sundial. It **holds the sun at noon** so its
-     hour never ends: the heat, the hour plates.
+   - The Sentinel is the gnomon of a giant sundial. It **holds the sun at noon**: as
+     long as it's noon, the night can't come. But to strike at Tick it has to **swing**
+     the sun, so its shadow moves.
    - The canyon leads to it (you see its arena getting closer).
    - When Tick beats it with its own shadow, **the sun finally sets**, and that sunset
      opens the way to Midnight.
 3. **Midnight: the Night Warden** (told in the game, by its cutscene).
-   - Keeper of the night, of the moon and of sleep. It **sends patrols** (the red
-     creatures of 3-1) and hides the way in darkness.
+   - Keeper of the night, of the moon and of sleep. As long as everyone sleeps, no one
+     will see the last night. It **sent its patrols into every hour**, hunting for
+     anything still ticking (so Tick can meet them in any world).
    - It stands in a walled courtyard at the end of the basalt valley. Its head is a
      **lantern of moonlight**, and it sees only what that light touches: whatever it
      sees, it catches. The old pillars still throw long shadows to hide in.
@@ -214,8 +236,10 @@ the next piece of the day. The arrivals say:
    - When the hammer shatters, the Foreman has nothing left to lean on: it falls on its
      face over its own anvil, the furnace goes cold and the machine stops: the clock's hours stop being made into gold.
 5. **Skyward: the Stormcaller** (told in the game, by its cutscene).
-   - Above the clouds, where **the shards of the day** drift. The Stormcaller gathers
-     them and holds them up in the sky with its winds (the springs, the blinking
+   - Above the clouds, where **the shards of the day** drift. The shards *are* the lost
+     hours: morning, afternoon, dusk, the ones with no Keeper to hold them. The
+     Stormcaller isn't a Keeper either: it's a storm that gathers
+     the shards and holds them up in the sky with its winds (the springs, the blinking
      blocks).
    - It isn't evil. It's **trying to catch the pieces** before they fall into the
      clouds, and it can't bear to let one go. When Tick touches a shard, it snatches it
@@ -243,7 +267,8 @@ the next piece of the day. The arrivals say:
      gold lifts Tick up to it.
 7. **The top of the Great Clock: the Keeper of Dawn** (the final boss, in the game).
    - Tick finds his maker, who broke the clock to stop the last night, and who begs
-     him not to mend it (see "The break" above).
+     him not to mend it. Its introduction is in **its own words**, before the fight, so
+     you know what winding the keys means while you wind them.
    - The arena is the clock face itself, lying in the sky at the moment before dawn
      (the moment the Keeper is holding back). The Keeper stands on the hub, still
      sealed in gold.
@@ -254,10 +279,18 @@ the next piece of the day. The arrivals say:
    - Each key wound makes the hands jump an hour forward, and the sky a little lighter.
    - The end: the hands stop. The Keeper's gold fades (it lets its hour go back into
      time), the hands tick forward, one tick at a time, and it turns to watch the sun
-     come up. **The true ending**: first, still on the clock top, the Keeper turns to
-     Tick: "I built you to keep this clock wound, little one. When it began to run
-     down, I was afraid of the last night. So I turned it back. But a clock that runs
-     down only needs winding. And you wound it, all the way up here. Come. Let's watch it together." They walk to the edge of the
+     come up.
+   - **The true ending.** First the world starts again: the shards fly back into the
+     gear that snapped, the Regulator swings in time, the Foreman stands up and its
+     furnace lights, the Sentinel lets the sun go down, the Warden takes over with its
+     lantern lit. None of them is gold any more. **Tick never destroyed the bosses: he
+     freed them**, and they went back to work.
+   - Then the Keeper turns to Tick: "I built you to wind the small springs. I never
+     told you the great one was failing. I was so afraid of the last night that I took
+     away every morning. It will run down again, one day. But not today." Tick holds
+     out the **splinter** of spring in his chest, and it gives it back: "Keep it. You
+     should have some time of your own." (So he can still rewind after the ending.)
+     "Come. Let's watch it together." They walk to the edge of the
      face, and it says "Good morning, Tick." "The End" comes up over the two of them,
      side by side in the sunrise, and this time the credits roll to the end.
 
@@ -271,10 +304,15 @@ A few threads run through every cutscene; new lines should keep to them.
 - **Why they cling to their hours:** fear of the last night. The Sentinel holds the
   sun high, the Warden keeps everyone asleep, the Stormcaller won't let a shard fall,
   and the Keeper of Dawn turned the whole clock back.
-- **The winding.** The clock was *winding down*; Tick was built *to keep it wound*;
-  he carries a wind-up key on his back; the final fight is winding three keys. So the
-  answer was never to turn the clock back: it only needed winding, which is Tick's job.
-  That's what the Keeper admits in the true ending.
+- **The winding.** Tick wound the small springs, the Keeper the great one. Winding
+  the three keys gives the clock more days, **not forever**: each winding holds less
+  than the last, and it will run down again. The Keeper wasn't wrong about the last
+  night. It was wrong to give up every morning to avoid it. (Never write that the clock
+  "only needed winding": then the Keeper was just silly, and the choice costs nothing.)
+- **The narrator doesn't explain the controls.** Boss introductions say who a boss is
+  and what it wants; how to beat it is the level's hint, right after.
+- **In French**, "Gardien" is only for the Keepers. The Night Warden is "le Veilleur
+  de Nuit". The Keeper of Dawn is masculine, the Sentinel feminine.
 - **Where Tick goes:** the three surviving hours (dawn, noon, night), then back into
   the Great Clock's works (he had only been in its ruined foot, in World 1), up above
   the clouds where the shards drift, into the moment of the break (the eclipse), and
@@ -286,12 +324,12 @@ A few threads run through every cutscene; new lines should keep to them.
 Tick has been **undoing his mistakes** all game. The Echo is made of those mistakes;
 the Keeper of Dawn tried to undo the end of the world itself. The ending: Tick mends
 the clock knowing the last night will come one day. The clock starts again, the
-islands drift back together, and Tick's spring empties for good. Time only goes
-forward now, **and that's fine**.
+islands drift back together, and time goes forward, **and that's fine**. Tick keeps his
+three seconds: the first time that has ever been his own.
 
 ---
 
-## 3. Open questions (yours to decide)
+# 2. Open questions (yours to decide)
 - ~~Who built Tick, and why only three seconds?~~ Decided: the Keeper of Dawn built
   him; the three seconds are the splinter of spring in his chest. Still open: is he one
   of many helpers, or the only one?
@@ -310,7 +348,7 @@ forward now, **and that's fine**.
   (the clock face blew apart).
 - **The tone:** gentle and melancholy, or light and funny?
 
-## 4. Ways to tell it without cutscenes (things the game can already do)
+# 3. Ideas: telling it without cutscenes (things the game can already do)
 - **The level hints** (`HintTrigger`): one line of the world's voice per level, for
   example an old inscription on a stone.
 - **Level and world descriptions** in the level select: half rules, half story.

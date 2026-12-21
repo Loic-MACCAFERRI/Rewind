@@ -10,11 +10,15 @@ extends LevelCutscene
 ## The story it tells (see LORE.md):
 ##   1. In the gorge, at dawn: Tick lies in pieces on the stones, faintly ticking.
 ##   2. A memory, in the Great Clock's hall (the same ClockHall as the opening,
-##      in faded colours): the Keeper of Dawn built Tick to tend the clock.
-##   3. The day it broke: the lamps go out, a black silhouette turns the clock
+##      in faded colours): the Keeper of Dawn built Tick to tend the clock. We
+##      see it plainly, winding the key on his back: so you'll know it when it
+##      comes back in gold, and so that winding ITS three keys, at the very
+##      end, is Tick doing for the clock what it once did for him.
+##   3. The day it broke: the lamps go out, a cloaked figure turns the clock
 ##      backwards, Tick runs to stop it, the big gear snaps, and a splinter of
 ##      the clock's spring strikes him in the chest. White. (Tick never saw
-##      who it was: it was his maker, the Keeper of Dawn. See LORE.md.)
+##      who it was: it was his maker. See LORE.md. The figure is a stand-in,
+##      ClockHall.stranger, because the Keeper's crest would give it away.)
 ##   4. Back in the gorge: the splinter glows (it's the light in his chest and
 ##      his rewind meter: three seconds of time) and his pieces fly back
 ##      together, the way they do when you rewind after dying.
@@ -33,6 +37,8 @@ extends LevelCutscene
 const MEMORY_AT := Vector3(0, 3000, 0)   ## where the hall is built: far above everything
 const TICK_SPOT := Vector3(-3.2, 0, -3.2)   ## where little Tick stands in the hall (hall space)
 
+const BENCH := Vector3(-1.2, 1.15, -2.6)    ## the top of the workbench Tick is wound on
+
 var _hall: ClockHall
 var _memory_env: Environment       ## the hall's look, faded: this is a memory
 var _little: MapTick               ## Tick in the memory (the world map's lighter Tick)
@@ -42,6 +48,9 @@ var _little_glow: StandardMaterial3D
 var _spot := Vector3.ZERO          ## where Tick lies in the gorge
 var _fwd := Vector3.FORWARD        ## the way he faces (towards the tower)
 var _right := Vector3.RIGHT
+var _bench: Node3D                 ## the workbench the Keeper winds Tick on
+var _winding := false              ## the Keeper is winding his key
+var _winding_t := 0.0
 var _tick_wait := 0.0
 var _ticking := true               ## Tick's own faint tick, in the gorge
 
@@ -62,13 +71,14 @@ func _run() -> void:
 	# 1. The gorge. While the screen is still black, Tick falls apart, so we
 	#    open on his pieces lying on the stones. Only a faint tick is heard.
 	if not await _wait(0.4): return        # let him land on the stones first
-	_anim.explode()
+	_scatter_tick()
 	_cam_xf = _look(_at(2.4, 0.9, 1.6), _spot + Vector3.UP * 0.2)
 	if not await _wait(1.6): return
 	_dolly(_at(2.4, 0.9, 1.6), _spot + Vector3.UP * 0.2, _at(1.5, 0.6, 1.0), _spot + Vector3.UP * 0.15, 9.0)
 	_fade(_screen.black, 0.0, 2.5)
 	if not await _wait(1.8): return
 	if not await _say("It was Tick.", 2.2): return
+	if not await _say("How long he lay there, no clock could say.", 3.0): return
 
 	# 2. A memory: the Great Clock's hall, long before. Tick walks along the
 	#    gears he looks after; the Keeper is at its crank.
@@ -76,24 +86,35 @@ func _run() -> void:
 	if _done: return
 	_show_memory(true)
 	# From the front-right, so we see his face as he walks along the gears.
-	_dolly(_hall_at(1.8, 2.2, 1.8), _hall_at(-2.4, 1.4, -4.0), _hall_at(0.6, 1.6, 0.4), _hall_at(-1.9, 1.3, -3.8), 14.0)
+	_dolly(_hall_at(1.8, 2.2, 1.8), _hall_at(-2.4, 1.4, -4.0), _hall_at(0.6, 1.6, 0.4), _hall_at(-1.9, 1.3, -3.8), 11.0)
 	_fade(_screen.black, 0.0, 1.2)
 	_walk(TICK_SPOT + Vector3(1.4, 0, 0), 2.2)
 	if not await _say("Long ago, the Keeper of Dawn built him to look after the Great Clock.", 4.4): return
-	if not await _say("Tick oiled its gears, wound its springs, and kept its smallest clocks on time.", 4.8): return
+	if not await _say("Tick oiled its gears, wound its small springs, and kept its smallest clocks on time.", 4.8): return
+	# His maker, plainly: the Keeper bends over its workbench and winds him up.
+	_little_pivot.position = BENCH
+	_little.face(Vector3(1, 0, 0.35))
+	_bench.visible = true
+	_hall.tend(_key(), BENCH + Vector3(-1.15, -BENCH.y, -0.55), deg_to_rad(68.0))
+	_winding = true
+	_dolly(_hall_at(2.0, 2.0, 2.0), _hall_at(-1.6, 2.3, -2.9), _hall_at(1.4, 1.9, 1.3), _hall_at(-1.5, 2.25, -2.9), 7.0)
 	if not await _say("He had no time of his own. Only the key on his back, and whatever the Keeper wound into it.", 5.4): return
 
 	# 3. The day it broke. From behind Tick: the lamps go out, and a figure
-	#    (a silhouette: Tick never saw who) turns the clock backwards, faster
+	#    (only a dark cloak: Tick never saw who) turns the clock backwards, faster
 	#    and faster. Tick runs to stop it. The big gear snaps, and a splinter
 	#    of the clock's spring flies straight into his chest.
+	_winding = false
+	_bench.visible = false
+	_hall.tend(null)
+	_hall.stranger = true
+	_little_pivot.position = TICK_SPOT + Vector3(1.4, 0, 0)
 	_cam_xf = _look(_hall_at(-5.6, 1.3, -0.6), _hall_at(3.0, 2.4, -4.0))
 	_dolly(_hall_at(-5.6, 1.3, -0.6), _hall_at(3.0, 2.4, -4.0), _hall_at(-5.0, 1.5, -0.2), _hall_at(3.6, 2.6, -4.2), 8.0)
 	_little.face(Vector3(1, 0, 0))     # turns to the Keeper
 	var t := create_tween()
 	t.tween_property(_hall, "frenzy", 1.0, 7.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_hall.reverse = true
-	create_tween().tween_property(_hall, "shadow", 1.0, 1.2)
 	if not await _say("On the day the clock broke, Tick was at the foot of the gears when the lamps went out.", 4.2): return
 	_walk(TICK_SPOT + Vector3(3.6, 0, 0), 1.2)
 	if not await _say("Someone was at the crank, turning it backwards. Tick ran to stop them...", 3.2): return
@@ -153,6 +174,13 @@ func _process(delta: float) -> void:
 	var memory := _hall.visible
 	_shake = 0.18 * _hall.frenzy * _hall.frenzy if memory else 0.0
 	_ticks(delta, memory)
+	if _winding:
+		# The key turns under the Keeper's hand, click by click.
+		_winding_t += delta
+		_key().rotate_object_local(Vector3.BACK, 4.0 * delta)
+		if _winding_t > 0.35:
+			_winding_t = 0.0
+			Sfx.play("tick", -14.0, 0.1)
 	super._process(delta)
 
 
@@ -172,6 +200,25 @@ func _ticks(delta: float, memory: bool) -> void:
 
 
 # ================================================================= events
+
+## Tick's pieces, lying where we want them on the stones: all in front of
+## where he starts (the platform's back edge is only a metre behind him), his
+## chest on its back with the glass turned up towards the camera's side.
+func _scatter_tick() -> void:
+	# [right, up, ahead (metres)], [how far it's turned (degrees): x, y, z]
+	var places: Array[Transform3D] = []
+	var facing := atan2(-_fwd.x, -_fwd.z)
+	for p: Array in [
+			[Vector3(0.0, 0.12, 0.3), Vector3(-60, 90, 0)],        # Body
+			[Vector3(-0.55, 0.12, 0.75), Vector3(-20, 130, 35)],   # Head
+			[Vector3(0.5, 0.12, 0.95), Vector3(80, 20, 0)],        # ArmL
+			[Vector3(-0.75, 0.12, 0.05), Vector3(85, -60, 0)],     # ArmR
+			[Vector3(0.7, 0.12, 0.2), Vector3(90, 110, 0)],        # LegL
+			[Vector3(-0.15, 0.12, 1.2), Vector3(85, 40, 0)]]:      # LegR
+		var turn := Vector3(deg_to_rad(p[1].x), deg_to_rad(p[1].y) + facing, deg_to_rad(p[1].z))
+		places.append(Transform3D(Basis.from_euler(turn), _at(p[0].x, p[0].y, p[0].z)))
+	_anim.scatter(places)
+
 
 ## The gear snaps, the splinter flies into Tick's chest, he's knocked back,
 ## his chest lights up for the first time, and everything goes white.
@@ -246,6 +293,16 @@ func _build_memory() -> void:
 	spot.light_color = ClockHall.DAWN
 	_hall.add_child(spot)
 
+	# The Keeper's workbench: without it Tick's key is below its reach.
+	_bench = Node3D.new()
+	_bench.visible = false
+	_hall.add_child(_bench)
+	var wood := MapProps.mat(Color(0.36, 0.25, 0.18), 0.0, 0.0, 0.8)
+	_bench.add_child(MapProps.box(Vector3(1.5, 0.14, 1.1), wood, BENCH - Vector3(0, 0.07, 0)))
+	for x in [-0.62, 0.62]:
+		for z in [-0.42, 0.42]:
+			_bench.add_child(MapProps.box(Vector3(0.12, BENCH.y - 0.14, 0.12), wood, BENCH + Vector3(x, -(BENCH.y + 0.14) / 2.0, z)))
+
 	_little_pivot = Node3D.new()
 	_little_pivot.position = TICK_SPOT
 	_hall.add_child(_little_pivot)
@@ -276,6 +333,11 @@ func _show_memory(on: bool) -> void:
 
 
 # ================================================================= places
+
+## The wind-up key on little Tick's back.
+func _key() -> Node3D:
+	return _little.find_child("WindKey", true, false) as Node3D
+
 
 ## A point near Tick in the gorge: `side` metres to his right, `up` metres up,
 ## `ahead` metres in front of him (negative = behind).

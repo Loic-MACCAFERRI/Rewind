@@ -40,9 +40,8 @@ const WORLDS := [
 ## "story" (optional): a LevelCutscene script that plays the first time the
 ## level starts (see Level._ready and `stories_seen`). Every boss has one (its
 ## introduction), and so does the first level of every world after the first
-## (the arrival: how the last boss's defeat brought Tick there). The Keeper of
-## Dawn's are the two endings: the fake one brings Tick to it, the true one
-## ends the game.
+## (the arrival: how the last boss's defeat brought Tick there). The fake
+## ending does that job for the Keeper of Dawn.
 ## "ending" (optional): finishing the level the first time plays an ending
 ## (EndingScene) instead of the "Level complete" screen: "fake" after the Echo
 ## (the credits roll... then jam, and the Keeper of Dawn comes for Tick),
@@ -65,7 +64,7 @@ const LEVELS := [
 		"story": "res://scripts/ui/noon_arrival.gd"},
 	{"world": 1, "path": "res://levels/level_7.tscn", "name": "Regrowth",
 		"desc": "Tiles that grow back by themselves"},
-	{"world": 1, "path": "res://levels/level_8.tscn", "name": "Clock Tower",
+	{"world": 1, "path": "res://levels/level_8.tscn", "name": "Noon Spire",
 		"desc": "Climb, ride, and trust the golden lift"},
 	{"world": 1, "path": "res://levels/level_9.tscn", "name": "Relay",
 		"desc": "Doors that need more than one plate"},
@@ -141,7 +140,7 @@ const LEVELS := [
 	# World 7, the Great Clock: only its boss, the last fight of the game.
 	{"world": 6, "path": "res://levels/level_37.tscn", "name": "The Keeper of Dawn",
 		"desc": "Wind the clock forward while it turns it back", "boss": true,
-		"ending": "true"},
+		"story": "res://scripts/ui/keeper_intro.gd", "ending": "true"},
 ]
 
 var editor_open := false      ## the level editor has been opened once (see game_beaten)

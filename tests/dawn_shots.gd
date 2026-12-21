@@ -1,7 +1,8 @@
 extends Node
 ## Screenshots of the end of the game: the Keeper of Dawn's fight (World 7),
 ## the fake ending after the Echo, and the true ending. Needs a window:
-##   Godot --path . res://tests/dawn_shots.tscn -- <output folder> [fr] [fight|fake|true]
+##   Godot --path . res://tests/dawn_shots.tscn -- <output folder> [en|fr] [fight|fake|true] [seconds,seconds,...]
+## (The last argument: moments of the ending to shoot, instead of the usual ones.)
 
 const KEEPER := 36
 
@@ -32,9 +33,9 @@ func _run() -> void:
 	if _only in ["", "fight"]:
 		await _fight()
 	if _only in ["", "fake"]:
-		await _ending("fake", [1.0, 4.0, 9.0, 17.0, 21.5, 24.5, 27.5, 31.0, 38.0, 41.5])
+		await _ending("fake", [1.0, 4.0, 9.0, 17.0, 21.5, 24.5, 27.5, 31.0, 38.0, 40.6, 41.2])
 	if _only in ["", "true"]:
-		await _ending("true", [2.0, 7.0, 19.0, 24.5, 29.0, 32.0, 34.5, 42.0, 55.0, 66.0])
+		await _ending("true", [2.0, 4.2, 5.5, 7.5, 10.0, 12.5, 14.5, 16.5, 22.0, 28.0, 35.5, 37.5, 41.0, 46.0, 52.0, 60.0, 80.0])
 	get_tree().quit()
 
 
@@ -82,6 +83,8 @@ func _fight() -> void:
 
 func _ending(kind: String, times: Array) -> void:
 	GameState.play_ending(kind)
+	if OS.get_cmdline_user_args().size() > 3:
+		times = Array(OS.get_cmdline_user_args()[3].split_floats(","))
 	var t0 := Time.get_ticks_msec()
 	for i in times.size():
 		while (Time.get_ticks_msec() - t0) / 1000.0 < float(times[i]):

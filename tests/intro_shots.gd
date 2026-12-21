@@ -4,7 +4,7 @@ extends Node
 ##   Godot --path . res://tests/intro_shots.tscn -- <output folder>          the opening
 ##   Godot --path . res://tests/intro_shots.tscn -- <output folder> story    Tick's story (in 1-1)
 
-const INTRO_TIMES := [4.0, 12.0, 20.0, 27.0, 31.5, 33.6, 36.5, 41.0, 44.3, 45.0, 48.0, 58.0, 62.5, 66.0]
+const INTRO_TIMES := [4.0, 12.0, 20.5, 24.0, 28.0, 30.5, 34.0, 37.0, 39.5, 41.0, 42.5, 46.0, 54.0, 60.0]
 const STORY_TIMES := [2.5, 5.0, 9.0, 14.0, 22.0, 26.0, 29.5, 31.2, 32.4, 35.0, 40.0, 44.0, 48.0, 55.0, 61.0, 64.5, 67.0]
 
 var _out := "user://intro_shots"

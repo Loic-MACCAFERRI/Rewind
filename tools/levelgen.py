@@ -499,7 +499,7 @@ def level_7():
 
 
 def level_8():
-    L = Level("Clock Tower", -10,
+    L = Level("Noon Spire", -10,
               "Up is the only way.", world=1)
     L.player((0, 0, 2))
     L.zplat(4, -4, 8)

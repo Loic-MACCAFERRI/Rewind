@@ -29,6 +29,7 @@ const GATE := preload("res://scenes/objects/goal_portal.tscn")
 var prev_world := 0
 
 var _gate: Node3D
+var _clue: Node3D                  ## what the "clue" shot looks at, if there is one
 var _env_node: WorldEnvironment
 var _env_saved: Environment        ## the level's own Environment, put back at the end
 var _env: Environment              ## the copy we blend from the last world to this one
@@ -50,6 +51,8 @@ var blend := 0.0:                  ## 0 = the last world's sky, 1 = this one's (
 ##   "gate": as Tick steps out of the hour gate
 ##   "land": over the new land
 ##   "far":  looking far ahead, at what's waiting
+## and, if the world hides a clue about who broke the clock:
+##   "clue": over the prop _show_clue builds (between "land" and "far")
 func _lines() -> Dictionary:
 	return {"sky": [], "gate": [], "land": [], "far": []}
 
@@ -87,15 +90,61 @@ func _run() -> void:
 	var here := _player.global_position
 	_dolly(here + Vector3(-2.5, 2.5, 5.0), here + Vector3(0, 1.5, -20), here + Vector3(-4.0, 9.0, 9.0), here + Vector3(0, 0, -45), 11.0)
 	if not await _say_all(lines.land): return
+	if lines.has("clue"):
+		_clue = Node3D.new()
+		_level.add_child(_clue)
+		_show_clue(here)
+		if not await _say_all(lines.clue): return
+		_hide_clue()
 
 	# 4. Far ahead, zoomed in like a telephoto lens; the hand-over eases the
 	#    zoom back to the player's own.
-	var from := _cam_xf.origin
+	# (After a clue we start again from up high, where shot 3 ended: the clue's
+	# own camera is near the floor, and gliding on from there goes through it.)
+	var from := here + Vector3(-4.0, 9.0, 9.0) if lines.has("clue") else _cam_xf.origin
 	var far := from + _ahead() * 200.0
 	_dolly(from, from + _ahead() * 30.0 + Vector3.DOWN * 4.0, from + Vector3(0, -2.0, -6.0), far, 6.0)
 	create_tween().tween_property(_cam, "fov", 30.0, 4.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if not await _say_all(lines.far): return
 	await _hand_over(2.4)
+
+
+## Build the clue under `_clue`, near `here` (where Tick stands), and point the
+## camera at it. Override it in a world that has "clue" lines.
+func _show_clue(_here: Vector3) -> void:
+	pass
+
+
+## Take the clue away again, before the next shot.
+func _hide_clue() -> void:
+	if is_instance_valid(_clue):
+		_clue.queue_free()
+
+
+## The Great Clock's crank, lying in the world: a toothed wheel on a stand,
+## with the bar the Keeper held. It faces +Z, about 1.6 m tall.
+func _crank() -> Node3D:
+	var root := Node3D.new()
+	var iron := MapProps.mat(Color(0.24, 0.21, 0.22), 0.0, 0.6, 0.45)
+	var brass := MapProps.mat(Color(0.75, 0.56, 0.3), 0.0, 0.7, 0.3)
+	root.add_child(MapProps.box(Vector3(0.9, 0.12, 0.6), iron, Vector3(0, 0.06, -0.1)))
+	root.add_child(MapProps.box(Vector3(0.2, 0.95, 0.2), iron, Vector3(0, 0.5, -0.2)))
+	var wheel := Node3D.new()
+	wheel.position = Vector3(0, 0.95, 0)
+	wheel.rotation.z = 0.5
+	root.add_child(wheel)
+	var disc := MapProps.cyl(0.5, 0.14, iron)
+	disc.rotation.x = PI / 2.0
+	wheel.add_child(disc)
+	for k in 10:
+		var a := TAU * k / 10.0
+		var tooth := MapProps.box(Vector3(0.16, 0.2, 0.14), iron, Vector3(sin(a), cos(a), 0) * 0.56)
+		tooth.rotation.z = -a
+		wheel.add_child(tooth)
+	var bar := MapProps.cyl(0.06, 0.6, brass, Vector3(0.34, 0, 0.35))
+	bar.rotation.x = PI / 2.0
+	wheel.add_child(bar)
+	return root
 
 
 ## Say each [line, seconds] in turn. False if skipped meanwhile.
@@ -129,6 +178,7 @@ func _cleanup() -> void:
 		_sun.light_energy = _sun_energy_saved
 	if is_instance_valid(_gate):
 		_gate.queue_free()
+	_hide_clue()
 
 
 # ================================================================= the sky
@@ -147,12 +197,15 @@ func _build_sky() -> void:
 	_sun_colour_saved = _sun.light_color
 	_sun_energy_saved = _sun.light_energy
 	var theme: Dictionary = MapWorld.THEMES[prev_world]
-	_from = _look_of(load(theme.env), theme)
-	_to = _look_of(_env_saved, {"sun": _sun_colour_saved, "energy": _sun_energy_saved})
+	_from = look_of(load(theme.env), theme)
+	_to = look_of(_env_saved, {"sun": _sun_colour_saved, "energy": _sun_energy_saved})
 	blend = 0.0
 
 
-func _look_of(env: Environment, theme: Dictionary) -> Dictionary:
+## A world's look, as plain numbers we can blend: its sky, fog, ambient light
+## and sun. (Static, so the opening can use it too: it turns First Light's sky
+## into the eclipse's.)
+static func look_of(env: Environment, theme: Dictionary) -> Dictionary:
 	var sky := env.sky.sky_material as ProceduralSkyMaterial
 	return {"top": sky.sky_top_color, "horizon": sky.sky_horizon_color,
 		"ground": sky.ground_horizon_color, "bottom": sky.ground_bottom_color,
@@ -161,18 +214,22 @@ func _look_of(env: Environment, theme: Dictionary) -> Dictionary:
 
 
 func _apply_blend() -> void:
-	if _sky == null:
-		return
-	var t := blend
-	_sky.sky_top_color = (_from.top as Color).lerp(_to.top, t)
-	_sky.sky_horizon_color = (_from.horizon as Color).lerp(_to.horizon, t)
-	_sky.ground_horizon_color = (_from.ground as Color).lerp(_to.ground, t)
-	_sky.ground_bottom_color = (_from.bottom as Color).lerp(_to.bottom, t)
-	_env.fog_light_color = (_from.fog as Color).lerp(_to.fog, t)
-	_env.ambient_light_color = (_from.ambient as Color).lerp(_to.ambient, t)
-	_env.ambient_light_energy = lerpf(_from.ambient_energy, _to.ambient_energy, t)
-	_sun.light_color = (_from.sun as Color).lerp(_to.sun, t)
-	_sun.light_energy = lerpf(_from.energy, _to.energy, t)
+	if _sky:
+		blend_look(_env, _sun, _from, _to, blend)
+
+
+## Set a sky and a sun somewhere between two looks (t: 0 = from .. 1 = to).
+static func blend_look(env: Environment, sun: DirectionalLight3D, from: Dictionary, to: Dictionary, t: float) -> void:
+	var sky := env.sky.sky_material as ProceduralSkyMaterial
+	sky.sky_top_color = (from.top as Color).lerp(to.top, t)
+	sky.sky_horizon_color = (from.horizon as Color).lerp(to.horizon, t)
+	sky.ground_horizon_color = (from.ground as Color).lerp(to.ground, t)
+	sky.ground_bottom_color = (from.bottom as Color).lerp(to.bottom, t)
+	env.fog_light_color = (from.fog as Color).lerp(to.fog, t)
+	env.ambient_light_color = (from.ambient as Color).lerp(to.ambient, t)
+	env.ambient_light_energy = lerpf(from.ambient_energy, to.ambient_energy, t)
+	sun.light_color = (from.sun as Color).lerp(to.sun, t)
+	sun.light_energy = lerpf(from.energy, to.energy, t)
 
 
 # ================================================================= the gate

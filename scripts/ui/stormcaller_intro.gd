@@ -6,13 +6,13 @@ extends LevelCutscene
 ## climb up to it, and the rewind that carries Tick back through the boss.
 ##
 ## The story it tells (see LORE.md, "Skyward: the Stormcaller"):
-##   1. Tick walks onto the arena; high above, a shard of the day.
+##   1. Tick walks onto the arena; high above, a shard of the day. The shards
+##      ARE the hours lost in the break, the ones with no Keeper to hold them
+##      (morning, afternoon, dusk): that's why Tick's journey skips them.
 ##   2. Following the Stormcaller round the sky: it caught every shard it
 ##      could and holds them up with its winds. It isn't cruel; it just
 ##      can't bear to let one fall.
-##   3. The climb: touch the shard, and it snatches it back and throws you
-##      off the sky. But a rewind carries you back the way you came, straight
-##      through it.
+##   3. The climb: whoever reaches for a shard is thrown off the sky.
 ##   4. Back behind Tick: thunder. The fight begins.
 ##
 ## While it plays the Stormcaller is `calm`: it circles, the shard shows up,
@@ -43,6 +43,7 @@ func _run() -> void:
 	_walk_player(Vector3.FORWARD, 0.25, 1.4)
 	if not await _wait(0.8): return
 	if not await _say("Above the clouds, the shards of the broken day drifted on the wind.", 4.4): return
+	if not await _say("Morning. Afternoon. Dusk. All the hours that had no one left to hold them.", 5.0): return
 
 	# 2. The Stormcaller, followed round the sky (see _process).
 	_follow = true
@@ -51,10 +52,8 @@ func _run() -> void:
 	_follow = false
 
 	# 3. The climb up to the shard.
-	_dolly(centre + Vector3(-10, 3, 10), shard, centre + Vector3(-7, 8, 8), shard, 11.0)
-	if not await _say("Climb up to a shard, and it would snatch it back...", 3.4): return
-	if not await _say("...and its wind would throw you off the sky.", 3.0): return
-	if not await _say("But a rewind carries you back the way you came: straight through it.", 4.2): return
+	_dolly(centre + Vector3(-10, 3, 10), shard, centre + Vector3(-7, 8, 8), shard, 5.5)
+	if not await _say("And whoever reached for one, its wind threw off the sky.", 4.2): return
 
 	# 4. Behind Tick again: thunder.
 	var here := _player.global_position

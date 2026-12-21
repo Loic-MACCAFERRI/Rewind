@@ -47,6 +47,11 @@ func _run() -> void:
 	var story := _story()
 	var player := tree.get_first_node_in_group("player") as Player
 	_check("1-1 opens with Tick's story", story != null)
+	var parts := player.animator.find_children("*", "MeshInstance3D", true, false) if player else []
+	var stray := 0.0
+	for m: MeshInstance3D in parts:
+		stray = maxf(stray, (m.global_transform * m.get_aabb().get_center()).distance_to(player.global_position))
+	_check("Tick's pieces all lie near him", stray < 2.5, "(%.2f m at most)" % stray)
 	_check("the story holds the controls", player != null and player.locked)
 	_check("the timer waits for the story", not GameState.timer_running)
 	_check("no rewind during the story", not TimeManager.enabled)

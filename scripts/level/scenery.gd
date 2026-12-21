@@ -1195,11 +1195,12 @@ func _tower(st: SurfaceTool, area: AABB) -> void:
 		_spinners.append([_hand(face, 2.6, 0.55, flat), 240.0])   # hour hand: a lap every 240 s
 		_spinners.append([_hand(face, 4.0, 0.35, flat), 20.0])    # minute hand: a lap every 20 s
 	else:
-		# Broken hands, stuck where the clock stopped: the hour hand bent at
-		# twenty past four, the minute hand snapped off short at eleven. Its
-		# broken tip hangs off the rim below. They still twitch (see _process).
-		_spinners.append([_hand(face, 2.6, 0.55, flat), 0.0, "twitch", -2.2, 0.05])
-		_spinners.append([_hand(face, 1.8, 0.35, flat), 0.0, "twitch", 0.55, 0.12])
+		# Broken hands, stuck where the clock stopped: at twelve, noon and
+		# midnight at once (the moment World 6 is made of). The hour hand is a
+		# little bent, the minute hand snapped off short; its broken tip hangs
+		# off the rim below. They still twitch (see _process).
+		_spinners.append([_hand(face, 2.6, 0.55, flat), 0.0, "twitch", 0.07, 0.05])
+		_spinners.append([_hand(face, 1.8, 0.35, flat), 0.0, "twitch", -0.1, 0.12])
 		var tip := MeshInstance3D.new()
 		var bar := BoxMesh.new()
 		bar.size = Vector3(0.35, 2.4, 0.1)

@@ -2,12 +2,14 @@ class_name KeeperOfDawn
 extends Node3D
 ## THE KEEPER OF DAWN, the final boss (World 7, the top of the Great Clock).
 ##
-## Who it is (LORE.md, "The last night"): the Keeper who built Tick. The Great
-## Clock was winding down to a last night with no dawn after it, so the Keeper
-## turned the whole clock backwards until it broke, and sealed itself in gold,
-## out of time, to hold the world still. Tick has climbed all the way up to
-## mend the clock. The Keeper begs him not to: mending it starts the countdown
-## to the last night again.
+## Who it is (LORE.md, "The last night"): the Keeper who built Tick. Tick wound
+## the clock's small springs; the great one, with its three keys, was the
+## Keeper's own job, and every winding held a little less than the one before.
+## Rather than wait for a last night with no dawn after it, the Keeper turned
+## the whole clock backwards until it broke, and sealed itself in gold, out of
+## time, to hold the world still. Tick has climbed all the way up to mend it.
+## The Keeper begs him not to (KeeperIntro): winding it buys more mornings, but
+## it starts the countdown to the last night again.
 ##
 ## So Tick doesn't fight his maker: he never hits it. He WINDS THE CLOCK
 ## FORWARD while the Keeper turns it back.
@@ -92,6 +94,10 @@ const SKY := {
 	"ground_bottom_color": Color(0.45, 0.4, 0.5),
 }
 
+## True while KeeperIntro plays: the hands stand still and touch nobody, the
+## keys can't be wound, and the Keeper only watches Tick.
+var calm := false
+
 var hits := 0
 var is_defeated := false         ## the fight is over (no more danger)
 var is_finished := false         ## ...and the ending shot is done, exit open
@@ -165,6 +171,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if TimeManager.is_frozen and not TimeManager.is_rewinding:
 		return            # Tick is dead: everything waits for you to rewind or give up
+	if calm:
+		_turn_keeper(p, delta)
+		return
 	# The hands and the waves are gold: they keep going through any rewind.
 	for i in hands.size():
 		hands[i].rotation.y += deg_to_rad(_hand_speed[i]) * delta

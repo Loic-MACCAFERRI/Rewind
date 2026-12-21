@@ -1,7 +1,7 @@
 class_name Stormcaller
 extends Node3D
-## THE STORMCALLER, World 5's boss: the Keeper of the sky. When the day broke
-## into pieces, it began gathering the SHARDS before they could fall into the
+## THE STORMCALLER, World 5's boss: a storm (not a Keeper: it has no
+## hour of its own). When the day broke into pieces, it began gathering the SHARDS before they could fall into the
 ## clouds, and it never stopped (LORE.md). A body of storm cloud, a gold mask, a
 ## crown of gold spikes, and the shards it has already caught circling round it.
 ##

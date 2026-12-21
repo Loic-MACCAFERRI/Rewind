@@ -436,6 +436,20 @@ func explode() -> void:
 		_debris_spin[i] = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * explode_spin
 
 
+## For cutscenes (TickStory): the parts lie scattered at `places` (world
+## transforms, in the order of PARTS) instead of flying off at random. Random
+## is right in the game, but a filmed shot needs to know where they end up:
+## thrown near an edge, Tick's chest could roll off it, camera and all.
+func scatter(places: Array[Transform3D]) -> void:
+	_exploded = true
+	_reassemble_t = -1.0
+	for i in PARTS.size():
+		_nodes[i].top_level = true
+		_nodes[i].global_transform = places[i]
+		_debris_vel[i] = Vector3.ZERO
+		_debris_spin[i] = Vector3.ZERO
+
+
 ## For cutscenes (TickStory): fly the scattered parts back together, slowly.
 ## Throw them apart first with explode().
 func reassemble(time: float) -> void:

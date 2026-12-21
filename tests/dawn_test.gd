@@ -233,11 +233,36 @@ func _endings() -> void:
 	_check("and runs into the Keeper's fight", GameState.current_level == KEEPER and tree.current_scene is Level,
 			str(tree.current_scene))
 	_check("it's remembered as seen", GameState.stories_seen.has("ending_fake"))
+
+	# Skipping it: the first Esc only jumps to the jam, so nobody misses the
+	# twist by accident; the second one goes to the fight.
+	var skip := InputEventAction.new()
+	skip.action = "ui_cancel"
+	skip.pressed = true
+	GameState.play_ending("fake")
+	await _wait(2.0)
+	scene = tree.current_scene as EndingScene
+	Input.parse_input_event(skip)
+	await _wait(1.0)
+	_check("the first Esc jumps to the jam", tree.current_scene == scene and scene != null and scene._jammed)
+	Input.parse_input_event(skip)
+	await _until(func(): return GameState.current_level == KEEPER and tree.current_scene is Level, 4.0)
+	_check("the second goes to the fight", GameState.current_level == KEEPER and tree.current_scene is Level)
+
 	GameState.play_ending("true")
 	await _frames(10)
 	scene = tree.current_scene as EndingScene
 	_check("the true ending opens", scene != null and not scene.fake)
-	await _wait(3.0)
+	# The montage and the rest, played fast, up to the credits.
+	_check("the freed bosses aren't gold any more", scene._world._visits.values().all(func(v):
+		return v.root.find_children("*", "MeshInstance3D", true, false).all(func(m):
+			return m.material_override != ClockRestarts.GOLD_MAT)))
+	var hand: float = scene._boss.hands[0].rotation.y
+	Engine.time_scale = 5.0
+	await _wait(12.0)               # (frames, each 5 times as long: about a minute)
+	Engine.time_scale = 1.0
+	_check("the clock's hand went forward", scene._boss.hands[0].rotation.y < hand - deg_to_rad(30.0))
+	_check("still the ending, its sky back", tree.current_scene == scene and scene._cam.environment == null and scene._top.visible)
 	var esc := InputEventAction.new()
 	esc.action = "ui_cancel"
 	esc.pressed = true

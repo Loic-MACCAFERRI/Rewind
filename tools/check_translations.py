@@ -27,7 +27,7 @@ ClockHands Hall Gorge Keeper Skeleton3D Chest AnimationPlayer KeeperMesh UpperAr
 LowerArm Hand Grip Wrist Elbow LeftHand RightHand Proximal Intermediate ChestGear
 Pendulum Label PanelContainer HSlider LineEdit Bahnschrift Arial Inter BOSS REWIND
 Escape XII II III IV VI VII VIII IX XI Debug English Français F3 Mode Quota
-Hands Arena GreatClock
+Hands Arena GreatClock Stranger BlackSun
 """.split()) | {
     # Several words, but still never shown to players (debug, logs, fonts...).
     "that code is taken", "how much are we running", "not reassembling", "not a ghost",

@@ -35,8 +35,12 @@ func _run() -> void:
 	for i in GameState.LEVELS.size():
 		if GameState.LEVELS[i].has("story"):
 			with_story.append(i)
-	_check("every boss but the last has an introduction, every world after the first an arrival",
-			with_story.size() == 11, "(%d)" % with_story.size())
+	_check("every boss has an introduction, and Worlds 2 to 6 an arrival",
+			with_story.size() == 12, "(%d)" % with_story.size())
+	# Only some of them, to run the test in several games at once.
+	var only := OS.get_cmdline_user_args()
+	if not only.is_empty():
+		with_story = with_story.filter(func(i): return only.has(str(i)))
 	for index in with_story:
 		var label: String = GameState.LEVELS[index].name
 		var is_boss: bool = GameState.LEVELS[index].get("boss", false)

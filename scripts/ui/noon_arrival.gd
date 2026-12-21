@@ -75,7 +75,7 @@ func _run() -> void:
 	Sfx.play("tick", 4.0, 0.0)
 	_shake = 0.05
 	create_tween().tween_property(self, "_shake", 0.0, 0.5)
-	if not await _say("...and at noon, the sun stopped.", 2.6): return
+	if not await _say("...and at noon, it met a sun that would not move.", 3.2): return
 
 	# 2. Tick steps out of the hour gate.
 	_follow_sun = false
@@ -91,7 +91,6 @@ func _run() -> void:
 	# 3. Up and out over the canyon.
 	var here := _player.global_position
 	_dolly(here + Vector3(-2.5, 2.5, 5.0), here + Vector3(0, 1.5, -20), here + Vector3(-4.0, 9.0, 9.0), here + Vector3(0, 0, -45), 11.0)
-	if not await _say("Here, the sun hadn't moved since the clock broke.", 3.4): return
 	if not await _say("An hour that never ends had baked the land to sand, and dried every river to dust.", 5.0): return
 
 	# 4. Far down the canyon: the Sundial Sentinel's arena.
@@ -102,6 +101,8 @@ func _run() -> void:
 	# narrower field of view. The hand-over eases it back to the player's.
 	create_tween().tween_property(_cam, "fov", 16.0, 4.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if not await _say("And far down the canyon, something was holding the sun in place.", 4.4): return
+	# Why Tick doesn't just climb the tower now: this is the plan for the game.
+	if not await _say("The clock couldn't be mended while its hours were held. So Tick would free them, one by one.", 5.4): return
 	await _hand_over(2.4)
 
 

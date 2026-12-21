@@ -26,11 +26,19 @@ const CRANK_ARM := 0.4     ## how far the bar is from the crank's axle
 const ARM_REACH := 1.56    ## shoulder to wrist with the arm straight (upper arm 0.85 + lower arm 0.71)
 const HOLD_RADIUS := 0.15  ## the circle the fingers follow round the bar: its radius plus a finger
 const KNUCKLES := 0.076    ## from the wrist to the knuckles, along the hand (from the rig)
+const CRANK_SPOT := Vector3(5.6, 0.0, -3.3)   ## where the Keeper stands, at its crank
 const FINGER := [0.1, 0.09] ## the two finger segments' lengths (to the next joint, to the tip)
 
 var frenzy := 0.0                 ## 0 = calm .. 1 = about to break
 var reverse := false              ## the gears and the clock's hands turn backwards (story version A)
-var shadow := 0.0                 ## 0 = the Keeper as it is .. 1 = a black silhouette (who is it?)
+## True: the figure at the crank is nobody we could recognise. The Keeper goes
+## away and a plain dark cloak stands in its place (_build_stranger). Painting
+## the Keeper black isn't enough: the sunburst crest on its hood gives it away.
+var stranger := false:
+	set(v):
+		stranger = v
+		keeper.visible = not v
+		_stranger.visible = v
 var environment: Environment      ## the hall's dark, warm, foggy look
 var gears: GearTrain
 var crown: MeshInstance3D         ## the big gear the Keeper's crank drives: it snaps
@@ -44,13 +52,13 @@ var _rig: KeeperRig               ## turns the chest gear, swings the pendulum, 
 var _ik: TwoBoneIK3D              ## bends both arms so the wrists reach the bar
 var _grip: KeeperGrip             ## turns the hands to the bar and closes the fingers round it
 var _anim: AnimationPlayer        ## the model's own "Idle" (breathing, head, skirt)
-var _mesh: MeshInstance3D         ## the Keeper's skinned mesh (for the silhouette)
-var _silhouette: StandardMaterial3D ## drawn over the Keeper: black, as opaque as `shadow`
 var _chest_rest: Vector3          ## where the Keeper's chest is, to measure the reach from
 var _grips: Array[Node3D] = []    ## the two points on the crank's bar the hands hold
 var _wrists: Array[Node3D] = []   ## the IK targets: where each wrist must be to hold the bar
 var _gear_angle := 0.0            ## the chest gear's turn
 var _swing := 0.0                 ## the pendulum's phase
+var _stranger: Node3D             ## the cloaked figure (see `stranger`)
+var _tending: Node3D              ## what the Keeper's hand is on, away from its crank (see tend)
 var _pieces: Array = []           ## flying bits of the broken gear: [node, velocity, spin]
 
 
@@ -72,7 +80,6 @@ func _process(delta: float) -> void:
 	_hands[0].rotation.z = _hand_angle / 12.0
 	_hands[1].rotation.z = _hand_angle
 	lamp.light_color = DAWN.lerp(Color(1.0, 0.25, 0.15), frenzy)
-	_shade()
 	_reach()
 	# The Keeper's own clockwork runs with the machine: its chest gear turns
 	# and its pendulum swings, faster and faster (and stops when it breaks).
@@ -113,11 +120,25 @@ func snap() -> void:
 	var stagger := create_tween()
 	stagger.tween_property(keeper, "position:z", keeper.position.z + 1.2, 0.4) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var recoil := create_tween()
+	recoil.tween_property(_stranger, "position:z", _stranger.position.z + 1.2, 0.4) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# It lets go of the crank: fading the IK's influence to 0 hands the arms
 	# back to the Idle animation, so they fall to its sides; it straightens up.
 	create_tween().tween_property(_ik, "influence", 0.0, 0.35)
 	create_tween().tween_property(_rig, "lean", -0.12, 0.4)
 	create_tween().tween_property(_grip, "influence", 0.0, 0.3)
+
+
+## Send the Keeper away from its crank, to stand at `at` (hall space), turned by
+## `yaw`, with its right hand on `target` (a node it follows every frame).
+## tend(null) puts it back at the crank. TickStory uses it: the Keeper winding
+## the key on Tick's back.
+func tend(target: Node3D, at := CRANK_SPOT, yaw := PI) -> void:
+	_tending = target
+	keeper.position = at
+	keeper.rotation = Vector3(0, yaw, 0)
+	_grip.influence = 0.0 if target else 1.0     # the fingers were bent for the crank's bar
 
 
 ## A one-off burst of little cubes flying out from `at` (sparks, or debris),
@@ -170,6 +191,13 @@ static func burst(parent: Node3D, at: Vector3, colour: Color, count: int, speed:
 func _reach() -> void:
 	if not gears.running:
 		return
+	if _tending:
+		# The right hand on what it's tending, the left one resting in front.
+		# (Grip 0 is the left, 1 the right.)
+		_wrists[1].global_position = _tending.global_position + Vector3(0, 0.1, 0)
+		_wrists[0].global_position = keeper.to_global(Vector3(0.45, 1.5, 0.75))
+		_rig.lean = 0.22
+		return
 	var along := _handle.global_basis.z.normalized()      # the bar's direction
 	var palm := Vector3.DOWN.slide(along).normalized()
 	for i in _grips.size():
@@ -181,18 +209,6 @@ func _reach() -> void:
 	_rig.lean = clampf((far - 1.3) * 0.5, 0.0, 0.3) + 0.08
 	# (Kept small: a bigger sway carries a shoulder out of reach of the bar.)
 	keeper.rotation.z = sin(gears.drive * 2.0) * 0.02 * (1.0 + frenzy)
-
-
-## The silhouette: a second material drawn over the Keeper's own
-## (`material_overlay`): unlit black, with `shadow` as its opacity. Unlit means
-## no light can show the Keeper through it, whatever the lamps do. At 0 it's
-## taken off entirely, so it costs nothing.
-func _shade() -> void:
-	if shadow <= 0.0:
-		_mesh.material_overlay = null
-		return
-	_silhouette.albedo_color.a = clampf(shadow, 0.0, 1.0)
-	_mesh.material_overlay = _silhouette
 
 
 ## Bits of the snapped gear fly off and fall (a simple hand-made physics:
@@ -286,7 +302,8 @@ func _build() -> void:
 	grip.position.z = -0.45
 	_handle.add_child(grip)
 
-	_build_keeper(Vector3(5.6, 0.0, -3.3))
+	_build_keeper(CRANK_SPOT)
+	_build_stranger()
 
 	# Light: a warm lamp in front (it turns red as things go wrong), and the
 	# glow of the face on the gears around it.
@@ -338,12 +355,6 @@ func _build_keeper(at: Vector3) -> void:
 	_anim.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 	_anim.play("Idle")
 
-	_mesh = keeper.find_child("KeeperMesh", true, false) as MeshInstance3D
-	_silhouette = StandardMaterial3D.new()
-	_silhouette.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_silhouette.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_silhouette.albedo_color = Color(0.01, 0.008, 0.012, 0.0)
-
 	_rig = KeeperRig.new()
 	skel.add_child(_rig)
 
@@ -387,6 +398,32 @@ func _build_keeper(at: Vector3) -> void:
 	skel.add_child(_grip)
 	_finger_curls()
 	_reach()           # so the very first frame already has the grip
+
+
+## The stranger: a tall black cloak with a hood, and two sleeves out to the
+## crank. Unlit, so no lamp can show a face: it's a shape, not a someone.
+func _build_stranger() -> void:
+	_stranger = Node3D.new()
+	_stranger.name = "Stranger"
+	_stranger.position = CRANK_SPOT
+	add_child(_stranger)
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.albedo_color = Color(0.01, 0.008, 0.012)
+	_stranger.add_child(MapProps.cyl(0.95, 2.9, black, Vector3(0, 1.45, 0), 0.42))
+	_stranger.add_child(MapProps.ball(0.46, black, Vector3(0, 3.0, -0.1)))
+	_stranger.add_child(MapProps.cyl(0.46, 0.7, black, Vector3(0, 3.45, 0.05), 0.02))
+	for x in [-0.42, 0.42]:
+		var sleeve := MapProps.box(Vector3(0.26, 0.26, 1.1), black, Vector3(x * 0.8, 2.45, -0.6))
+		_stranger.add_child(sleeve)
+	# A dull red glow on the wall behind, so the dark shape shows against it.
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.35, 0.2)
+	glow.light_energy = 5.0
+	glow.omni_range = 6.0
+	glow.position = Vector3(2.2, 2.4, -0.4)
+	_stranger.add_child(glow)
+	_stranger.visible = false
 
 
 ## How far to bend each finger joint so the finger runs round the bar. Picture

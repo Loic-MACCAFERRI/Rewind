@@ -171,6 +171,7 @@ scripts/
     intro_cutscene.gd  the opening cutscene (scenes/menus/intro.tscn), played on the first Play
     ending.gd          both endings (scenes/menus/ending.tscn): the fake one after the Echo
                        (the credits jam and roll back), and the true one after the Keeper
+    clock_restarts.gd  the true ending's montage: the bosses, freed, back at work
     level_cutscene.gd  the base of every cutscene played inside a level (holds the game,
                        camera, subtitles, skip, the hand-over to the player's camera)
     tick_story.gd      Tick's story: the second cutscene, played inside level 1-1 right after
@@ -178,6 +179,7 @@ scripts/
     warden_intro.gd    the Night Warden's introduction (World 3's boss)
     sentinel_intro.gd, foreman_intro.gd, stormcaller_intro.gd, echo_intro.gd
                        the other bosses' introductions (Worlds 2, 4, 5 and 6)
+    keeper_intro.gd    the Keeper of Dawn makes its case, before the last fight
     noon_arrival.gd    arriving at High Noon (2-1, the first time): why it's a desert
     world_arrival.gd   the base of the other arrivals in a new world (the sky changes,
                        an hour gate, the land, what's ahead)
@@ -478,17 +480,18 @@ save brings it back.
 
 1. **Inside the Great Clock**: the back of its glowing face, a wall of gears and a
    Keeper at a crank. The narrator says what the clock is for.
-2. **One day**: the clock was winding down to the last night, and someone turns it
-   backwards, faster and faster, until the big gear snaps into pieces. The gears, the
+2. **One day**: "lately, the nights had been growing longer", and someone turns the
+   clock backwards, faster and faster, until the big gear snaps into pieces. The gears, the
    ticking, the shake and the red light all follow one number, `_frenzy`, going from
    0 to 1.
-   - *Who* is kept secret: the figure at the crank fades to a black silhouette
-     (`ClockHall.shadow`, an unlit black `material_overlay` drawn over the Keeper's
-     mesh), and the whole clock turns backwards (`ClockHall.reverse`). It was the
-     Keeper of Dawn, the final boss (see LORE.md, "The break").
+   - *Who* is kept secret: there's nobody in the picture, only the gear turning the
+     wrong way (`ClockHall.reverse`). It was the Keeper of Dawn, the final boss (see
+     LORE.md, "The break"). An earlier version painted the Keeper black, but the crest on
+     its hood gave it away.
 3. **Outside**: the clock tower above the World 1 gorge. Its hands spin backwards,
-   faster and faster (a negative `Scenery.clock_speed`), until the clock blows apart
-   in a flash.
+   faster and faster (a negative `Scenery.clock_speed`), while the sky turns dark red
+   and a black sun opens behind it (`_darken`, `_build_black_sun`: World 6's own sky
+   and eclipse), until the clock blows apart in a flash.
 4. **Half a second of white**, while the tower is swapped for the ruin.
 5. **The ruined, smoking tower**, the same one you walk towards in World 1. The
    camera glides down into the gorge and stops exactly where level 1-1's camera
@@ -601,9 +604,10 @@ Enter skips it. It doesn't come back when you restart or replay 1-1.
 
 1. **The gorge**: Tick lies in pieces on the first stones, faintly ticking.
 2. **A memory** (the opening's hall, faded): the Keeper of Dawn built Tick to look
-   after the Great Clock. He had no time of his own, only the key on his back.
-3. **The day it broke**: the lamps go out, and a silhouette turns the clock backwards
-   (Tick never saw who). Tick runs to stop it; the big gear snaps, and a splinter of
+   after the Great Clock. He had no time of his own, only the key on his back: we see
+   the Keeper wind it, at its workbench (`ClockHall.tend`).
+3. **The day it broke**: the lamps go out, and a cloaked figure turns the clock
+   backwards (Tick never saw who; it's a stand-in, `ClockHall.stranger`). Tick runs to stop it; the big gear snaps, and a splinter of
    the clock's spring flies into his chest. White.
 4. **Back in the gorge**: his chest glass sputters orange, then glows blue (the
    splinter: three seconds of time), and his pieces fly back together, the way they
@@ -620,8 +624,8 @@ How it's built (`scripts/ui/tick_story.gd`, on top of `LevelCutscene`, below):
   hand-over seamless: no scene change, just a camera that ends where the player's
   camera already is. `IntroCutscene._finish()` sets `GameState.tick_story_pending`,
   and `Level._ready()` adds a `TickStory` node when it sees it (and clears it).
-- **Tick's pieces** are his real death pieces: `TickAnimator.explode()` throws them,
-  and the new `TickAnimator.reassemble(time)` flies them back slowly (1.4 s instead of
+- **Tick's pieces** are his real death pieces: `TickAnimator.scatter()` lays them out
+  (always the same way, so the camera never misses them), and `TickAnimator.reassemble(time)` flies them back slowly (1.4 s instead of
   the rewind's 0.3 s).
 - **The glow is the real rewind meter.** The story sets `TimeManager.meter` to 0 (chest
   dark), then tweens it to full: the chest's glass and clock hands follow it by
@@ -673,8 +677,9 @@ the plates, jam them).
 About 45 seconds: Tick comes into the courtyard; the Warden, close, from below; the
 beam sweeping the flagstones from high above; a pillar and its long shadow; a sunset
 crystal glowing on its stand; then back behind Tick as the lantern turns his way. It
-says who the Warden is (keeper of the night, the one that sends the patrols) and the
-fight's rules (its light sees, the pillars hide you, bring it the sunset).
+says who the Warden is (the Keeper of the Night, who keeps everyone asleep so nobody
+sees the last night, and who sent the patrols) and shows what the fight is made of (its
+light, the pillars' shadows, the sunset).
 - **`NightWarden.calm`:** while it plays the beam turns slowly and sees nobody.
 
 ### Arriving at High Noon (2-1)
@@ -690,10 +695,15 @@ About 40 seconds, and it answers "why am I suddenly in a desert?":
 
 ### Every boss has an introduction, every world an arrival
 The story between two worlds has two halves: the boss's **introduction** (the first
-time its level starts: what it is, why Tick must beat it, and the fight's rules), and
+time its level starts: what it is, what it wants, and what the fight is made of), and
 the **arrival** at the next world (the first time its first level starts: what the
-boss's defeat changed, and how Tick got here). The Keeper of Dawn's are the two
-endings instead (`ending.gd`).
+boss's defeat changed, and how Tick got here). The fake ending is the "arrival" at the
+Keeper of Dawn. The introductions don't explain the controls: the level's hint does,
+right after.
+
+- **The Keeper of Dawn's introduction** (`keeper_intro.gd`) is the only one where the
+  boss speaks. It says *why* it broke the clock before you fight it, so you wind the
+  keys knowing what it means.
 
 - **The other boss introductions** (`sentinel_intro.gd`, `foreman_intro.gd`,
   `stormcaller_intro.gd`, `echo_intro.gd`) follow the Regulator's: about 40 seconds,
@@ -708,7 +718,9 @@ endings instead (`ending.gd`).
   all the same way, like chapters of one story: under the sky, which blends from the
   last world's into this one's; Tick stepping out of an hour gate; up over the new
   land; then a zoom towards the world's landmark in the sky (the moon, the gears, the
-  eclipse), pointing at what's waiting at the end of the world.
+  eclipse), pointing at what's waiting at the end of the world. Clockwork and Eclipse
+  also have a **clue** about who broke the clock (`_show_clue`): the crank, then a
+  shadow standing at it.
 - **`tests/cutscene_shots.tscn`** takes screenshots of any of them (needs a window):
   `-- <folder> [en|fr] [level index ...]`.
 
@@ -1022,7 +1034,7 @@ padlock and block the path. The panel at the bottom left shows the level under T
 
 6. **Rush Hour**: sideways ferries (one out of step with the others), two lifts, a long ride.
 7. **Regrowth**: orange tiles that grow back after a few seconds; stepping stones over a spiked floor.
-8. **Clock Tower**: a climb up a spiral of steps, a lift, a **gold lift** that rewinding can't bring down, crumbling tiles at the top.
+8. **Noon Spire**: a climb up a spiral of steps, a lift, a **gold lift** that rewinding can't bring down, crumbling tiles at the top.
 9. **Relay**: doors that need two plates. Room 1: two boxes. Room 2: one box, and you are the second weight.
 10. **Sundial**: ferries, a guard, a lift, regrowing tiles, a long ride and a guard at the goal.
 **2-B. Boss: The Sundial Sentinel** (`level_32`): you fight on the face of a giant
@@ -1281,8 +1293,15 @@ isn't spoiled.
    - **The true ending** follows the first time you finish it. It opens on the clock
      top where the fight ended: `ending.gd` copies the level's set and builds the real
      `KeeperOfDawn` on it, at rest (with no player in the scene its fight never
-     starts). The Keeper talks to Tick and they walk to the edge together. "The End"
-     comes up there, and the credits roll beside them all the way to the end.
+     starts). Its hands tick forward once a second, all the way through the credits.
+     First a montage (`clock_restarts.gd`) shows the world starting again: the big gear
+     comes back together, and the Regulator, the Foreman, the Sentinel and the Warden,
+     no longer gold, go back to work. Each shot is the real boss level, loaded without
+     its player and with the boss `calm`; only one is shown at a time. Then the Keeper
+     talks to Tick, gives him back the splinter in his chest, and they walk to the edge
+     together. "The End" comes up there, and the credits roll beside them to the end.
+   - **Skipping the fake ending** takes two presses: the first jumps to the moment the
+     credits jam (so nobody skips the twist by accident), the second to the fight.
    - **`dawn_test` plays the whole fight** with key presses only, and checks the forced
      rewind, the keys, both endings and the hidden world.
 
@@ -1482,13 +1501,12 @@ Tick there.
   and its shadow. The arm is drawn in the world, so it can poke into a wall you stand against.
 - The takeoff squash starts on the first frame in the air, not before: delaying the
   jump for an anticipation pose would make the controls feel late.
-- No gamepad support (only keyboard + mouse).
 - The landing marker is a `Decal`, which needs the Forward+ or Mobile renderer
   (the default). It won't show with the Compatibility renderer.
 - **R** sends you back to the last checkpoint (or the start, if you haven't reached one) and
   the timer keeps running. **U** restarts the whole level and resets the timer.
-- Menus are built for mouse and keyboard. Arrow keys and Enter work, but there is no
-  gamepad navigation.
+- The level editor needs a mouse and keyboard. Everything else also works with a
+  gamepad.
 - UI fonts come from Windows (Bahnschrift, Segoe UI). On other systems Godot falls
   back to similar fonts, so the menus can look slightly different.
 - Rewind is frame-based (180 physics frames). This is fine because physics always

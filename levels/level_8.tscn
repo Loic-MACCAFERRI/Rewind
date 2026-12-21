@@ -20,7 +20,7 @@
 
 [node name="Level" type="Node3D"]
 script = ExtResource("level")
-level_title = "Clock Tower"
+level_title = "Noon Spire"
 kill_y = -10
 intro_hint = "Up is the only way."
 

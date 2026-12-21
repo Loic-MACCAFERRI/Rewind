@@ -11,8 +11,7 @@ extends LevelCutscene
 ##   2. In the middle, a dark copy of Tick rises out of the floor: every
 ##      second he ever rewound was left behind somewhere, and here they've
 ##      piled up into the Echo.
-##   3. The ring and the gold switch: daylight burns it, and the switch lets
-##      the light fall on the ring.
+##   3. The ring and the gold switch: daylight burns it.
 ##   4. Back on the Echo: it walks where Tick walked, three seconds behind,
 ##      and every rewind only feeds it. It sinks into his shadow.
 ##   5. Back behind Tick. The fight begins.
@@ -65,13 +64,12 @@ func _run() -> void:
 	if not await _say("Here, they had piled up into a dark copy of him: the Echo.", 4.0): return
 
 	# 3. The ring and the gold switch.
-	_dolly(centre + Vector3(0, 6.5, 10.0), ring, centre + Vector3(0, 7.5, 9.0), button, 8.5)
-	if not await _say("It was made of darkness, and daylight burns it.", 3.4): return
-	if not await _say("Step on the gold switch, and a beam of light falls on the ring.", 4.2): return
+	_dolly(centre + Vector3(0, 6.5, 10.0), ring, centre + Vector3(0, 7.5, 9.0), button, 5.5)
+	if not await _say("It was made of darkness, and daylight burned it.", 4.2): return
 
 	# 4. Back on the Echo: it sinks into the floor.
 	_dolly(centre + Vector3(-2.2, 1.4, 4.0), centre + Vector3(0, 0.6, 0), centre + Vector3(-1.6, 1.8, 3.4), centre + Vector3(0, 0.3, 0), 8.0)
-	if not await _say("It walks where Tick walked, three seconds behind him.", 3.6): return
+	if not await _say("It walked where Tick had walked, three seconds behind him.", 3.6): return
 	create_tween().tween_property(_ghost, "global_position", centre + Vector3(0, -1.4, 0), 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	if not await _say("And every rewind would only feed it.", 3.0): return
 

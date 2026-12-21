@@ -6,7 +6,7 @@ extends Node
 ## named <level index>_<n>.png. The cutscenes run twice as fast as in the game.
 ## (To record one cutscene frame by frame instead, see story_shots.gd.)
 
-const TIMES := [2.5, 8.0, 14.0, 20.0, 27.0, 34.0, 41.0]   ## seconds into each cutscene
+const TIMES := [2.5, 8.0, 14.0, 20.0, 27.0, 34.0, 41.0, 46.0]   ## seconds into each cutscene
 
 var _out := ""
 
