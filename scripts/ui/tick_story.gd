@@ -35,29 +35,23 @@ extends LevelCutscene
 ## level's WorldEnvironment).
 
 const MEMORY_AT := Vector3(0, 3000, 0)   ## where the hall is built: far above everything
-const TICK_SPOT := Vector3(-3.2, 0, -3.2)   ## where little Tick stands in the hall (hall space)
+const TICK_SPOT := MemoryHall.TICK_SPOT
 
-const BENCH := Vector3(-1.2, 1.15, -2.6)    ## the top of the workbench Tick is wound on
-
-var _hall: ClockHall
-var _memory_env: Environment       ## the hall's look, faded: this is a memory
-var _little: MapTick               ## Tick in the memory (the world map's lighter Tick)
-var _little_pivot: Node3D          ## his feet: tilting it knocks him over
-var _little_glow: StandardMaterial3D
+var _hall: MemoryHall              ## the memory's set, with little Tick in it
 
 var _spot := Vector3.ZERO          ## where Tick lies in the gorge
 var _fwd := Vector3.FORWARD        ## the way he faces (towards the tower)
 var _right := Vector3.RIGHT
-var _bench: Node3D                 ## the workbench the Keeper winds Tick on
-var _winding := false              ## the Keeper is winding his key
-var _winding_t := 0.0
 var _tick_wait := 0.0
 var _ticking := true               ## Tick's own faint tick, in the gorge
 
 
 func _setup() -> void:
 	TimeManager.meter = 0.0          # no time in him yet: his chest is dark
-	_build_memory()
+	_hall = MemoryHall.new()
+	_hall.position = MEMORY_AT
+	_hall.visible = false
+	add_child(_hall)
 	_spot = _player.global_position
 	_fwd = -_player.global_basis.z
 	_fwd.y = 0.0
@@ -88,15 +82,11 @@ func _run() -> void:
 	# From the front-right, so we see his face as he walks along the gears.
 	_dolly(_hall_at(1.8, 2.2, 1.8), _hall_at(-2.4, 1.4, -4.0), _hall_at(0.6, 1.6, 0.4), _hall_at(-1.9, 1.3, -3.8), 11.0)
 	_fade(_screen.black, 0.0, 1.2)
-	_walk(TICK_SPOT + Vector3(1.4, 0, 0), 2.2)
+	_hall.walk(TICK_SPOT + Vector3(1.4, 0, 0), 2.2)
 	if not await _say("Long ago, the Keeper of Dawn built him to look after the Great Clock.", 4.4): return
 	if not await _say("Tick oiled its gears, wound its small springs, and kept its smallest clocks on time.", 4.8): return
 	# His maker, plainly: the Keeper bends over its workbench and winds him up.
-	_little_pivot.position = BENCH
-	_little.face(Vector3(1, 0, 0.35))
-	_bench.visible = true
-	_hall.tend(_key(), BENCH + Vector3(-1.15, -BENCH.y, -0.55), deg_to_rad(68.0))
-	_winding = true
+	_hall.wind_tick()
 	_dolly(_hall_at(2.0, 2.0, 2.0), _hall_at(-1.6, 2.3, -2.9), _hall_at(1.4, 1.9, 1.3), _hall_at(-1.5, 2.25, -2.9), 7.0)
 	if not await _say("He had no time of his own. Only the key on his back, and whatever the Keeper wound into it.", 5.4): return
 
@@ -104,19 +94,18 @@ func _run() -> void:
 	#    (only a dark cloak: Tick never saw who) turns the clock backwards, faster
 	#    and faster. Tick runs to stop it. The big gear snaps, and a splinter
 	#    of the clock's spring flies straight into his chest.
-	_winding = false
-	_bench.visible = false
+	_hall.stop_winding()
 	_hall.tend(null)
 	_hall.stranger = true
-	_little_pivot.position = TICK_SPOT + Vector3(1.4, 0, 0)
+	_hall.pivot.position = TICK_SPOT + Vector3(1.4, 0, 0)
 	_cam_xf = _look(_hall_at(-5.6, 1.3, -0.6), _hall_at(3.0, 2.4, -4.0))
 	_dolly(_hall_at(-5.6, 1.3, -0.6), _hall_at(3.0, 2.4, -4.0), _hall_at(-5.0, 1.5, -0.2), _hall_at(3.6, 2.6, -4.2), 8.0)
-	_little.face(Vector3(1, 0, 0))     # turns to the Keeper
+	_hall.tick.face(Vector3(1, 0, 0))     # turns to the Keeper
 	var t := create_tween()
 	t.tween_property(_hall, "frenzy", 1.0, 7.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_hall.reverse = true
 	if not await _say("On the day the clock broke, Tick was at the foot of the gears when the lamps went out.", 4.2): return
-	_walk(TICK_SPOT + Vector3(3.6, 0, 0), 1.2)
+	_hall.walk(TICK_SPOT + Vector3(3.6, 0, 0), 1.2)
 	if not await _say("Someone was at the crank, turning it backwards. Tick ran to stop them...", 3.2): return
 	if not await _wait(0.2): return
 	# "...too late." lands on the snap and stays up through the white flash
@@ -174,13 +163,6 @@ func _process(delta: float) -> void:
 	var memory := _hall.visible
 	_shake = 0.18 * _hall.frenzy * _hall.frenzy if memory else 0.0
 	_ticks(delta, memory)
-	if _winding:
-		# The key turns under the Keeper's hand, click by click.
-		_winding_t += delta
-		_key().rotate_object_local(Vector3.BACK, 4.0 * delta)
-		if _winding_t > 0.35:
-			_winding_t = 0.0
-			Sfx.play("tick", -14.0, 0.1)
 	super._process(delta)
 
 
@@ -229,8 +211,8 @@ func _strike() -> void:
 	_hall.frenzy = 0.0
 	_shake = 0.0
 	var from := _hall.crown.global_position
-	var chest := _little.global_position + Vector3.UP * 0.75
-	var colour := _little_glow.emission
+	var chest := _hall.tick.global_position + Vector3.UP * 0.75
+	var colour := _hall.glow.emission
 	var shard := MeshInstance3D.new()
 	var bar := BoxMesh.new()
 	bar.size = Vector3(0.06, 0.06, 0.5)
@@ -250,94 +232,27 @@ func _strike() -> void:
 	shard.queue_free()
 	Sfx.play("death", -2.0, 0.0)
 	ClockHall.burst(_hall, chest, colour.lightened(0.3), 40, 6.0, 0.08)
-	_little_glow.emission_energy_multiplier = 6.0
-	_little_glow.albedo_color = colour
+	_hall.glow.emission_energy_multiplier = 6.0
+	_hall.glow.albedo_color = colour
 	# Knocked flat on his back (he faces +X, so "back" tilts towards -X).
 	var fall := create_tween().set_parallel()
-	fall.tween_property(_little_pivot, "rotation:z", 1.35, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(_little_pivot, "position:x", _little_pivot.position.x - 0.9, 0.35)
+	fall.tween_property(_hall.pivot, "rotation:z", 1.35, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(_hall.pivot, "position:x", _hall.pivot.position.x - 0.9, 0.35)
 	if not await _wait(0.25): return
 	await _fade(_screen.white, 1.0, 0.12)
 	await _wait(0.6)
 
 
-## Little Tick walks to `to` (hall space) over `time` seconds.
-func _walk(to: Vector3, time: float) -> void:
-	_little.face(to - _little_pivot.position)
-	_little.speed = _little_pivot.position.distance_to(to) / time
-	var t := create_tween()
-	t.tween_property(_little_pivot, "position", to, time)
-	t.tween_callback(func() -> void: _little.speed = 0.0)
-
-
 # ================================================================= the sets
-
-## The memory: the opening's hall, faded, with little Tick standing at the
-## foot of the gears. His chest glass is dark: he has no time of his own yet.
-func _build_memory() -> void:
-	_hall = ClockHall.new()
-	_hall.position = MEMORY_AT
-	_hall.visible = false
-	add_child(_hall)
-	# A memory: the same hall, with most of its colour drained.
-	_memory_env = _hall.environment.duplicate()
-	_memory_env.adjustment_enabled = true
-	_memory_env.adjustment_saturation = 0.45
-	_memory_env.adjustment_contrast = 1.1
-	_memory_env.ambient_light_energy = 0.8
-	# A soft warm light where Tick works, so he doesn't vanish in the dark.
-	var spot := OmniLight3D.new()
-	spot.position = TICK_SPOT + Vector3(2.5, 3.0, 2.5)
-	spot.omni_range = 8.0
-	spot.light_energy = 1.6
-	spot.light_color = ClockHall.DAWN
-	_hall.add_child(spot)
-
-	# The Keeper's workbench: without it Tick's key is below its reach.
-	_bench = Node3D.new()
-	_bench.visible = false
-	_hall.add_child(_bench)
-	var wood := MapProps.mat(Color(0.36, 0.25, 0.18), 0.0, 0.0, 0.8)
-	_bench.add_child(MapProps.box(Vector3(1.5, 0.14, 1.1), wood, BENCH - Vector3(0, 0.07, 0)))
-	for x in [-0.62, 0.62]:
-		for z in [-0.42, 0.42]:
-			_bench.add_child(MapProps.box(Vector3(0.12, BENCH.y - 0.14, 0.12), wood, BENCH + Vector3(x, -(BENCH.y + 0.14) / 2.0, z)))
-
-	_little_pivot = Node3D.new()
-	_little_pivot.position = TICK_SPOT
-	_hall.add_child(_little_pivot)
-	_little = MapTick.new()
-	_little_pivot.add_child(_little)
-	# His own copy of the glow material (the shared one is also the world
-	# map's Tick's), switched off.
-	for mi: MeshInstance3D in _little.find_children("*", "MeshInstance3D", true, false):
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.mesh.surface_get_material(i)
-			if mat and mat.resource_name == "TimeGlow":
-				if _little_glow == null:
-					_little_glow = mat.duplicate()
-					_little_glow.emission_enabled = true
-					_little_glow.emission_energy_multiplier = 0.0
-					_little_glow.albedo_color = Color(0.05, 0.07, 0.1)
-				mi.set_surface_override_material(i, _little_glow)
-	if _little_glow == null:            # no glow surface found: keep the code safe
-		_little_glow = StandardMaterial3D.new()
-		_little_glow.emission = Color(0.4, 0.85, 1.0)
-
 
 func _show_memory(on: bool) -> void:
 	_hall.visible = on
 	if _sun:
 		_sun.visible = not on
-	_cam.environment = _memory_env if on else null
+	_cam.environment = _hall.faded if on else null
 
 
 # ================================================================= places
-
-## The wind-up key on little Tick's back.
-func _key() -> Node3D:
-	return _little.find_child("WindKey", true, false) as Node3D
-
 
 ## A point near Tick in the gorge: `side` metres to his right, `up` metres up,
 ## `ahead` metres in front of him (negative = behind).

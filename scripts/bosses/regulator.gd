@@ -396,20 +396,39 @@ func _defeat() -> void:
 	var crown_pos := to_global(Vector3(CROWN.x, CROWN.y, GEAR_Z + 0.4))
 	_burst(crown_pos, 70)
 
-	# 1. The machine runs down, then ticks BACKWARDS for a moment (it's a game
+	# Filmed from the way in, with Tick on the solid floor there (BossShot):
+	# the arena's own floor may be mostly holes by now.
+	var shot := await BossShot.begin(self, Vector3(0, 0.05, 17.5))
+
+	# 1. The machine runs down, the pendulum losing its swing over Tick...
+	shot.glide(to_global(Vector3(1.9, 1.5, 22.6)), to_global(Vector3(0, 8.0, -12.0)),
+			to_global(Vector3(1.6, 1.4, 21.8)), to_global(Vector3(0, 9.5, -12.0)), 2.2)
+	shot.shake(0.25, 1.0)
+	create_tween().tween_property(_train, "speed", 0.0, 1.8).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(2.0, false).timeout
+
+	#    ...then the clock, close: it ticks BACKWARDS for a moment (it's a game
 	#    about rewinding, after all) and stops. The hands spin back with it.
+	shot.glide(to_global(Vector3(-6.0, 9.0, -8.0)), clock_position(),
+			to_global(Vector3(-4.0, 11.0, -10.5)), clock_position(), 2.8)
+	Sfx.play("rewind_start", -6.0)
 	var tw := create_tween()
-	tw.tween_property(_train, "speed", 0.0, 1.2).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_train, "speed", -2.5, 0.35)
 	tw.tween_property(_train, "speed", 0.0, 1.0).set_ease(Tween.EASE_OUT)
 	for h in _hands:
 		var ht := create_tween()
 		ht.tween_property(h, "spin_speed", 9.0, 0.6)
 		ht.tween_property(h, "spin_speed", 0.0, 1.8).set_ease(Tween.EASE_OUT)
-	await get_tree().create_timer(1.0, false).timeout
+	await get_tree().create_timer(2.6, false).timeout
+	Sfx.play("snap", -8.0, 0.0)
 
-	# 2. The floor rebuilds in a ring that grows from the centre. Each tile's
-	#    rewind history is wiped as it comes back, so rewinding can't break it again.
+	# 2. The dawn lets go: the light it held back all this time comes over the
+	#    tower, and the floor rebuilds in a ring that grows from the centre.
+	#    Each tile's rewind history is wiped as it comes back, so rewinding
+	#    can't break it again.
+	shot.glide(to_global(Vector3(13.0, 11.0, 17.0)), to_global(Vector3(0, 0.0, -1.0)),
+			to_global(Vector3(10.5, 8.5, 15.0)), to_global(Vector3(0, 0.5, 0)), 4.0)
+	_let_the_dawn_in(2.5)
 	var longest := 0.0
 	for t in _tiles:
 		var d := ((t as Node3D).global_position - global_position) * Vector3(1, 0, 1)
@@ -443,8 +462,33 @@ func _defeat() -> void:
 		_burst(base + Vector3(0, 0.5, 0), 40)
 		await rise.finished
 		g.set_deferred("monitoring", true)
+	await get_tree().create_timer(0.5, false).timeout
+	shot.end()
 	GameState.show_hint("The Regulator stops. The exit is open")
 	is_finished = true
+
+
+## The first morning since the break: the level's sun and sky warm up over
+## `time` seconds, and stay that way. (On a copy of the sky: the file belongs to
+## every World 1 level.)
+func _let_the_dawn_in(time: float) -> void:
+	var level := owner if owner else get_parent()
+	var sun := level.get_node_or_null("Sun") as DirectionalLight3D
+	var we := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var tw := create_tween().set_parallel(true)
+	tw.tween_callback(Sfx.play.bind("chime", -4.0))
+	if sun:
+		tw.tween_property(sun, "light_color", Color(1.0, 0.82, 0.58), time)
+		tw.tween_property(sun, "light_energy", sun.light_energy * 1.35, time)
+	if we:
+		we.environment = we.environment.duplicate(true)
+		tw.tween_property(we.environment, "fog_light_color", Color(0.95, 0.78, 0.76), time)
+		var sky: ProceduralSkyMaterial = null
+		if we.environment.sky:
+			sky = we.environment.sky.sky_material as ProceduralSkyMaterial
+		if sky:
+			for part in ["sky_horizon_color", "ground_horizon_color"]:
+				tw.tween_property(sky, part, Color(1.0, 0.8, 0.66), time)
 
 
 ## A one-shot shower of little glowing sparks.

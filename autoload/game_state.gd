@@ -55,7 +55,8 @@ const LEVELS := [
 	{"world": 0, "path": "res://levels/level_3.tscn", "name": "Crumble",
 		"desc": "Rewind falling platforms back into place"},
 	{"world": 0, "path": "res://levels/level_4.tscn", "name": "Out of Time",
-		"desc": "Golden objects ignore the rewind"},
+		"desc": "Golden objects ignore the rewind",
+		"story": "res://scripts/ui/memory_first_steps.gd"},
 	{"world": 0, "path": "res://levels/level_5.tscn", "name": "Paradox",
 		"desc": "Everything you have learned"},
 	# World 2: High Noon
@@ -65,7 +66,8 @@ const LEVELS := [
 	{"world": 1, "path": "res://levels/level_7.tscn", "name": "Regrowth",
 		"desc": "Tiles that grow back by themselves"},
 	{"world": 1, "path": "res://levels/level_8.tscn", "name": "Noon Spire",
-		"desc": "Climb, ride, and trust the golden lift"},
+		"desc": "Climb, ride, and trust the golden lift",
+		"story": "res://scripts/ui/memory_noon.gd"},
 	{"world": 1, "path": "res://levels/level_9.tscn", "name": "Relay",
 		"desc": "Doors that need more than one plate"},
 	{"world": 1, "path": "res://levels/level_10.tscn", "name": "Sundial",
@@ -77,7 +79,8 @@ const LEVELS := [
 	{"world": 2, "path": "res://levels/level_12.tscn", "name": "Free Fall",
 		"desc": "The only way is down"},
 	{"world": 2, "path": "res://levels/level_13.tscn", "name": "Golden Gate",
-		"desc": "Two pits, one door, three seconds"},
+		"desc": "Two pits, one door, three seconds",
+		"story": "res://scripts/ui/memory_night.gd"},
 	{"world": 2, "path": "res://levels/level_14.tscn", "name": "Spike Garden",
 		"desc": "Mind your step"},
 	{"world": 2, "path": "res://levels/level_15.tscn", "name": "Last Second",
@@ -89,7 +92,8 @@ const LEVELS := [
 	{"world": 3, "path": "res://levels/level_17.tscn", "name": "Sweepers",
 		"desc": "Jump the red bars as they come round"},
 	{"world": 3, "path": "res://levels/level_18.tscn", "name": "Assembly Line",
-		"desc": "Boxes ride the belts to the plates"},
+		"desc": "Boxes ride the belts to the plates",
+		"story": "res://scripts/ui/memory_big_key.gd"},
 	{"world": 3, "path": "res://levels/level_19.tscn", "name": "Gearbox",
 		"desc": "Sweepers on belts, belts against you"},
 	{"world": 3, "path": "res://levels/level_20.tscn", "name": "Overtime",
@@ -101,7 +105,8 @@ const LEVELS := [
 	{"world": 4, "path": "res://levels/level_22.tscn", "name": "Blink",
 		"desc": "Teal blocks vanish, rewind brings them back"},
 	{"world": 4, "path": "res://levels/level_23.tscn", "name": "Updraft",
-		"desc": "Bounce up through blinking blocks"},
+		"desc": "Bounce up through blinking blocks",
+		"story": "res://scripts/ui/memory_tomorrow.gd"},
 	{"world": 4, "path": "res://levels/level_24.tscn", "name": "Flicker Bridge",
 		"desc": "Gold blocks keep their own rhythm"},
 	{"world": 4, "path": "res://levels/level_25.tscn", "name": "Cloudbreak",
@@ -113,7 +118,8 @@ const LEVELS := [
 	{"world": 5, "path": "res://levels/level_27.tscn", "name": "Race the Clock",
 		"desc": "Belts and springs to beat the timer"},
 	{"world": 5, "path": "res://levels/level_28.tscn", "name": "Totality",
-		"desc": "Sweepers and blinking blocks in the dark"},
+		"desc": "Sweepers and blinking blocks in the dark",
+		"story": "res://scripts/ui/memory_good_night.gd"},
 	{"world": 5, "path": "res://levels/level_29.tscn", "name": "Penumbra",
 		"desc": "A switch, a gold door and three seconds"},
 	{"world": 5, "path": "res://levels/level_30.tscn", "name": "Zero Hour",
@@ -162,6 +168,10 @@ var tick_story_pending := false ## set as the opening ends: level 1-1 then opens
 ## The level cutscenes already played, by id (the script's path): each plays
 ## once per save. Saved.
 var stories_seen := {}
+var replaying := ""            ## the cutscene being watched again ("" = none, see replay)
+var last_replayed := ""        ## the last one watched, so the page comes back on it
+var open_cutscenes := false    ## the title screen opens straight on the Cutscenes page
+const INTRO_SCENE := "res://scenes/menus/intro.tscn"   ## the opening cutscene (see IntroCutscene)
 const ENDING_SCENE := "res://scenes/menus/ending.tscn"
 var ending := ""                ## the ending EndingScene plays: "fake" or "true" (see ending_after)
 ## Tests turn this off, so levels start straight away whatever the save says.
@@ -207,6 +217,7 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------- flow
 
 func start_level(index: int) -> void:
+	replaying = ""
 	current_level = index
 	custom_playing = {}      # one of the game's own levels: not a custom one
 	custom_return = ""
@@ -298,6 +309,7 @@ func goto_map() -> void:
 
 
 func goto_title() -> void:
+	replaying = ""
 	TimeManager.end_level()
 	timer_running = false
 	active_level_path = ""
@@ -372,7 +384,7 @@ func story_for(index: int) -> String:
 	if index < 0 or not play_stories:
 		return ""
 	var path: String = LEVELS[index].get("story", "")
-	return "" if stories_seen.has(path) else path
+	return "" if stories_seen.has(path) and replaying != path else path
 
 
 ## The ending to play now that `index` has been finished ("" = none: show the
@@ -386,9 +398,40 @@ func ending_after(index: int) -> String:
 
 ## Play an ending (see EndingScene, which reads `ending`).
 func play_ending(kind: String) -> void:
+	replaying = ""
 	ending = kind
 	get_tree().paused = false
 	get_tree().change_scene_to_file(ENDING_SCENE)
+
+
+## Watch a cutscene again (the title screen's Cutscenes page). `id` is "intro",
+## "tick" (Tick's story), "ending_fake", "ending_true", or a level cutscene's
+## script path, as in `stories_seen`. It plays where it always does; when it
+## ends or is skipped, end_replay() brings you back to the page.
+func replay(id: String) -> void:
+	if id == "intro":
+		get_tree().change_scene_to_file(INTRO_SCENE)
+	elif id == "tick":
+		tick_story_pending = true
+		start_level(0)
+	elif id.begins_with("ending_"):
+		play_ending(id.trim_prefix("ending_"))
+	else:
+		for i in LEVELS.size():
+			if LEVELS[i].get("story", "") == id:
+				start_level(i)
+	replaying = id              # last: starting something clears it
+	last_replayed = id
+
+
+## Every cutscene asks this as it ends. True: it was being watched again, and
+## we're on our way back to the page, so don't go on with the game.
+func end_replay() -> bool:
+	if replaying == "":
+		return false
+	open_cutscenes = true
+	goto_title()
+	return true
 
 
 ## How many worlds the map shows: the last one, the Great Clock, stays hidden

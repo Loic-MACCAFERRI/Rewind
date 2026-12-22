@@ -185,6 +185,12 @@ scripts/
                        an hour gate, the land, what's ahead)
     midnight_arrival.gd, clockwork_arrival.gd, skyward_arrival.gd, eclipse_arrival.gd
                        arriving at Worlds 3 to 6 (3-1, 4-1, 5-1, 6-1, the first time)
+    memory_scene.gd    the base of the six memories of Tick and the Keeper, one per world
+    memory_hall.gd     the hall as Tick remembers it: faded, with little Tick and the workbench
+    memory_first_steps.gd, memory_noon.gd, memory_night.gd, memory_big_key.gd,
+    memory_tomorrow.gd, memory_good_night.gd
+                       the memories (1-4, 2-3, 3-3, 4-3, 5-3, 6-3, the first time)
+    cutscene_list.gd   the "Cutscenes" page: watch again what you've seen
     clock_hall.gd      the Great Clock's hall and its Keeper (both cutscenes use it)
     keeper_rig.gd      turns the Keeper's chest gear, pendulum and chest through its bones
     keeper_grip.gd     turns the Keeper's hands to the crank's bar and closes its fingers round it
@@ -721,6 +727,27 @@ right after.
   eclipse), pointing at what's waiting at the end of the world. Clockwork and Eclipse
   also have a **clue** about who broke the clock (`_show_clue`): the crank, then a
   shadow standing at it.
+### The memories, and watching cutscenes again
+Partway through each world, one level opens with a **memory** (about 15 seconds): Tick
+and the Keeper of Dawn, before the clock broke. Each is a small script that overrides
+`MemoryScene._remember()`; the hall, the fades and the way back to the level are shared.
+
+The title screen's **Cutscenes** page (`CutsceneList`, shown once you've seen one)
+lists the cutscenes you've seen, in story order. Choosing one calls
+`GameState.replay(id)`: it plays in its own level or scene, as the first time. Every
+cutscene asks `GameState.end_replay()` when it ends; that says "yes, go back to the
+page" if it was being watched again. `tests/replay_test.tscn` checks each kind.
+
+The defeats of the Regulator and the Sentinel are filmed with **`BossShot`**
+(`scripts/bosses/boss_shot.gd`): it puts Tick somewhere safe, holds the rewind and the
+timer, moves the camera, and gives everything back.
+
+After a boss, the **map** grows the bridge to the next island (`MapWorld.play_bridge`):
+its stones wait below the clouds and rise one by one, before the padlock opens.
+
+**After the true ending's credits** comes one more short scene (`EndingScene._one_more`).
+A press of Esc during the credits jumps to it; another one leaves.
+
 - **`tests/cutscene_shots.tscn`** takes screenshots of any of them (needs a window):
   `-- <folder> [en|fr] [level index ...]`.
 
@@ -1325,6 +1352,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/pad_test.t
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/replay_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn
 ```
 

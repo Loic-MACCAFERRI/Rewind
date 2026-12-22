@@ -58,6 +58,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.replaying != "":
+		return                              # only here to watch its cutscene again
 	if event.is_action_pressed("respawn"):
 		GameState.respawn_at_checkpoint()   # R = back to the last checkpoint (timer keeps running)
 	elif event.is_action_pressed("restart"):

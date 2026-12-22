@@ -21,6 +21,15 @@ extends Control
 signal closed
 
 const WALK_SPEED := 13.0       ## m/s on an island
+## What the map says as the bridge to each world grows back (by world, 0-based).
+const BRIDGE_LINES := {
+	1: "Dawn had let go, and the way to High Noon grew back.",
+	2: "The sun had set, and the way to Midnight grew back.",
+	3: "The dark had lifted, and the way into the clock grew back.",
+	4: "The hammer was still, and the way up to the sky grew back.",
+	5: "The shards were home, and the way to the Eclipse grew back.",
+	6: "One last way grew back, up to the top of the Great Clock.",
+}
 const BRIDGE_SPEED := 20.0    ## m/s across a bridge (they are long)
 const HOP_TIME := 0.45        ## the little jump before a level starts
 
@@ -100,18 +109,56 @@ func _play_unlock() -> void:
 	var target := _map.pending_unlock
 	await get_tree().create_timer(0.5).timeout
 	var far := _map.pad_position(target).distance_to(_tick.position) > 14.0
-	if far:
+	if _map.has_new_bridge():
+		await _play_bridge(target)
+	elif far:
 		_look = _map.pad_position(target)
 		_cam_rate = 2.5
 		await get_tree().create_timer(1.0).timeout
 	await _map.play_unlock()
-	if far:
+	if _look != Vector3.INF:
 		_look = Vector3.INF
 		_cam_rate = 2.5
 		await get_tree().create_timer(0.6).timeout
 	_unlocking = false
 	if GameState.next_of(current) == target:
 		_step(1)
+
+
+## After a boss: the camera follows the bridge as it grows, stone by stone,
+## to the next island, with a line saying what beating that boss set free.
+func _play_bridge(target: int) -> void:
+	_say_line(BRIDGE_LINES.get(GameState.world_of(target), ""))
+	var from := _map.pad_position(GameState.prev_of(target))
+	_look = from
+	_cam_rate = 2.5
+	await get_tree().create_timer(0.8).timeout
+	var along := func(at: Vector3) -> void:
+		_look = at
+		_cam_rate = 4.0
+	create_tween().tween_method(along, from, _map.pad_position(target), 3.6).set_trans(Tween.TRANS_SINE)
+	await _map.play_bridge(3.2)
+
+
+## A line of narration at the bottom of the map, for a few seconds.
+func _say_line(text: String) -> void:
+	if text == "":
+		return
+	var line := UIStyle.label(text, "body", 24, UIStyle.TEXT)
+	line.add_theme_constant_override("outline_size", 8)
+	line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.modulate.a = 0.0
+	# Beside the info panel, above the key hints: clear of the path.
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size.x = 740
+	UIStyle.pin(line, Vector2(1, 1), Vector2(-48, -104), Control.GROW_DIRECTION_BEGIN, Control.GROW_DIRECTION_BEGIN)
+	add_child(line)
+	var t := create_tween()
+	t.tween_property(line, "modulate:a", 1.0, 0.4)
+	t.tween_interval(4.6)
+	t.tween_property(line, "modulate:a", 0.0, 0.6)
+	t.tween_callback(line.queue_free)
 
 
 ## The first level that is playable but not beaten yet (or the last unlocked one).
@@ -406,7 +453,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close()
 		return
 	if _unlocking:
-		return            # let the unlock play (it's under 3 s)
+		return            # let the unlock play (it's a few seconds)
 	if event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_play()

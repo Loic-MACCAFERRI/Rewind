@@ -13,6 +13,7 @@ extends Node3D
 ## (negative z) where they never hide a pad.
 
 const SPACING := 46.0      ## distance between island centres
+const BRIDGE_DROP := 9.0   ## how far below its place a bridge's stone waits (see play_bridge)
 const PAD_Y := 0.16        ## height Tick stands at on a pad / tile
 
 ## Pad spots per world (x, z), left to right. A world with more levels than
@@ -100,6 +101,7 @@ var _cloud_mats: Array[StandardMaterial3D] = []  ## faded out at night
 ## in front of you. These keep the parts the animation changes:
 var pending_unlock := -1
 var _unlock_tiles: Array = []      ## [material, open colour, open glow], from the old pad to the new
+var _unlock_stones: Array[Node3D] = []   ## the bridge's stones, below the clouds until play_bridge
 var _unlock_lock: Node3D           ## the padlock on the new pad
 var _unlock_top: StandardMaterial3D  ## the new pad's top disc
 var _unlock_label: Label3D         ## its "1-3" painted on the ground
@@ -159,6 +161,7 @@ func route(from: int, to: int) -> PackedVector3Array:
 ##      spreads out from it and its number on the ground lights up.
 ## Everything it changes was kept while building (see pending_unlock), so
 ## it's only tweens of colours, positions and scales.
+## (After a boss, WorldMap calls play_bridge first.)
 func play_unlock() -> void:
 	if pending_unlock < 0:
 		return
@@ -197,6 +200,34 @@ func play_unlock() -> void:
 	_ripple(_pads[pending_unlock], GameState.WORLDS[GameState.world_of(pending_unlock)].accent)
 	await get_tree().create_timer(0.6).timeout
 	pending_unlock = -1
+
+
+## True if the level being unlocked is on a new island: its bridge has to rise.
+func has_new_bridge() -> bool:
+	return not _unlock_stones.is_empty()
+
+
+## A boss is beaten and its hour moves again, so the way to the next island
+## grows back: the stones come up out of the clouds one after the other, and
+## light up as they arrive. Takes `time` seconds.
+func play_bridge(time: float) -> void:
+	var step := time / _unlock_stones.size()
+	for k in _unlock_stones.size():
+		var stone := _unlock_stones[k]
+		stone.visible = true
+		var up := create_tween()
+		up.tween_property(stone, "position:y", 0.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var m: StandardMaterial3D = _unlock_tiles[k][0]
+		var lit := create_tween()
+		lit.tween_property(m, "emission_energy_multiplier", 1.6, 0.3)
+		lit.parallel().tween_property(m, "albedo_color", _unlock_tiles[k][1], 0.3)
+		lit.tween_property(m, "emission_energy_multiplier", _unlock_tiles[k][2], 0.8)
+		if k % 2 == 0:
+			Sfx.play("tick", -8.0, 0.0)
+		await get_tree().create_timer(step).timeout
+	await get_tree().create_timer(0.6).timeout
+	_unlock_stones.clear()
+	_unlock_tiles.clear()                 # already lit: play_unlock only opens the padlock
 
 
 ## A flat ring of light spreading out from `at` and fading.
@@ -548,6 +579,17 @@ func _build_route(p: int) -> void:
 			top.emission_energy_multiplier = 0.0
 			_unlock_tiles.append([top, th.path, 0.0 if bridge else 0.12])
 		tile.position = Vector3(pts[k].x, PAD_Y - 0.06, pts[k].z)
+		if unlocking and bridge:
+			# On a node of its own, sunk: play_bridge raises it. (The stone itself
+			# keeps bobbing inside it, see MapMotion.)
+			var holder := Node3D.new()
+			holder.position.y = -BRIDGE_DROP
+			holder.visible = false
+			add_child(holder)
+			holder.add_child(tile)
+			tile.rotation.y = atan2(dir.x, dir.z)
+			_unlock_stones.append(holder)
+			continue
 		tile.rotation.y = atan2(dir.x, dir.z)
 		add_child(tile)
 

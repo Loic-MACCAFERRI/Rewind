@@ -3,8 +3,6 @@ extends Control
 ## select (WorldMap, a 3D map) and the settings page (SettingsMenu). Only one is shown
 ## at a time; the others are created when needed and freed when closed.
 
-const INTRO_SCENE := "res://scenes/menus/intro.tscn"   ## the opening cutscene (see IntroCutscene)
-
 var _main: Control
 
 
@@ -21,6 +19,10 @@ func _ready() -> void:
 	elif GameState.custom_return == "community":
 		GameState.custom_return = ""
 		_open_community()
+	# Back from watching a cutscene again.
+	elif GameState.open_cutscenes:
+		GameState.open_cutscenes = false
+		_open_cutscenes()
 	# Back from a level of the game: straight to the map (GameState.goto_map).
 	elif GameState.open_map:
 		GameState.open_map = false
@@ -88,9 +90,17 @@ func _build_main() -> void:
 	menu.add_child(editor)
 	# Anyone can play what others made; making and uploading needs the editor.
 	menu.add_child(UIMenuButton.make("Community levels", _open_community))
+	# Once there's something to watch again.
+	if not CutsceneList.seen().is_empty():
+		menu.add_child(UIMenuButton.make("Cutscenes", _open_cutscenes))
 	menu.add_child(UIMenuButton.make("Settings", _open_settings))
 	if OS.get_name() != "Web":
 		menu.add_child(UIMenuButton.make("Quit", func(): get_tree().quit()))
+	# With seven entries, each one gives up a little height to keep the gap above
+	# the key hints.
+	if menu.get_child_count() > 6:
+		for b: Control in menu.get_children():
+			b.custom_minimum_size.y = 49
 	play.grab_focus.call_deferred()
 
 	# Footer.
@@ -112,7 +122,7 @@ func _build_main() -> void:
 ## opening cutscene comes first; it starts level 1-1 itself when it ends.
 func _play(level: int) -> void:
 	if not GameState.intro_seen and level == 0 and GameState.best_times.is_empty():
-		get_tree().change_scene_to_file(INTRO_SCENE)
+		get_tree().change_scene_to_file(GameState.INTRO_SCENE)
 	else:
 		GameState.start_level(level)
 
@@ -145,6 +155,15 @@ func _open_levels() -> void:
 	var page := LevelList.new()
 	add_child(page)
 	page.closed.connect(_back_to_main)
+
+
+func _open_cutscenes() -> void:
+	_main.visible = false
+	var page := CutsceneList.new()
+	add_child(page)
+	page.closed.connect(func() -> void:
+		page.queue_free()
+		_back_to_main())
 
 
 func _open_settings() -> void:

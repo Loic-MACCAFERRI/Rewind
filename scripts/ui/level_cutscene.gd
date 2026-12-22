@@ -41,6 +41,7 @@ var _shake := 0.0                  ## how hard the camera shakes (metres)
 var _hidden: Array[CanvasLayer] = []   ## the level's HUD layers, hidden until the hand-over
 var _sun: DirectionalLight3D       ## the level's sun (may be null)
 var _scenery: Scenery              ## the level's landscape (may be null)
+var _move: Tween                  ## the camera's current glide (see _dolly)
 var _done := false
 
 
@@ -112,9 +113,17 @@ func _fade(rect: ColorRect, alpha: float, time: float) -> void:
 ## Not awaited by itself: the lines go on while the camera moves.
 func _dolly(from: Vector3, from_look: Vector3, to: Vector3, to_look: Vector3, time: float) -> void:
 	_cam_xf = _look(from, from_look)
-	var t := create_tween()
-	t.tween_method(_dolly_step.bind(from, from_look, to, to_look), 0.0, 1.0, time) \
+	_stop_dolly()                 # one camera move at a time
+	_move = create_tween()
+	_move.tween_method(_dolly_step.bind(from, from_look, to, to_look), 0.0, 1.0, time) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Drop the current glide, so the camera can be put somewhere else. (One that
+## outlasts its lines would drag the camera straight back.)
+func _stop_dolly() -> void:
+	if _move:
+		_move.kill()
 
 
 func _dolly_step(k: float, from: Vector3, from_look: Vector3, to: Vector3, to_look: Vector3) -> void:
@@ -130,6 +139,10 @@ func _look(from: Vector3, at: Vector3) -> Transform3D:
 ## The end: glide into the player's own camera while the bars slide away,
 ## then give the game back.
 func _hand_over(time := 2.4) -> void:
+	if GameState.replaying != "":        # watched from the title screen: nothing to hand over
+		await _fade(_screen.black, 1.0, 0.8)
+		_finish()
+		return
 	var from := _cam_xf
 	var glide := create_tween().set_parallel()
 	glide.tween_method(_glide_step.bind(from), 0.0, 1.0, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -153,6 +166,9 @@ func _finish() -> void:
 		return
 	_done = true
 	_cleanup()
+	if GameState.end_replay():
+		finished.emit()
+		return
 	_player.camera.current = true
 	_player.locked = false
 	_player.auto_walk = Vector3.ZERO

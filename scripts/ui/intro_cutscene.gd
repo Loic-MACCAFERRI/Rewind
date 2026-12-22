@@ -189,6 +189,8 @@ func _finish() -> void:
 	if _done and GameState.intro_seen:
 		return
 	_done = true
+	if GameState.end_replay():               # watched from the title screen: back there
+		return
 	GameState.intro_seen = true
 	GameState.save_progress()
 	GameState.tick_story_pending = true     # level 1-1 opens with Tick's own story (TickStory)

@@ -21,7 +21,8 @@ extends Node3D
 ##   the edge of the clock face to watch the sunrise. "The End" comes up there, and the credits roll
 ##   beside the two of them all the way to "Thank you for playing". Then the
 ##   map. (It all stays on the clock: cutting to somewhere else for the
-##   credits made the ending feel like a missing page.)
+##   credits made the ending feel like a missing page.) After the credits comes
+##   one more short scene (_one_more): the next morning.
 ##
 ## Like the opening (IntroCutscene), each set is borrowed from a real level, so
 ## it's the very place you just fought in: the Echo's arena is copied from
@@ -31,7 +32,8 @@ extends Node3D
 ## Esc or Enter skips (straight to what comes next). In the fake ending the
 ## first press only jumps to the moment the credits jam: someone who believes
 ## they're real is the likeliest to press it, and would miss the whole twist. A
-## second press goes to the fight. Each ending plays once per save
+## second press goes to the fight. In the true ending, a press during the
+## credits jumps to the scene after them. Each ending plays once per save
 ## (GameState.ending_after).
 
 const ECHO_LEVEL := 35
@@ -43,6 +45,7 @@ const GLOW_SHADER := preload("res://shaders/immune_glow.gdshader")
 const POSTFX_SHADER := preload("res://shaders/rewind_postfx.gdshader")
 const GOLD := Color(1.0, 0.78, 0.3)
 const ROLL_SPEED := 46.0          ## pixels per second, while the credits roll up
+const DUSKY := 0.12               ## how light it is as the last scene's sunrise begins (0..1)
 const CREDITS_TIME := 13.0        ## how long the fake credits roll before they jam
 ## Where the Great Clock stands, far ahead between the cliffs (to the left of
 ## the sun), and how tall
@@ -123,6 +126,10 @@ var _jam_now := false             ## fake: skip was pressed, jump to the jam
 var _jammed := false              ## fake: the credits have jammed (skip now leaves)
 var _beam: MeshInstance3D         ## the gold beam that lifts Tick (see _aim_beam)
 var _beam_from := Vector3.ZERO
+var _move: Tween                  ## the camera's current glide (see _dolly)
+var _rolling := false             ## true ending: the credits are rolling...
+var _after_now := false           ## ...and were skipped or done: on to the last scene
+var _hands_way := 1.0             ## the clock's hands: 1 = forward, -1 = back (Tick's rewind)
 var _done := false
 
 
@@ -392,13 +399,70 @@ func _true_ending() -> void:
 	# The credits are taller than the screen; wait until their last line sits
 	# in the middle, then hold.
 	var stop_at := -_roll.size.y + get_viewport().get_visible_rect().size.y * 0.5 + 40.0
-	while _roll.position.y > stop_at:
+	_rolling = true
+	while _roll.position.y > stop_at and not _after_now:
 		if not await _wait(0.1): return
 	_roll_speed = 0.0
-	Sfx.play("checkpoint", -4.0)
-	if not await _wait(4.0): return
-	await _fade(_screen.black, 1.0, 1.6)
+	if not _after_now:
+		Sfx.play("checkpoint", -4.0)
+		if not await _wait(4.0): return
+	_after_now = true                    # from here, a skip leaves
+	await _fade(_screen.black, 1.0, 1.0)
+	if _done: return
+	if not await _one_more(): return
 	_finish()
+
+
+## After the credits: the next morning, on top of the clock. Tick has three
+## seconds that are his own now, and this is what he spends them on: seeing the
+## sunrise again. (The whole game he rewound to undo mistakes. This is the first
+## time it's only because something was nice.)
+func _one_more() -> bool:
+	_roll.visible = false
+	_the_end.visible = false
+	var keeper := _boss.keeper
+	_top_tick.position = Vector3(-1.0, 0.05, -7.2)
+	_top_tick.rotation.y = 0.0           # both at the edge, facing the sun
+	keeper.position = Vector3(1.0, 0.0, -6.8)
+	keeper.rotation.y = PI
+	for i in _boss.hands.size():
+		_boss.hands[i].rotation.y = -1.9 + i * 0.7
+	_boss._apply_day(DUSKY)
+	_dolly(Vector3(-0.6, 2.0, -0.6), Vector3(0.0, 3.0, -30.0), Vector3(-0.3, 1.9, -1.4), Vector3(0.0, 3.2, -30.0), 16.0)
+	if not await _wait(0.6): return false
+	_fade(_screen.black, 0.0, 1.2)
+	_sunrise(3.6)
+	if not await _say("The next morning, the sun came up on time.", 3.4): return false
+	if not await _rewind_sunrise(): return false
+	_sunrise(3.6)
+	if not await _say("Tick liked it so much, he watched it twice.", 3.2): return false
+	create_tween().tween_property(keeper, "rotation:y", PI + 1.1, 0.9).set_trans(Tween.TRANS_SINE)     # it turns to him
+	if not await _say("\"Again, little one?\"", 2.2): return false
+	var hop := create_tween()
+	hop.tween_property(_top_tick, "position:y", 0.5, 0.16).set_ease(Tween.EASE_OUT)
+	hop.tween_property(_top_tick, "position:y", 0.05, 0.16).set_ease(Tween.EASE_IN)
+	Sfx.play("jump", -6.0)
+	if not await _wait(0.5): return false
+	_fade(_screen.black, 1.0, 1.3)
+	return await _rewind_sunrise()
+
+
+func _sunrise(time: float) -> void:
+	create_tween().tween_method(_boss._apply_day, DUSKY, 1.0, time).set_trans(Tween.TRANS_SINE)
+
+
+## Tick's rewind, as you see it in the game: the blue look, the sound, and the
+## sun going back down. The clock's hands step back too (_tick_hands).
+func _rewind_sunrise() -> bool:
+	Sfx.play("rewind_start", -2.0)
+	_hands_way = -1.0
+	var look := func(f: float) -> void: _fx.set_shader_parameter("strength", f)
+	create_tween().tween_method(look, 0.0, 1.0, 0.2)
+	create_tween().tween_method(_boss._apply_day, 1.0, DUSKY, 1.4).set_trans(Tween.TRANS_SINE)
+	if not await _wait(1.4): return false
+	create_tween().tween_method(look, 1.0, 0.0, 0.3)
+	_hands_way = 1.0
+	return true
 
 
 func _show_the_end(hold: float) -> void:
@@ -433,8 +497,10 @@ func _fade(rect: ColorRect, alpha: float, time: float) -> void:
 
 
 func _dolly(from: Vector3, from_look: Vector3, to: Vector3, to_look: Vector3, time: float) -> void:
-	var t := create_tween()
-	t.tween_method(_dolly_step.bind(from, from_look, to, to_look), 0.0, 1.0, time) \
+	if _move:
+		_move.kill()                     # one camera move at a time
+	_move = create_tween()
+	_move.tween_method(_dolly_step.bind(from, from_look, to, to_look), 0.0, 1.0, time) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
@@ -444,6 +510,8 @@ func _dolly_step(k: float, from: Vector3, from_look: Vector3, to: Vector3, to_lo
 
 ## Jump the camera somewhere at once (a cut).
 func _cut(at: Vector3, look: Vector3) -> void:
+	if _move:
+		_move.kill()
 	_cam_xf = Transform3D(Basis(), at).looking_at(look)
 
 
@@ -453,6 +521,8 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
+	if GameState.end_replay():           # watched from the title screen: back there
+		return
 	GameState.mark_story_seen("ending_" + ("fake" if fake else "true"))
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if fake:
@@ -466,6 +536,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if fake and not _jammed:
 			_jam_now = true
+		elif not fake and _rolling and not _after_now:
+			_after_now = true             # there's one more scene: don't miss it
 		else:
 			_finish()
 
@@ -492,11 +564,11 @@ func _tick_hands(delta: float) -> void:
 	_tick_wait -= delta
 	if _tick_wait > 0.0:
 		return
-	_tick_wait += 1.0
+	_tick_wait += 1.0 if _hands_way > 0.0 else 0.25
 	Sfx.play("tick", -14.0, 0.0)
 	for i in _boss.hands.size():
 		# (Seen from above, forward is a negative turn about +Y.)
-		var step := deg_to_rad(1.5) / (1.0 if i == 0 else 12.0)
+		var step := _hands_way * deg_to_rad(1.5) / (1.0 if i == 0 else 12.0)
 		create_tween().tween_property(_boss.hands[i], "rotation:y", _boss.hands[i].rotation.y - step, 0.1)
 
 

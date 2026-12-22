@@ -222,7 +222,8 @@ func _play_fight() -> void:
 
 
 ## Both endings: each one runs on its own to what comes next (the Keeper's
-## fight, the map), and Esc skips.
+## fight, the map), and Esc skips (in the true ending's credits, first to the
+## scene after them).
 func _endings() -> void:
 	var tree := get_tree()
 	GameState.play_ending("fake")
@@ -266,9 +267,21 @@ func _endings() -> void:
 	var esc := InputEventAction.new()
 	esc.action = "ui_cancel"
 	esc.pressed = true
+	Engine.time_scale = 5.0
+	await _until(func(): return scene._rolling, 40.0)
+	Engine.time_scale = 1.0
+	# During the credits, a press doesn't leave: it jumps to the scene after
+	# them (the next morning), so nobody misses it.
+	_check("the credits are rolling", scene._rolling and not scene._after_now)
+	Input.parse_input_event(esc)
+	await _wait(2.5)
+	_check("Esc in the credits jumps to the scene after them", tree.current_scene == scene
+			and scene._after_now and not scene._roll.visible)
+	_check("there, Tick and the Keeper stand at the edge", scene._top_tick.position.z < -7.0
+			and scene._boss.keeper.position.z < -6.0)
 	Input.parse_input_event(esc)
 	await _frames(20)
-	_check("Esc skips it, to the map", not (tree.current_scene is EndingScene) and GameState.stories_seen.has("ending_true"),
+	_check("a second Esc skips it, to the map", not (tree.current_scene is EndingScene) and GameState.stories_seen.has("ending_true"),
 			str(tree.current_scene))
 	esc.pressed = false
 	Input.parse_input_event(esc)

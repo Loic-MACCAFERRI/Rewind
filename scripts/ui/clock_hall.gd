@@ -59,6 +59,7 @@ var _gear_angle := 0.0            ## the chest gear's turn
 var _swing := 0.0                 ## the pendulum's phase
 var _stranger: Node3D             ## the cloaked figure (see `stranger`)
 var _tending: Node3D              ## what the Keeper's hand is on, away from its crank (see tend)
+var _resting := false             ## the Keeper just stands somewhere (see rest)
 var _pieces: Array = []           ## flying bits of the broken gear: [node, velocity, spin]
 
 
@@ -136,9 +137,22 @@ func snap() -> void:
 ## the key on Tick's back.
 func tend(target: Node3D, at := CRANK_SPOT, yaw := PI) -> void:
 	_tending = target
+	_resting = false
+	_ik.influence = 1.0
 	keeper.position = at
 	keeper.rotation = Vector3(0, yaw, 0)
 	_grip.influence = 0.0 if target else 1.0     # the fingers were bent for the crank's bar
+
+
+## Send the Keeper to stand at `at` (hall space), turned by `yaw`, with its arms
+## at its sides: the IK and the grip let go, so its Idle animation moves them.
+func rest(at: Vector3, yaw: float) -> void:
+	_tending = null
+	_resting = true
+	_ik.influence = 0.0
+	_grip.influence = 0.0
+	keeper.position = at
+	keeper.rotation = Vector3(0, yaw, 0)
 
 
 ## A one-off burst of little cubes flying out from `at` (sparks, or debris),
@@ -190,6 +204,9 @@ static func burst(parent: Node3D, at: Vector3, colour: Color, count: int, speed:
 ## from its chest, the more it bends forward, plus a little sway.
 func _reach() -> void:
 	if not gears.running:
+		return
+	if _resting:
+		_rig.lean = 0.0
 		return
 	if _tending:
 		# The right hand on what it's tending, the left one resting in front.

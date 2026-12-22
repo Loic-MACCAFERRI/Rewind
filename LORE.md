@@ -131,6 +131,18 @@ wind the day back together, one hour at a time.
   has to climb back up, mend the Great Clock, and **find out who broke it**. Tick was
   built to keep the clock wound, so off he goes.
 
+### Six memories (one partway through each world)
+Short scenes, all in the Great Clock's hall. Together they show what Tick had with his
+maker, so that the last fight hurts. They never say who broke the clock.
+| Level | Memory | What it adds |
+|---|---|---|
+| 1-4 | **Wound up** | The first thing Tick saw was the Keeper. He took three steps, fell, and it wound him up again: his first second chance. |
+| 2-3 | **One minute of noon** | At noon the whole clock rang, and the two of them stopped to listen. Noon used to last one minute. |
+| 3-3 | **Run down** | Night used to end: he ran down in the evening, and woke up wound on the workbench. |
+| 4-3 | **The big key** | The one key he could never touch was the great spring's. The Keeper came back to it sooner every time (it was failing). |
+| 5-3 | **Tomorrow** | He asked to see the sunrise from the top of the clock. "Tomorrow." The true ending keeps the promise. |
+| 6-3 | **Good night** | The last evening. "Good night, little one": it had never said that before. The true ending answers: "Good morning, Tick." |
+
 ### The break: what really happened (decided: "The last night")
 The player learns it in steps. The opening shows nobody, only the gear turning the
 wrong way ("Lately, the nights had been growing longer"). Tick's story shows a cloaked
@@ -293,6 +305,10 @@ the next piece of the day. The arrivals say:
      "Come. Let's watch it together." They walk to the edge of the
      face, and it says "Good morning, Tick." "The End" comes up over the two of them,
      side by side in the sunrise, and this time the credits roll to the end.
+   - **After the credits**, the next morning: the sun comes up on time. Tick likes it so
+     much that he rewinds and watches it again ("Again, little one?"). It's the first
+     time he rewinds because something was nice, not to undo a mistake: that's what he
+     does with his own three seconds.
 
 ### Keeping the story straight (decided)
 A few threads run through every cutscene; new lines should keep to them.
@@ -354,6 +370,7 @@ three seconds: the first time that has ever been his own.
 - **Level and world descriptions** in the level select: half rules, half story.
 - **The scenery:** each world can show the next boss's lair in the distance, as World
   2 already does with the Sentinel's arena.
-- **What happens when a boss is beaten:** the Regulator ticks backwards, and the
-  Sentinel's sun sets. Each defeat can show **time being released**.
-- **The world map:** the bridges between islands could be rebuilt as each hour is won.
+- ~~What happens when a boss is beaten~~ Built: every defeat is filmed and shows time
+  being released (the Regulator lets the dawn in, the Sentinel's sun sets).
+- ~~The world map~~ Built: the bridge to the next island grows back, stone by stone,
+  when a boss is beaten.

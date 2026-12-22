@@ -577,11 +577,19 @@ func _defeat() -> void:
 	Sfx.play("boss_down")
 	_burst(_eye.global_position, 70)
 	_sun = Sun.CALM
-	var player := get_tree().get_first_node_in_group("player") as Player
 	# The lifts glide to a stop: no more need to climb.
 	var level := owner if owner else get_parent()
 	for lift in level.find_children("*", "MovingPlatform", true, false):
 		lift.create_tween().tween_property(lift, "speed_scale", 0.0, 2.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+
+	# Filmed low across the dial (BossShot), Tick by the entrance, out of the
+	# way of the falling stone. The sun is put behind the column at the cut, so
+	# it goes down where we're looking.
+	var shot := await BossShot.begin(self, Vector3(0, 0.05, 10.0))
+	_turn_speed = 0.0
+	_sun_angle = -PI / 2.0 - 0.3
+	shot.glide(to_global(Vector3(-2.6, 1.2, 12.4)), to_global(Vector3(0, 7.0, 0)),
+			to_global(Vector3(-2.2, 1.3, 12.0)), to_global(Vector3(0, 7.5, 0)), 2.4)
 
 	# 1. Sunset: the sun's height, its light and the sky are all tweened together.
 	var tw := create_tween().set_parallel(true)
@@ -603,8 +611,7 @@ func _defeat() -> void:
 		var a := TAU * i / 5.0 + randf_range(-0.3, 0.3)
 		glows.append(_crack_column(a, 0.9, SHAFT_H - randf_range(0.0, 3.0), 3.0))
 		quake(0.08 + 0.05 * i, 0.5)
-		if player:
-			player.shake_camera(0.12 + 0.06 * i, 0.5)
+		shot.shake(0.12 + 0.06 * i, 0.5)
 		Sfx.play("shake", 0.0)
 		await get_tree().create_timer(0.28, false).timeout
 	for g_mat in glows:
@@ -614,11 +621,19 @@ func _defeat() -> void:
 	# 3. ...and breaks into pieces that tumble down and crumble away.
 	_crumble()
 	quake(0.35, 1.4)
-	if player:
-		player.shake_camera(0.6, 1.3)
+	shot.shake(0.6, 1.3)
+	shot.glide(to_global(Vector3(11.0, 6.5, 17.0)), to_global(Vector3(0, 4.5, 0)),
+			to_global(Vector3(10.0, 5.5, 16.0)), to_global(Vector3(0, 3.0, 0)), 2.2)
 	Sfx.play("crumble", 4.0)
 	Sfx.play("door", 4.0)
-	await get_tree().create_timer(1.6, false).timeout
+	await get_tree().create_timer(2.2, false).timeout
+
+	#    Nothing stands on the dial any more. Over Tick's shoulder, the first
+	#    sunset since the break.
+	shot.glide(to_global(Vector3(1.5, 1.7, 12.4)), to_global(Vector3(-2.5, 3.0, -20.0)),
+			to_global(Vector3(1.3, 1.6, 12.1)), to_global(Vector3(-2.5, 3.2, -20.0)), 4.0)
+	create_tween().tween_property(self, "_sun_height", 2.0, 3.6).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(2.0, false).timeout
 
 	# 4. The exit rises out of the dial in a flash of light.
 	var g := get_node_or_null(goal) as Area3D
@@ -642,6 +657,8 @@ func _defeat() -> void:
 		_burst(g.global_position + Vector3(0, 3.5, 0), 40)
 		await rise.finished
 		g.set_deferred("monitoring", true)
+	await get_tree().create_timer(0.5, false).timeout
+	shot.end()
 	GameState.show_hint("The sun sets on the Sentinel. The exit is open")
 	is_finished = true
 

@@ -1,7 +1,7 @@
 extends Node
 ## Test for the level cutscenes (LevelCutscene): every level that has one
 ## (a "story" in GameState.LEVELS): each boss's introduction, and the arrival
-## in each world after the first.
+## in each world after the first, and a memory partway through Worlds 1 to 6.
 ##   - the level opens with its cutscene the first time, with the controls,
 ##     the timer, the HUD and the rewind held
 ##   - the boss stays calm meanwhile: it hurts nobody (and the Regulator
@@ -35,8 +35,8 @@ func _run() -> void:
 	for i in GameState.LEVELS.size():
 		if GameState.LEVELS[i].has("story"):
 			with_story.append(i)
-	_check("every boss has an introduction, and Worlds 2 to 6 an arrival",
-			with_story.size() == 12, "(%d)" % with_story.size())
+	_check("every boss has an introduction, Worlds 2 to 6 an arrival, Worlds 1 to 6 a memory",
+			with_story.size() == 18, "(%d)" % with_story.size())
 	# Only some of them, to run the test in several games at once.
 	var only := OS.get_cmdline_user_args()
 	if not only.is_empty():

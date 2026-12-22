@@ -2074,3 +2074,120 @@ msgstr "Et chaque rembobinage ne ferait que le nourrir."
 
 msgid "It was waiting for his first step."
 msgstr "Il attendait son premier pas."
+
+msgid "Dawn had let go, and the way to High Noon grew back."
+msgstr "L'aube avait lâché prise, et le chemin de Plein Midi se reforma."
+
+msgid "The sun had set, and the way to Midnight grew back."
+msgstr "Le soleil s'était couché, et le chemin de Minuit se reforma."
+
+msgid "The dark had lifted, and the way into the clock grew back."
+msgstr "L'obscurité s'était levée, et le chemin vers l'intérieur de l'horloge se reforma."
+
+msgid "The hammer was still, and the way up to the sky grew back."
+msgstr "Le marteau s'était tu, et le chemin vers le ciel se reforma."
+
+msgid "The shards were home, and the way to the Eclipse grew back."
+msgstr "Les éclats étaient rentrés, et le chemin de l'Éclipse se reforma."
+
+msgid "One last way grew back, up to the top of the Great Clock."
+msgstr "Un dernier chemin se reforma, jusqu'au sommet de la Grande Horloge."
+
+msgid "Wound up"
+msgstr "Remonté"
+
+msgid "One minute of noon"
+msgstr "Une minute de midi"
+
+msgid "Run down"
+msgstr "À bout de ressort"
+
+msgid "The big key"
+msgstr "La grande clé"
+
+msgid "Tomorrow"
+msgstr "Demain"
+
+msgid "Good night"
+msgstr "Bonne nuit"
+
+msgid "The end?"
+msgstr "La fin ?"
+
+msgid "Good morning"
+msgstr "Bonjour"
+
+msgid "The story so far"
+msgstr "L'histoire jusqu'ici"
+
+msgid "Cutscenes"
+msgstr "Cinématiques"
+
+msgid "Cutscenes you haven't seen yet aren't listed."
+msgstr "Les cinématiques que vous n'avez pas encore vues ne sont pas listées."
+
+msgid "Nothing here yet."
+msgstr "Rien ici pour l'instant."
+
+msgid "Opening"
+msgstr "Ouverture"
+
+msgid "Memory"
+msgstr "Souvenir"
+
+msgid "Boss"
+msgstr "Boss"
+
+msgid "Arrival"
+msgstr "Arrivée"
+
+msgid "Ending"
+msgstr "Fin"
+
+msgid "The next morning, the sun came up on time."
+msgstr "Le lendemain matin, le soleil se leva à l'heure."
+
+msgid "Tick liked it so much, he watched it twice."
+msgstr "Tick trouva ça si beau qu'il le regarda deux fois."
+
+msgid "\"Again, little one?\""
+msgstr "« Encore, mon petit ? »"
+
+msgid "There was one key Tick was never allowed to touch."
+msgstr "Il y avait une clé que Tick n'avait jamais le droit de toucher."
+
+msgid "The Keeper wound it alone. And every time, it came back to it a little sooner."
+msgstr "Le Gardien la remontait seul. Et chaque fois, il y revenait un peu plus tôt."
+
+msgid "The first thing Tick ever saw was the Keeper, winding him up."
+msgstr "La première chose que Tick vit de sa vie, ce fut le Gardien, en train de le remonter."
+
+msgid "He took three steps, and fell over."
+msgstr "Il fit trois pas, et tomba."
+
+msgid "So the Keeper wound him up again."
+msgstr "Alors le Gardien le remonta encore."
+
+msgid "On the last evening, the Keeper wound Tick's key for a long, long time."
+msgstr "Le dernier soir, le Gardien remonta la clé de Tick longtemps, très longtemps."
+
+msgid "\"Good night, little one,\" it said. It had never said that before."
+msgstr "« Bonne nuit, mon petit », dit-il. Il ne l'avait jamais dit avant."
+
+msgid "By evening, Tick's spring always ran down before his work did."
+msgstr "Le soir, le ressort de Tick était toujours à bout avant son travail."
+
+msgid "And every morning, he woke up on the workbench, wound and ready."
+msgstr "Et chaque matin, il se réveillait sur l'établi, remonté et prêt."
+
+msgid "At noon, the whole clock rang."
+msgstr "À midi, toute l'horloge sonnait."
+
+msgid "The Keeper always stopped its work for one minute, to listen. So Tick stopped too."
+msgstr "Le Gardien arrêtait toujours son travail une minute, pour écouter. Alors Tick s'arrêtait aussi."
+
+msgid "Every morning, the Keeper climbed the clock to watch the sun come up."
+msgstr "Chaque matin, le Gardien montait en haut de l'horloge pour voir le soleil se lever."
+
+msgid "Once, Tick asked to come too. \"Tomorrow,\" it told him."
+msgstr "Une fois, Tick demanda à venir aussi. « Demain », lui dit-il."
