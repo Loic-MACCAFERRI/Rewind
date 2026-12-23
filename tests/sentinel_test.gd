@@ -43,7 +43,7 @@ func _run() -> void:
 	_check("HUD shows a boss bar", bar_found)
 	_check("the sun starts at noon (short shadow)", boss._sun_height > 60.0)
 	await _frames(90)
-	_check("boss music plays", Sfx._music_player.stream == Sfx._boss_music and Sfx._boss_music != null)
+	_check("boss music plays", Sfx.wanted_music() == "boss1")
 	_check("the sun takes over the level's light", boss._light != null)
 
 	# --- The shadow we check is the shadow you see ---
@@ -219,7 +219,7 @@ func _run() -> void:
 	_check("the sun is down", boss._sun_height < 10.0, "%.1f deg" % boss._sun_height)
 	_check("exit appears", goal.visible and goal.monitoring)
 	await _frames(30)
-	_check("music back to calm", Sfx._music_player.stream == Sfx._calm_music)
+	_check("music back to the world's own", Sfx.wanted_music() == "w1")
 	player.teleport(goal.global_transform)
 	await _frames(30)
 	_check("exit completes the level", not GameState.timer_running)

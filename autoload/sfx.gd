@@ -13,9 +13,14 @@ extends Node
 ## The rewind warble plays on Sfx directly so it stays crisp. The music slows down
 ## a little while you rewind.
 ##
-## Music: a calm loop everywhere, and a faster boss loop while a boss (a node in
-## the "boss" group) is alive in the scene. _process watches for that, so
-## levels and bosses never have to tell the music what to do.
+## Music: each world has its own track, each boss a faster one (MusicMaker
+## writes them). _process works out which one belongs to what's on screen
+## (wanted_music), so levels and bosses never have to tell the music what to
+## do. Only a cutscene does, with play_music().
+##
+## Making a track takes a second or two, so it happens on another thread: the
+## music that was playing goes on until the new one is ready. While nothing is
+## missing, the other tracks are made ahead of time, one by one.
 
 const RATE := 22050
 const POOL_SIZE := 10
@@ -26,10 +31,18 @@ var _pool_i := 0
 var _rewind_player: AudioStreamPlayer
 var _music_player: AudioStreamPlayer
 var _world_bus := -1
-var _calm_music: AudioStreamWAV
-var _boss_music: AudioStreamWAV     ## built the first time a boss appears
-var _boss_absent := 0.0              ## seconds without a live boss
+var now_playing := ""                ## the track that's playing ("" = silence)
+var _tracks := {}                    ## the tracks made so far: name -> AudioStreamWAV
+var _job := -1                       ## the thread task making one (-1 = none)...
+var _job_track := ""                 ## ...which one...
+var _job_data := PackedByteArray()   ## ...and what it made
+var _want := ""                      ## the track that should play...
+var _want_for := 0.0                 ## ...and for how many seconds it has been that one
+var _asked := ""                     ## what a cutscene asked for (see play_music)
+var _asked_by: Node
 var _fading := false
+
+const MUSIC_DB := -10.0
 
 
 func _ready() -> void:
@@ -47,12 +60,9 @@ func _ready() -> void:
 	_rewind_player.bus = "Sfx"
 	add_child(_rewind_player)
 	_music_player = AudioStreamPlayer.new()
-	_calm_music = _music_loop()
-	_music_player.stream = _calm_music
 	_music_player.bus = "Music"
-	_music_player.volume_db = -10.0
+	_music_player.volume_db = -40.0           # the first track fades in
 	add_child(_music_player)
-	_music_player.play()
 	Settings.apply()   # buses exist now, so the saved volumes can be applied
 	TimeManager.rewind_started.connect(_on_rewind_started)
 	TimeManager.rewind_stopped.connect(_on_rewind_stopped)
@@ -113,7 +123,15 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- setup
 
 func _setup_buses() -> void:
-	_add_bus("Music", "Master")
+	var music := _add_bus("Music", "Master")
+	if AudioServer.get_bus_effect_count(music) == 0:
+		# A little room around the music. It also spreads it over both speakers.
+		var room := AudioEffectReverb.new()
+		room.room_size = 0.6
+		room.damping = 0.6
+		room.wet = 0.16
+		room.hipass = 0.2
+		AudioServer.add_bus_effect(music, room)
 	_add_bus("Sfx", "Master")
 	_world_bus = AudioServer.get_bus_index("World")
 	if _world_bus == -1:
@@ -237,113 +255,100 @@ func _rewind_loop() -> AudioStreamWAV:
 	return w
 
 
-## 16-second ambient loop: four soft chords (Am, F, C, G), each fading in and
-## out over 4 s, with a slow plucked arpeggio on top. Every chord starts and ends
-## at silence, so the loop point is seamless. Low sample rate keeps it cheap.
-func _music_loop() -> AudioStreamWAV:
-	const MRATE := 11025
-	const CHORD_LEN := 4.0
-	var chords := [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63],
-			[130.81, 196.0, 261.63], [196.0, 246.94, 293.66]]
-	var n := int(CHORD_LEN * chords.size() * MRATE)
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	var lp := 0.0
-	for i in n:
-		var t := float(i) / MRATE
-		var ci := int(t / CHORD_LEN)
-		var ct := fmod(t, CHORD_LEN)
-		var env := sin(PI * ct / CHORD_LEN)          # 0 -> 1 -> 0 over the chord
-		var s := 0.0
-		for f in chords[ci]:
-			s += sin(TAU * f * t) + 0.3 * sin(TAU * f * 2.003 * t)
-		s *= env * 0.18
-		# Arpeggio: one note every 0.5 s, cycling through the chord an octave up.
-		var step := int(ct / 0.5)
-		var nt := fmod(ct, 0.5)
-		var nf: float = chords[ci][step % 3] * 2.0
-		s += sin(TAU * nf * t) * exp(-nt * 7.0) * 0.12 * env
-		lp += (s - lp) * 0.35
-		data.encode_s16(i * 2, int(clampf(lp, -1.0, 1.0) * 32767.0))
-	var w := AudioStreamWAV.new()
-	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = MRATE
-	w.data = data
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = n
-	return w
+# ---------------------------------------------------------------- music
+
+## A cutscene chooses its own track, until it's called again with "" or `by`
+## (the cutscene's node) is gone. "none" is silence.
+func play_music(by: Node, track: String) -> void:
+	_asked = track
+	_asked_by = by if track != "" else null
 
 
-## Pick the loop: boss music while a boss is fighting. Waiting half a second
-## before going back stops a checkpoint reload (one frame without the boss)
-## from restarting the music.
+## The track for what's on screen now.
+func wanted_music() -> String:
+	if is_instance_valid(_asked_by) and _asked_by.is_inside_tree():
+		return "" if _asked == "none" else _asked
+	var tree := get_tree()
+	if tree.current_scene == null:
+		return _want                          # between two scenes
+	# Every level has a player, and no menu does.
+	var player := tree.get_first_node_in_group("player")
+	if player == null:
+		return "title"
+	# Its landscape knows its world, in the game's levels and in your own.
+	var land := player.get_parent().get_node_or_null("Scenery") as Scenery
+	var world := maxi(CustomLevels.THEMES.find(land.theme), 0) if land else 0
+	var boss := tree.get_first_node_in_group("boss")
+	if boss is KeeperOfDawn:
+		return "memory" if boss.is_defeated else "keeper"
+	if boss != null and not boss.get("is_defeated"):
+		return "boss%d" % world
+	return "w%d" % world
+
+
+## Make what's missing, and switch when what's on screen asks for another
+## track. It has to ask for half a second: a checkpoint reload (one frame
+## without the boss) must not restart the music.
 func _update_music(delta: float) -> void:
-	var boss := get_tree().get_first_node_in_group("boss")
-	var fighting: bool = boss != null and not boss.get("is_defeated")
-	_boss_absent = 0.0 if fighting else _boss_absent + delta
-	if fighting and _boss_music == null:
-		_boss_music = _boss_loop()
-	var want := _boss_music if fighting else (_music_player.stream if _boss_absent < 0.5 else _calm_music)
-	if want != _music_player.stream and not _fading:
+	var want := wanted_music()
+	_want_for = _want_for + delta if want == _want else 0.0
+	_want = want
+	if _job >= 0 and WorkerThreadPool.is_task_completed(_job):
+		WorkerThreadPool.wait_for_task_completion(_job)
+		_job = -1
+		_tracks[_job_track] = music_stream(_job_data)
+		_job_data = PackedByteArray()
+	if _job < 0:
+		var next := want if want != "" and not _tracks.has(want) else _next_to_make()
+		if next != "":
+			_job_track = next
+			_job = WorkerThreadPool.add_task(func() -> void: _job_data = MusicMaker.render(next))
+	if want != now_playing and _want_for > 0.5 and not _fading and (want == "" or _tracks.has(want)):
 		_switch_music(want)
 
 
-## Fade out, swap the stream, fade back in.
-func _switch_music(stream: AudioStreamWAV) -> void:
+## A track nobody needs yet, to have it ready ("" = they're all made).
+func _next_to_make() -> String:
+	if DisplayServer.get_name() == "headless":
+		return ""                             # the tests: only what they use
+	for track: String in MusicMaker.TRACKS:
+		if not _tracks.has(track):
+			return track
+	return ""
+
+
+## Fade out, swap the track, fade back in.
+func _switch_music(track: String) -> void:
 	_fading = true
+	now_playing = track
 	var tw := create_tween()
-	tw.tween_property(_music_player, "volume_db", -40.0, 0.4)
-	tw.tween_callback(func():
-		_music_player.stream = stream
-		_music_player.play())
-	tw.tween_property(_music_player, "volume_db", -10.0, 0.4)
-	tw.tween_callback(func(): _fading = false)
+	if _music_player.playing:
+		tw.tween_property(_music_player, "volume_db", -40.0, 0.5)
+	tw.tween_callback(func() -> void:
+		if track == "":
+			_music_player.stop()
+		else:
+			_music_player.stream = _tracks[track]
+			_music_player.play())
+	if track != "":
+		tw.tween_property(_music_player, "volume_db", MUSIC_DB, 0.6)
+	tw.tween_callback(func() -> void: _fading = false)
 
 
-## 8-second boss loop at 120 beats per minute, in A minor with a tense E major
-## at the end: a pumping saw bass on every eighth note (jumping an octave on
-## the off-beats), a clock "tick" on every beat, and a fast plucked arpeggio.
-## Every note has its own short envelope, so the loop point is seamless.
-func _boss_loop() -> AudioStreamWAV:
-	const MRATE := 11025
-	const BAR := 2.0                                   # 4 beats of 0.5 s
-	var roots := [110.0, 87.31, 98.0, 82.41]          # A, F, G, E
-	var thirds := [1.189, 1.26, 1.26, 1.26]           # minor third on A, major on the rest
-	var n := int(BAR * roots.size() * MRATE)
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	var lp := 0.0
-	for i in n:
-		var t := float(i) / MRATE
-		var bar := int(t / BAR)
-		var bt := fmod(t, BAR)
-		var root: float = roots[bar]
-		# Bass, on eighth notes.
-		var e := int(bt / 0.25)
-		var et := fmod(bt, 0.25)
-		var bf := root * (2.0 if e % 2 == 1 else 1.0)
-		var s := _osc("saw", fmod(bf * t, 1.0)) * exp(-et * 9.0) * 0.32
-		# Tick, on every beat (louder on the first beat of the bar).
-		var beat := int(bt / 0.5)
-		var tt := fmod(bt, 0.5)
-		s += randf_range(-1.0, 1.0) * exp(-tt * 70.0) * (0.3 if beat == 0 else 0.14)
-		# Arpeggio, on sixteenth notes: root, third, fifth, octave (two octaves up).
-		var k := int(bt / 0.125)
-		var st := fmod(bt, 0.125)
-		var ratios := [2.0, 2.0 * thirds[bar], 3.0, 4.0]
-		var lf: float = root * ratios[k % 4] * 2.0
-		s += _osc("square", fmod(lf * t, 1.0)) * exp(-st * 20.0) * 0.07
-		# A quiet sustained fifth underneath, so it isn't all attack.
-		s += (sin(TAU * root * 2.0 * t) + sin(TAU * root * 3.0 * t)) * 0.05
-		lp += (s - lp) * 0.3
-		data.encode_s16(i * 2, int(clampf(lp, -1.0, 1.0) * 32767.0))
-	var w := AudioStreamWAV.new()
-	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = MRATE
-	w.data = data
+## A finished track's samples, as a sound that loops.
+func music_stream(data: PackedByteArray) -> AudioStreamWAV:
+	var w := _wav(data)
+	w.mix_rate = MusicMaker.RATE
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = n
+	w.loop_end = data.size() / 2
 	return w
+
+
+## The game is closing: let a track that's being made stop.
+func _exit_tree() -> void:
+	if _job >= 0:
+		MusicMaker.cancel = true
+		WorkerThreadPool.wait_for_task_completion(_job)
 
 
 func _osc(wave: String, phase: float) -> float:

@@ -39,7 +39,7 @@ func _run() -> void:
 			bar_found = true
 	_check("HUD shows a boss bar", bar_found)
 	await _frames(90)
-	_check("boss music plays", Sfx._music_player.stream == Sfx._boss_music and Sfx._boss_music != null)
+	_check("boss music plays", Sfx.wanted_music() == "boss0")
 
 	# --- The pendulum breaks the floor ---
 	await _frames(240)
@@ -162,7 +162,7 @@ func _run() -> void:
 	_check("floor rebuilt", solid)
 	_check("exit appears", goal.visible and goal.monitoring)
 	await _frames(30)
-	_check("music back to calm", Sfx._music_player.stream == Sfx._calm_music)
+	_check("music back to the world's own", Sfx.wanted_music() == "w0")
 	player.teleport(goal.global_transform)
 	await _frames(30)
 	_check("exit completes the level", not GameState.timer_running)

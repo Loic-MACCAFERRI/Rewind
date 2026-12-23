@@ -131,8 +131,9 @@ autoload/        global singletons (Project Settings > Globals)
   shift_guard.gd   works around a Godot bug on Windows that could leave Shift stuck down
   game_state.gd    level flow, checkpoints, timer, best times (user://save.cfg)
   settings.gd      sensitivity, FOV, camera, language, volumes, video, key bindings (user://settings.cfg)
-  sfx.gd           all sounds and the music loop, synthesised in code (no audio files)
+  sfx.gd           all sounds, synthesised in code (no audio files), and which music plays when
 scripts/
+  audio/music_maker.gd every piece of music, written as notes and turned into sound by code
   time/rewindable.gd   reusable rewind component (ring buffer of 180 snapshots)
   player/player.gd     movement, camera rig, view toggle, death
   player/tick_animator.gd  procedural animation of Tick, glow, first-person arm, death debris
@@ -751,6 +752,25 @@ A press of Esc during the credits jumps to it; another one leaves.
 - **`tests/cutscene_shots.tscn`** takes screenshots of any of them (needs a window):
   `-- <folder> [en|fr] [level index ...]`.
 
+## The music
+
+Each world has its own track, each boss plays its world's tune faster and harder, and
+the title, the credits and the memories have theirs. There are no audio files: every
+track is written as notes in `MusicMaker.TRACKS` (`scripts/audio/music_maker.gd`, whose
+top explains how to read them), and built when the game runs.
+- **Tick's tune:** nearly every track opens on the same three rising notes (1 3 5), for his
+  three seconds. In several, the next bar plays them backwards, like a rewind.
+- **The Keeper's lullaby** is what the memories play, on a music box. The last fight is
+  the same tune in minor, and once the Keeper lets go, the music box comes back.
+- **The Echo's** tune has a second voice one bar late, walking in the first one's steps.
+- **`Sfx.wanted_music()`** works out the track from what's on screen. A cutscene can choose
+  its own with `Sfx.play_music(self, "memory")`.
+- Making a track takes a second or two, so it's done on another thread, and the old music
+  goes on until the new one is ready.
+- `tests/music_test.tscn` checks the notes (no bar starts on a wrong note), the loudness,
+  the loops and which track plays where. Give it a folder (`-- C:/some/folder`) and it
+  saves every track there as a `.wav`.
+
 ## The level editor
 
 It opens once the whole game is beaten: every level finished, bosses included
@@ -1053,7 +1073,7 @@ padlock and block the path. The panel at the bottom left shows the level under T
    (mask 5) and the boxes don't, so the camera never bumps into thin air.
    `tests/boss_shots.tscn` photographs the hall, the machine, a jam, the grinding and
    the defeat. Boss music plays
-   during the fight (`Sfx._boss_loop`, switched by `Sfx._update_music` whenever a node
+   during the fight (`boss0` in `MusicMaker`, switched by `Sfx._update_music` whenever a node
    in the "boss" group is alive). On the map the boss is the big red-rimmed spot
    behind 1-5, labelled BOSS.
 
@@ -1353,6 +1373,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/patrol_tes
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/replay_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/music_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn
 ```
 
@@ -1429,7 +1450,7 @@ phase blocks vanish and come back on rewind, clock switches open a door for a wh
 plate jams its branch): the pendulum smashes tiles and kills, rewinding
 doesn't turn it back, a box on a plate is spat out (and rewinding before the spit
 does nothing), rewinding it back in is a hit that survives a further rewind, and three hits
-rebuild the floor, open the exit and bring the calm music back. `sentinel_test` fights
+rebuild the floor, open the exit and bring the world's own music back. `sentinel_test` fights
 The Sundial Sentinel: the shadow check agrees with rays to the sun, a flare kills you in
 the sun but not in the shadow, rewinding turns the sun back with you, the rim is out of
 jumping reach but a lift gets you up, standing on a lit plate in the shadow only asks

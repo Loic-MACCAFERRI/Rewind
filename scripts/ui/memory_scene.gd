@@ -27,6 +27,7 @@ func _setup() -> void:
 
 
 func _run() -> void:
+	Sfx.play_music(self, "memory")       # the Keeper's lullaby, on a music box
 	_show_hall(true)
 	_fade(_screen.black, 0.0, 1.0)
 	if not await _remember(): return
@@ -37,6 +38,7 @@ func _run() -> void:
 		return
 	# Back in the level, straight behind Tick.
 	_stop_dolly()
+	Sfx.play_music(self, "")
 	_show_hall(false)
 	_cam.fov = _player.camera.fov
 	_cam_xf = _player.camera.global_transform
@@ -52,6 +54,7 @@ func _remember() -> bool:
 
 
 func _cleanup() -> void:
+	Sfx.play_music(self, "")
 	_show_hall(false)
 
 

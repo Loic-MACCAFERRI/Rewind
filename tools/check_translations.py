@@ -13,7 +13,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = {".godot", "tests", "tools", "addons", "launcher", "docs", "firebase"}
+SKIP_DIRS = {".godot", "tests", "tools", "addons", "launcher", "docs", "firebase",
+             "audio"}      # (scripts/audio: music, written as notes in quotes)
 # Strings in the code that players never see (node names, sound buses, ids...),
 # and controller button names, printed the same on every pad (View, Menu).
 IGNORE = set("""

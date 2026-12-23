@@ -135,6 +135,7 @@ var _done := false
 
 func _ready() -> void:
 	fake = GameState.ending != "true"
+	Sfx.play_music(self, "credits" if fake else "memory")
 	GameState.timer_running = false
 	TimeManager.end_level()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -188,6 +189,7 @@ func _run() -> void:
 	# ...then jam. (Jumped here by a skip: the credits as far up as if they
 	# had been rolling all along, and no more "The End" over them.)
 	_jammed = true
+	Sfx.play_music(self, "none")
 	_the_end.visible = false
 	_roll.position.y = minf(_roll.position.y, get_viewport().get_visible_rect().size.y - ROLL_SPEED * CREDITS_TIME)
 	_roll_speed = 0.0
@@ -223,6 +225,7 @@ func _run() -> void:
 	Sfx.play("boss_down", -6.0)
 	ClockHall.burst(self, top + Vector3(0, 3, 0), GOLD, 60, 14.0, 0.5)
 	_keeper.visible = true
+	Sfx.play_music(self, "w5")               # Eclipse again: it isn't over
 	if not await _wait(1.6): return
 	# Close on the Keeper, in its gold.
 	_cam.fov = 55.0
@@ -348,6 +351,7 @@ func _on_the_clock() -> void:
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	for k in 4:
 		get_tree().create_timer(0.4 + k * 0.25).timeout.connect(Sfx.play.bind("chime", -10.0))
+	Sfx.play_music(self, "credits")
 	await _show_the_end(3.2)
 	if _done: return
 	_roll_speed = ROLL_SPEED
@@ -420,6 +424,7 @@ func _true_ending() -> void:
 func _one_more() -> bool:
 	_roll.visible = false
 	_the_end.visible = false
+	Sfx.play_music(self, "memory")
 	var keeper := _boss.keeper
 	_top_tick.position = Vector3(-1.0, 0.05, -7.2)
 	_top_tick.rotation.y = 0.0           # both at the edge, facing the sun
