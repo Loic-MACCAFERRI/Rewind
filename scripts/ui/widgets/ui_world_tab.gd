@@ -23,7 +23,7 @@ var selected := false:
 		queue_redraw()
 
 const FULL_W := 248.0
-const COMPACT_W := 104.0     ## (narrow enough for seven worlds and the stats in one row)
+const COMPACT_W := 96.0     ## (narrow enough for seven worlds and the stats in one row)
 
 
 func _init() -> void:
@@ -74,8 +74,12 @@ func _draw() -> void:
 	# The name gets the room the dots don't use: 90 px are kept for six dots,
 	# and a world with fewer (the Great Clock has one) gives the rest back.
 	var room := size.x - 90.0 + maxi(6 - done.size(), 0) * 12.0
-	draw_string(UIStyle.font("heading"), Vector2(x, 47), tr(title), HORIZONTAL_ALIGNMENT_LEFT,
-			room, 21, name_color)
+	# A long name (they're longer in French) is written smaller, not cut off.
+	var font := UIStyle.font("heading")
+	var letters := 21
+	while letters > 14 and font.get_string_size(tr(title), HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > room:
+		letters -= 1
+	draw_string(font, Vector2(x, 47), tr(title), HORIZONTAL_ALIGNMENT_LEFT, room, letters, name_color)
 
 	# Right side: progress dots, or a padlock.
 	var right := size.x - 16.0

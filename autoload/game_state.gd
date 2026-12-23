@@ -162,6 +162,7 @@ var flew_this_run := false     ## fly mode was used since the level started: its
 
 var save_enabled := true      ## tests turn this off so they never touch your real save
 var best_times := {}           ## level index -> best time in seconds
+var shards := {}               ## the shards found: level index -> true (see TimeShard)
 var unlocked := 1              ## how many levels can be played, counted in PLAY order
 var intro_seen := false        ## the opening cutscene has played (it plays once, on the first Play)
 var tick_story_pending := false ## set as the opening ends: level 1-1 then opens with Tick's story (not saved)
@@ -450,6 +451,27 @@ func shown_level_count() -> int:
 	return n
 
 
+## Tick brought the running level's shard back to solid ground: it's his.
+func keep_shard() -> void:
+	if current_level < 0:
+		return
+	shards[current_level] = true
+	_save()
+	if shards.size() >= shard_total():
+		TimeShard.gild(get_tree().get_first_node_in_group("player"))
+		show_hint("Every shard of the lost day is found.\nTick's key turns to gold.")
+	else:
+		show_hint(tr("The shard is yours: %d of %d") % [shards.size(), shard_total()])
+
+
+## How many shards the game hides: one in every level but the bosses'.
+func shard_total() -> int:
+	var n := 0
+	for i in LEVELS.size():
+		n += int(not is_boss(i))
+	return n
+
+
 func mark_story_seen(id: String) -> void:
 	stories_seen[id] = true
 	_save()
@@ -513,8 +535,12 @@ func level_name(fallback := "") -> String:
 # ---------------------------------------------------------------- save data
 
 func _save() -> void:
-	if not save_enabled:
-		return
+	if save_enabled:
+		to_config().save(SAVE_PATH)
+
+
+## All the progress, as it's written in the save file.
+func to_config() -> ConfigFile:
 	var cfg := ConfigFile.new()
 	# The furthest open level is saved by its LEVELS index, not as a count: a
 	# count would point somewhere else every time a level is inserted into the
@@ -523,9 +549,10 @@ func _save() -> void:
 	cfg.set_value("progress", "intro_seen", intro_seen)
 	cfg.set_value("progress", "editor_open", editor_open)
 	cfg.set_value("progress", "stories_seen", stories_seen.keys())
+	cfg.set_value("progress", "shards", shards.keys())
 	for k in best_times:
 		cfg.set_value("best_times", str(k), best_times[k])
-	cfg.save(SAVE_PATH)
+	return cfg
 
 
 ## Write the current progress to the save file (used by the debug save editor).
@@ -537,6 +564,7 @@ func save_progress() -> void:
 ## Deletes the save file itself (settings live in a separate file and are kept).
 func clear_save() -> void:
 	best_times = {}
+	shards = {}
 	unlocked = 1
 	intro_seen = false        # a cleared save is a first launch: the intro plays again
 	editor_open = false
@@ -555,8 +583,12 @@ func open_after_last_beaten() -> void:
 
 func _load() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
+	if cfg.load(SAVE_PATH) == OK:
+		from_config(cfg)
+
+
+## Take the progress from a save file's contents (the reverse of to_config).
+func from_config(cfg: ConfigFile) -> void:
 	if cfg.has_section_key("progress", "frontier"):
 		unlocked = position_of(cfg.get_value("progress", "frontier", 0)) + 1
 	else:
@@ -569,6 +601,8 @@ func _load() -> void:
 	editor_open = cfg.get_value("progress", "editor_open", false)
 	for id in cfg.get_value("progress", "stories_seen", []):
 		stories_seen[id] = true
+	for i in cfg.get_value("progress", "shards", []):
+		shards[int(i)] = true
 	if cfg.has_section("best_times"):
 		for k in cfg.get_section_keys("best_times"):
 			best_times[int(k)] = cfg.get_value("best_times", k)

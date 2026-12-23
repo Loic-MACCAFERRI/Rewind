@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/goal_portal.tscn" id="scn_goal"]
 [ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/time_shard.tscn" id="scn_shard"]
 
 [node name="Level" type="Node3D"]
 script = ExtResource("level")
@@ -105,6 +106,10 @@ speed = 4
 
 [node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -69)
+
+[node name="Shard" parent="Objects" instance=ExtResource("scn_shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -2.5, -36.5)
+leap_from = Vector3(2, 0, -36.5)
 
 [node name="Scenery" type="Node3D" parent="."]
 script = ExtResource("scenery")

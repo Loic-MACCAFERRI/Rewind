@@ -253,6 +253,9 @@ the next piece of the day. The arrivals say:
      Stormcaller isn't a Keeper either: it's a storm that gathers
      the shards and holds them up in the sky with its winds (the springs, the blinking
      blocks).
+   - It didn't catch them all. **One slipped into each level**, thirty in all: the hidden
+     shards Tick can look for. They turned gold in the fall, so time can't touch them, and
+     they stay with him when he rewinds. Bring them all home and his key turns gold.
    - It isn't evil. It's **trying to catch the pieces** before they fall into the
      clouds, and it can't bear to let one go. When Tick touches a shard, it snatches it
      back and throws him off the sky.

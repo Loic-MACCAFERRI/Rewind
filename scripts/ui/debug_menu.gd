@@ -4,7 +4,7 @@ extends Control
 ## the game from the editor). Lets you change the save file by hand:
 ##   - which levels are unlocked
 ##   - which are completed, and their best times
-## plus quick actions (unlock all, complete all, reset). Every change is
+## plus quick actions (unlock all, complete all, unlock cutscenes, reset). Every change is
 ## written to the save file at once, like the settings page.
 ##
 ## How progress is stored (see GameState): `unlocked` is a COUNT, "the first N
@@ -60,6 +60,7 @@ func _ready() -> void:
 	actions.add_theme_constant_override("separation", 8)
 	actions.add_child(_small_button("Unlock all", 112, _unlock_all))
 	actions.add_child(_small_button("Complete all", 124, _complete_all))
+	actions.add_child(_small_button("Unlock cutscenes", 156, _unlock_cutscenes))
 	actions.add_child(_small_button("Reset", 80, _reset, UIStyle.DANGER))
 	tools.add_child(actions)
 
@@ -246,6 +247,19 @@ func _complete_all() -> void:
 	_commit()
 
 
+## Mark every cutscene as seen, so they're all on the title screen's Cutscenes
+## page. The other side of it: a cutscene plays by itself only the first time,
+## so none will play during the levels any more (Reset brings that back).
+func _unlock_cutscenes() -> void:
+	GameState.intro_seen = true               # the opening and Tick's story
+	for level in GameState.LEVELS:
+		if level.has("story"):
+			GameState.stories_seen[level.story] = true
+		if level.has("ending"):
+			GameState.stories_seen["ending_" + level.ending] = true
+	_commit()
+
+
 func _reset() -> void:
 	GameState.clear_save()
 	_refresh()
@@ -262,10 +276,11 @@ func _refresh() -> void:
 	for k in GameState.best_times:
 		total += GameState.best_times[k]
 	var frontier: int = GameState.play_order[mini(GameState.unlocked, GameState.play_order.size()) - 1]
-	_summary.text = "%d / %d completed  ·  playable up to %s  ·  total %s" % [
+	_summary.text = "%d / %d completed  ·  playable up to %s  ·  total %s  ·  %d cutscenes" % [
 			GameState.best_times.size(), GameState.LEVELS.size(),
 			GameState.level_label(frontier),
-			UIStyle.time_text(total) if not GameState.best_times.is_empty() else "--:--.--"]
+			UIStyle.time_text(total) if not GameState.best_times.is_empty() else "--:--.--",
+			CutsceneList.seen().size()]
 	_unlocked_label.text = "%d / %d" % [GameState.unlocked, GameState.LEVELS.size()]
 	for r in _rows:
 		var i: int = r.index

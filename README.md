@@ -771,6 +771,29 @@ top explains how to read them), and built when the game runs.
   the loops and which track plays where. Give it a folder (`-- C:/some/folder`) and it
   saves every track there as a `.wav`.
 
+## Medals and hidden shards
+
+**Medals** (`scripts/level/medals.gd`): each level has a bronze, silver and gold time,
+shown on the "Level complete" screen and on the map. A medal is worked out from the best
+time and never saved, so changing a number in `GOLD_TIMES` changes everyone's medals at
+once. The gold times come from each level's length and waits, not from real runs: they
+need tuning once people have played.
+
+**Shards** (`scripts/objects/time_shard.gd`): every level but the bosses' hides one shard
+of the lost day, 30 in all. Each floats where Tick can leap to but never come back from.
+The shard is gold, and gold ignores the rewind, so the way to get one is to jump into the
+void, catch it, and rewind: you go back, and it comes with you.
+- **It's yours once you stand on solid ground** (0.2 s), and it's saved at once, even if
+  you don't finish the level. Die with it, and it's back in its place.
+- **Finding them:** a diamond under the clock says the level has one (filled once it's
+  yours), and it chimes softly when Tick is within 11 m. Some are beside the path, some
+  over a spring, one is behind the tower of 2-3, and three are under the floor.
+- **All 30 found:** the key on Tick's back glows gold.
+- **Placing one:** `L.shard(position, leap_from)` in `tools/levelgen.py`. `leap_from` is
+  the ground to leap from, which only the test uses.
+- `tests/shard_test.tscn` plays all 30 with real key presses: leap, catch, steer back and
+  fall anyway, rewind, land. It takes level numbers (`-- 1 2 3`), to run it in parts.
+
 ## The level editor
 
 It opens once the whole game is beaten: every level finished, bosses included
@@ -1374,6 +1397,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/intro_test
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/story_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/replay_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/music_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/shard_test.tscn
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/editor_test.tscn
 ```
 
@@ -1413,7 +1437,9 @@ records the exit animation.
 you run the game from the editor; exported release builds don't have it). It lists
 every level with *Open*, *Done* and *Best time* (type `72.4` or `1:12.40`, empty =
 not completed), a counter for how many levels are unlocked, and Unlock all /
-Complete all / Reset. Changes are saved at once (`scripts/ui/debug_menu.gd`).
+Complete all / Unlock cutscenes / Reset. **Unlock cutscenes** puts every cutscene on the
+title screen's Cutscenes page. It marks them as seen, so they no longer play by
+themselves during the levels (Reset brings that back). Changes are saved at once (`scripts/ui/debug_menu.gd`).
 
 **Debug fly mode:** in a level press **F4** (debug builds only) to fly and pass through
 walls. WASD flies where the camera looks, up or down included; Space goes up, Ctrl goes

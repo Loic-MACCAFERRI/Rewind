@@ -38,6 +38,7 @@ SCENES = {
     "phase": "res://scenes/objects/phase_block.tscn",
     "gold_phase": "res://scenes/objects/gold_phase_block.tscn",
     "switch": "res://scenes/objects/timed_switch.tscn",
+    "shard": "res://scenes/objects/time_shard.tscn",
     # Bosses
     "regulator": "res://scenes/bosses/regulator.tscn",
     "sentinel": "res://scenes/bosses/sundial_sentinel.tscn",
@@ -134,6 +135,14 @@ class Level:
 
     def hint(self, pos, size, text):
         return self.obj("hint", pos, size=size, text=text)
+
+    def shard(self, pos, leap_from):
+        """The level's hidden shard (time_shard.gd). `leap_from` is solid ground
+        to leap for it from: the shard must be reachable from there, and
+        impossible to come back from without rewinding. tests/shard_test.gd
+        plays every one of them to check both. A running jump lands about 6 m
+        out when it ends 3 m lower, and 7 m out when it ends 5.5 m lower."""
+        return self.obj("shard", pos, leap_from=leap_from, name="Shard")
 
     # World 2: how far beyond the exit the Sentinel's arena stands, per level, so
     # it gets closer every level (see landmark_distance in scenery.gd).
@@ -270,6 +279,7 @@ def level_1():
     L.obj("mover", (0.5, -0.25, -50), size=(3, 0.5, 3), move_offset=(0, 0, 6), period=5.0)
     L.zplat(-52, -57, 5, x=0.5)
     L.obj("goal", (0.5, 0, -54.5))
+    L.shard((-7.5, 1, -25.5), (-2, 3, -25.5))
     L.scenery(1)
     L.write("level_1.tscn")
 
@@ -304,6 +314,7 @@ def level_2():
     L.obj("spikes", (0, 2.2, -79), size=(0.6, 0.6))      # a spike on the last stone: jump PAST it
     L.zplat(-81.5, -88, 6, 1.5)
     L.obj("goal", (0, 1.5, -85))
+    L.shard((7, -1, -30), (1.5, 1.5, -30))
     L.scenery(2)
     L.write("level_2.tscn")
 
@@ -339,6 +350,7 @@ def level_3():
     L.zplat(-81, -90, 6, 5.0)
     L.obj("spikes", (0, 5, -84), size=(6, 1.5))
     L.obj("goal", (0, 5, -87.5))
+    L.shard((-7.5, -2, -41.5), (-2, 0, -41.5))
     L.scenery(3)
     L.write("level_3.tscn")
 
@@ -389,6 +401,7 @@ def level_4():
     L.box((4, 2, -47.25), (2, 8, 0.8), "wall", "DoorPost")
     L.zplat(-47, -58, 6)
     L.obj("goal", (0, 0, -54))
+    L.shard((7, -2.5, -51), (2, 0, -51))
     L.scenery(4)
     L.write("level_4.tscn")
 
@@ -438,6 +451,7 @@ def level_5():
     L.box((4, 4.5, -77.0), (2, 8, 0.8), "wall", "DoorPost")
     L.zplat(-77, -86, 6, 2.5)
     L.obj("goal", (0, 2.5, -83))
+    L.shard((-7.5, -2.5, -28), (-2, 0, -28))
     L.scenery(5)
     L.write("level_5.tscn")
 
@@ -469,6 +483,7 @@ def level_6():
     L.obj("mover", (0, 5.75, -57), size=(3, 0.5, 3), move_offset=(0, 0, -8), period=5.0)
     L.zplat(-68, -75, 7, 6.0)
     L.obj("goal", (0, 6, -72))
+    L.shard((7.5, 1, -39), (2, 3, -39))
     L.scenery(6, theme="desert", landmark_distance=150)
     L.write("level_6.tscn")
 
@@ -494,6 +509,7 @@ def level_7():
         L.obj("crumble", (0, 2.35, z), size=(2.2, 0.5, 2.2), shake_time=0.45, respawn_time=2.5)
     L.hint((0, 1.5, -39), (6, 3, 1.5), "Stepping stones over spikes. Don't stop")
     L.obj("goal", (0, 1.5, -59))
+    L.shard((-7.5, -1, -57), (-2, 1.5, -57))
     L.scenery(7, theme="desert", landmark_distance=105)
     L.write("level_7.tscn")
 
@@ -523,6 +539,7 @@ def level_8():
     L.obj("goal", (-1, 12, -49))
     # The tower itself: a tall column under the steps, purely for looks.
     L.box((6, 4, -22), (3, 16, 3), "wall", "Tower")
+    L.shard((9, 2.5, -25.2), (0, 8, -25.2))           # behind the tower
     L.scenery(8, theme="desert", landmark_distance=65)
     L.write("level_8.tscn")
 
@@ -552,6 +569,7 @@ def level_9():
     L.obj("door", (0, 0, -40.5), size=(6, 4, 0.6), plates=paths("Plate3", "Plate4"), name="Door2")
     L.zplat(-40, -50, 12)
     L.obj("goal", (0, 0, -46))
+    L.shard((-10.5, -2.5, -29.8), (-5, 0, -29.8))
     L.scenery(9, theme="desert", landmark_distance=35)
     L.write("level_9.tscn")
 
@@ -576,6 +594,7 @@ def level_10():
     L.zplat(-64, -72, 6, 3.0)
     L.obj("enemy", (-2.5, 3, -66.5), patrol_offset=(5, 0, 0), speed=3.5)
     L.obj("goal", (0, 3, -69.5))
+    L.shard((7.5, 0.5, -47), (2, 3, -47))
     L.scenery(10, theme="desert", landmark_distance=14)
     L.write("level_10.tscn")
 
@@ -602,6 +621,7 @@ def level_11():
     L.obj("enemy", (-4, 0, -45), patrol_offset=(8, 0, 0), speed=3.0, start_progress=0.3)
     L.zplat(-48, -56, 6)
     L.obj("goal", (0, 0, -53))
+    L.shard((-7.5, -2.5, -51), (-2, 0, -51))
     L.scenery(11, theme="night")
     L.write("level_11.tscn")
 
@@ -621,6 +641,7 @@ def level_12():
     L.obj("crumble", (0, -28.25, -37), size=(2.5, 0.5, 2.5), shake_time=0.4)
     L.plat(0, -42, 6, 6, -32, name="Ledge")
     L.obj("goal", (0, -32, -43))
+    L.shard((-7, -28, -32), (-1.2, -24, -32))
     L.scenery(12, theme="night")
     L.write("level_12.tscn")
 
@@ -662,6 +683,7 @@ def level_13():
     L.box((4, 2, -56.25), (2, 8, 0.8), "wall", "DoorPost")
     L.zplat(-56, -64, 6)
     L.obj("goal", (0, 0, -61))
+    L.shard((2.2, -8.5, -59), (2, 0, -59))            # under the floor
     L.scenery(13, theme="night")
     L.write("level_13.tscn")
 
@@ -686,6 +708,7 @@ def level_14():
     L.obj("checkpoint", (0, 0, -56), index=2)
     L.obj("enemy", (-3, 0, -59), patrol_offset=(6, 0, 0), speed=3.5)
     L.obj("goal", (0, 0, -61))
+    L.shard((-9.5, -2.5, -27), (-4, 0, -27))
     L.scenery(14, theme="night")
     L.write("level_14.tscn")
 
@@ -717,6 +740,7 @@ def level_15():
     L.zplat(-70, -82, 6, 5.0)
     L.obj("spikes", (0, 5, -74), size=(6, 1.5))
     L.obj("goal", (0, 5, -79))
+    L.shard((-7.5, 2.5, -43), (-2, 5, -43))
     L.scenery(15, theme="night")
     L.write("level_15.tscn")
 
@@ -794,6 +818,7 @@ def level_16():
     belt(L, 0, -60, 4, 3, 1.0, speed=4.0)                   # a short fast belt, one step up
     L.zplat(-64.5, -72, 6, 1.0, mat="ground_alt")           # 2.5 m gap after it
     L.obj("goal", (0, 1, -69))
+    L.shard((7.5, -2.5, -36.5), (2, 0, -36.5))
     L.scenery(16, theme="machine")
     L.write("level_16.tscn")
 
@@ -818,6 +843,7 @@ def level_17():
     L.obj("spinner", (0, 0, -67), length=3.2, two_sided=True, turn_speed=60.0)
     L.zplat(-72, -78, 7)
     L.obj("goal", (0, 0, -75))
+    L.shard((-8, -2.5, -49.5), (-2.5, 0, -49.5))
     L.scenery(17, theme="machine")
     L.write("level_17.tscn")
 
@@ -845,6 +871,7 @@ def level_18():
     door_wall(L, -40.5, 0, 12, ["Plate2", "Plate3"], name="Door2")
     L.zplat(-40, -50, 12)
     L.obj("goal", (0, 0, -46))
+    L.shard((10.5, -2.5, -44), (5, 0, -44))
     L.scenery(18, theme="machine")
     L.write("level_18.tscn")
 
@@ -868,6 +895,7 @@ def level_19():
     cross_belt(L, 0, -59, 4, 6, 1.0, speed=3.0, to_left=False)   # z -57 .. -61
     L.zplat(-63, -70, 6, 1.0)
     L.obj("goal", (0, 1, -67))
+    L.shard((-7.5, -1.5, -45), (-2, 1, -45))
     L.scenery(19, theme="machine")
     L.write("level_19.tscn")
 
@@ -894,6 +922,7 @@ def level_20():
     L.obj("gold_spinner", (0, 0, -57), length=2.4, two_sided=True, turn_speed=110.0)
     L.zplat(-64, -72, 7)
     L.obj("goal", (0, 0, -69))
+    L.shard((3.2, -8.5, -46.5), (3, 0, -46.5))        # under the floor
     L.scenery(20, theme="machine")
     L.write("level_20.tscn")
 
@@ -925,6 +954,7 @@ def level_21():
     L.obj("spikes", (0, 5.0, -57.7), size=(6, 2.6))
     L.zplat(-62, -68, 6, 5.0)
     L.obj("goal", (0, 5.0, -65))
+    L.shard((5.5, 3.5, -21.5), (0, 1, -21.5))         # off the spring
     L.scenery(21, theme="sky")
     L.write("level_21.tscn")
 
@@ -950,6 +980,7 @@ def level_22():
         blink(L, 0, z, top, phase=i * 0.2, on=2.2, off=1.3, size=2.5)
     L.zplat(-60, -66, 6, 2.4, mat="ground_alt")
     L.obj("goal", (0, 2.4, -63))
+    L.shard((7.5, -2.5, -42), (2, 0, -42))
     L.scenery(22, theme="sky")
     L.write("level_22.tscn")
 
@@ -975,6 +1006,7 @@ def level_23():
     L.obj("bounce", (0, 9, -51))
     L.zplat(-54, -60, 6, 13.0, h=5, mat="ground_alt")
     L.obj("goal", (0, 13, -57))
+    L.shard((-6, 11.5, -51), (0, 9, -51))             # off the spring
     L.scenery(23, theme="sky")
     L.write("level_23.tscn")
 
@@ -1000,6 +1032,7 @@ def level_24():
     blink(L, 0, -51.5, 4.0, on=2.0, off=1.5, gold=True)
     L.zplat(-54, -60, 6, 4.5, h=5, mat="ground_alt")
     L.obj("goal", (0, 4.5, -57))
+    L.shard((6, 2.5, -47), (0, 0, -47))               # off the spring
     L.scenery(24, theme="sky")
     L.write("level_24.tscn")
 
@@ -1026,6 +1059,7 @@ def level_25():
     L.obj("bounce", (0, 8.5, -60.5))
     L.zplat(-63.5, -70, 6, 12.5, h=5, mat="ground_alt")
     L.obj("goal", (0, 12.5, -67))
+    L.shard((-6, 11, -60.5), (0, 8.5, -60.5))         # off the spring
     L.scenery(25, theme="sky")
     L.write("level_25.tscn")
 
@@ -1053,6 +1087,7 @@ def level_26():
     door_wall(L, -56.5, 0, 10, ["Switch3"], name="Door3", open_speed=3.0, close_speed=2.0)
     L.zplat(-56, -64, 8)
     L.obj("goal", (0, 0, -61))
+    L.shard((-9.5, -2.5, -51), (-4, 0, -51))
     L.scenery(26, theme="eclipse")
     L.write("level_26.tscn")
 
@@ -1078,6 +1113,7 @@ def level_27():
     door_wall(L, -54.5, 4.0, 8, ["Switch2"], name="Door2", open_speed=3.0, close_speed=2.0)
     L.zplat(-54.5, -62, 8, 4.0)
     L.obj("goal", (0, 4, -59))
+    L.shard((6.5, 2.5, -23.5), (0, 0, -23.5))         # off the spring
     L.scenery(27, theme="eclipse")
     L.write("level_27.tscn")
 
@@ -1101,6 +1137,7 @@ def level_28():
     L.zplat(-55, -69, 8)
     L.obj("gold_spinner", (0, 0, -60.5), length=3.6, two_sided=True, turn_speed=90.0)
     L.obj("goal", (0, 0, -66.5))
+    L.shard((3.2, -8.5, -45), (3, 0, -45))            # under the floor
     L.scenery(28, theme="eclipse")
     L.write("level_28.tscn")
 
@@ -1128,6 +1165,7 @@ def level_29():
     door_wall(L, -52.5, 4.0, 6, ["Switch2"], door_w=4.0, name="Door2", open_speed=3.0, close_speed=2.0)
     L.zplat(-52.5, -60, 6, 4.0)
     L.obj("goal", (0, 4, -57))
+    L.shard((-6, 2.5, -27.5), (0, 0, -27.5))          # off the spring
     L.scenery(29, theme="eclipse")
     L.write("level_29.tscn")
 
@@ -1155,6 +1193,7 @@ def level_30():
     L.zplat(-66.5, -79, 8, 4.0)
     L.obj("gold_spinner", (0, 4, -71.5), length=3.6, two_sided=True, turn_speed=100.0)
     L.obj("goal", (0, 4, -77))
+    L.shard((-8.5, 1.5, -50), (-3, 4, -50))
     L.scenery(30, theme="eclipse")
     L.write("level_30.tscn")
 

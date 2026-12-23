@@ -68,6 +68,7 @@ var _title: Label
 var _desc: Label
 var _best: Label
 var _state: Label
+var _medals: HBoxContainer    ## the level's medals and shard, filled by _show_info
 var _play_hint: Control
 var _fade: ColorRect
 
@@ -216,10 +217,11 @@ func _build_overlay() -> void:
 	for k in GameState.best_times:
 		total += GameState.best_times[k]
 	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 32)
+	stats.add_theme_constant_override("separation", 20)
 	UIStyle.pin(stats, Vector2(1, 0), Vector2(-48, 44), Control.GROW_DIRECTION_BEGIN)
 	add_child(stats)
 	stats.add_child(_stat("%d / %d" % [done, GameState.shown_level_count()], "completed"))
+	stats.add_child(_stat("%d / %d" % [GameState.shards.size(), GameState.shard_total()], "shards"))
 	stats.add_child(_stat(UIStyle.time_text(total) if done > 0 else "--:--.--", "total best time"))
 
 	# Bottom left: what's on the spot Tick stands on.
@@ -258,6 +260,13 @@ func _build_overlay() -> void:
 	_play_hint = UIStyle.key_hint("Enter", "Play")
 	_play_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_play_hint)
+
+	var gap2 := Control.new()
+	gap2.custom_minimum_size.y = 8
+	v.add_child(gap2)
+	_medals = HBoxContainer.new()
+	_medals.add_theme_constant_override("separation", 28)
+	v.add_child(_medals)
 
 	# Footer.
 	var back := UIStyle.back_link(_close)
@@ -302,6 +311,12 @@ func _show_info(i: int) -> void:
 	_state.text = "Completed" if done else ("Not beaten yet" if open else "Locked")
 	_state.add_theme_color_override("font_color", UIStyle.GREEN if done else UIStyle.MUTED)
 	_play_hint.visible = open
+	for old in _medals.get_children():
+		_medals.remove_child(old)
+		old.queue_free()
+	_medals.add_child(UIBadge.medal_row(i, Medals.earned(i, GameState.best_times.get(i, -1.0))))
+	if not GameState.is_boss(i):
+		_medals.add_child(UIBadge.make(true, UIStyle.GOLD, GameState.shards.has(i)))
 	for t in _tabs:
 		t.selected = t.world == w
 

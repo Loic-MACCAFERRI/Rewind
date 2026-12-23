@@ -196,6 +196,10 @@ func _build_sounds() -> void:
 		_synth(0.08, 1046.0, 1046.0, "sine", 0.3, 0.0, 1.0),
 		_synth(0.08, 1318.0, 1318.0, "sine", 0.3, 0.0, 1.0),
 		_synth(0.3, 1568.0, 1568.0, "sine", 0.3, 0.0, 1.0)])
+	# A hidden shard, calling softly when Tick comes near.
+	sounds.twinkle = _concat([
+		_synth(0.12, 2093.0, 2093.0, "sine", 0.12, 0.0, 1.0),
+		_synth(0.4, 2637.0, 2637.0, "sine", 0.12, 0.0, 1.0)])
 	sounds.socket = _synth(0.9, 262.0, 196.0, "saw", 0.3, 0.1, 0.25)
 	sounds.rewind_start = _synth(0.35, 1400.0, 200.0, "saw", 0.22, 0.4, 0.3, true)
 	sounds.rewind_loop = _rewind_loop()

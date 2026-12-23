@@ -2191,3 +2191,21 @@ msgstr "Chaque matin, le Gardien montait en haut de l'horloge pour voir le solei
 
 msgid "Once, Tick asked to come too. \"Tomorrow,\" it told him."
 msgstr "Une fois, Tick demanda à venir aussi. « Demain », lui dit-il."
+
+msgid "shards"
+msgstr "éclats"
+
+msgid "Shard found"
+msgstr "Éclat trouvé"
+
+msgid "A shard is still hidden here"
+msgstr "Un éclat est encore caché ici"
+
+msgid "The shard is yours: %d of %d"
+msgstr "L'éclat est à toi : %d sur %d"
+
+msgid "Every shard of the lost day is found.\nTick's key turns to gold."
+msgstr "Tous les éclats du jour perdu sont retrouvés.\nLa clé de Tick devient dorée."
+
+msgid "A shard of the lost day! Rewind: it's gold, so it stays with you.\nIt's yours once you're back on solid ground."
+msgstr "Un éclat du jour perdu ! Rembobine : il est en or, alors il reste avec toi.\nIl est à toi dès que tu retouches la terre ferme."

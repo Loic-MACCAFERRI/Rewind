@@ -146,6 +146,8 @@ func _ready() -> void:
 		_nodes.append(n)
 		_rest.append(n.transform)
 	_wind_key = model.find_child("WindKey", true, false)
+	if GameState.shards.size() >= GameState.shard_total():
+		TimeShard.gild(model)
 	_hands = model.find_child("ClockHands", true, false)
 	_rot.resize(PARTS.size())
 	_debris_vel.resize(PARTS.size())

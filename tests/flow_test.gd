@@ -144,8 +144,17 @@ func _run() -> void:
 	_check("editor: unlocked count set", GameState.unlocked == 2)
 	dbg._complete_all()
 	_check("editor: complete all", GameState.best_times.size() == GameState.LEVELS.size())
+	# Every cutscene in the game: the opening's two, each level's, both endings.
+	var stories := 2
+	for level in GameState.LEVELS:
+		stories += int(level.has("story")) + int(level.has("ending"))
+	dbg._unlock_cutscenes()
+	_check("editor: every cutscene is on the Cutscenes page", CutsceneList.seen().size() == stories,
+			"%d of %d" % [CutsceneList.seen().size(), stories])
+	GameState.shards = {3: true}
 	dbg._reset()
-	_check("editor: reset", GameState.best_times.is_empty() and GameState.unlocked == 1)
+	_check("editor: reset", GameState.best_times.is_empty() and GameState.unlocked == 1
+			and GameState.shards.is_empty() and CutsceneList.seen().is_empty())
 	dbg.queue_free()
 
 	print("FLOW TEST: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])

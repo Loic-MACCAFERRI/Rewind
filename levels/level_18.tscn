@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/hint_trigger.tscn" id="scn_hint"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pressure_plate.tscn" id="scn_plate"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="scn_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/time_shard.tscn" id="scn_shard"]
 
 [node name="Level" type="Node3D"]
 script = ExtResource("level")
@@ -177,6 +178,10 @@ plates = Array[NodePath]([NodePath("../Plate2"), NodePath("../Plate3")])
 
 [node name="Goal1" parent="Objects" instance=ExtResource("scn_goal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -46)
+
+[node name="Shard" parent="Objects" instance=ExtResource("scn_shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, -2.5, -44)
+leap_from = Vector3(5, 0, -44)
 
 [node name="Scenery" type="Node3D" parent="."]
 script = ExtResource("scenery")

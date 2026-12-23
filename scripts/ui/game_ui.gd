@@ -28,6 +28,7 @@ var _death_box: VBoxContainer
 var _death_title: Label
 var _death_sub: Label
 var _boss_bar: _BossBar
+var _shard: UIBadge          ## under the clock: this level's shard (null: it has none)
 
 var _pause: PauseMenu
 var _complete: Control
@@ -76,6 +77,10 @@ func _build_hud() -> void:
 	tl.add_child(_shadowed(UIStyle.label(GameState.level_name(level_title), "heading", 22, UIStyle.TEXT)))
 	_time_label = _shadowed(UIStyle.label("00:00.00", "heading", 30, UIStyle.TEXT))
 	tl.add_child(_time_label)
+	if get_tree().get_first_node_in_group("shard"):
+		_shard = UIBadge.make(true, UIStyle.GOLD, false, 26.0)
+		_shard.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		tl.add_child(_shard)
 
 	# Top-right: current camera + its key.
 	var tr := HBoxContainer.new()
@@ -201,6 +206,13 @@ func _process(delta: float) -> void:
 	_postfx.visible = _fx_strength > 0.001 or _death_fx > 0.001
 
 	_time_label.text = UIStyle.time_text(GameState.run_time)
+	if _shard:
+		# Filled once it's yours, and blinking while Tick still has to land with it.
+		var s := get_tree().get_first_node_in_group("shard") as TimeShard
+		var got := s != null and (s.state == TimeShard.State.HOME or (s.state == TimeShard.State.CARRIED
+				and fmod(Time.get_ticks_msec() / 1000.0, 0.4) < 0.2))
+		if got != _shard.on:
+			_shard.on = got
 	_meter.ratio = TimeManager.meter_ratio()
 	_meter.active = TimeManager.is_rewinding
 	_meter.locked = TimeManager.is_locked()

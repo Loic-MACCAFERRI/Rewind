@@ -44,6 +44,8 @@ func _ready() -> void:
 		_rest[part_name] = n.transform
 		_rot[part_name] = Vector3.ZERO
 	_wind_key = _model.find_child("WindKey", true, false)
+	if GameState.shards.size() >= GameState.shard_total():
+		TimeShard.gild(self)
 
 
 ## Turn (smoothly) to walk along `dir`. Tick's model faces +Z.

@@ -1,6 +1,7 @@
 class_name LevelCompleteScreen
 extends Control
-## Shown when you step into the portal: your time, your best, and what next.
+## Shown when you step into the portal: your time, your best, the medal it's
+## worth, whether you found the shard, and what next.
 
 var title := ""
 var time := 0.0
@@ -43,6 +44,8 @@ func _ready() -> void:
 	else:
 		times.add_child(_stat(UIStyle.time_text(best), "best time", UIStyle.MUTED))
 	v.add_child(times)
+	if GameState.current_level >= 0:
+		_rewards(v)
 
 	var gap2 := Control.new()
 	gap2.custom_minimum_size.y = 24
@@ -62,6 +65,28 @@ func _ready() -> void:
 		buttons.add_child(UIMenuButton.make(GameState.quit_label(), GameState.goto_title, "panel"))
 	_first = buttons.get_child(0)
 	_first.grab_focus.call_deferred()
+
+
+## The three medals and their times, what's left to beat, and the shard.
+func _rewards(v: VBoxContainer) -> void:
+	var level := GameState.current_level
+	var medal := Medals.earned(level, GameState.best_times.get(level, -1.0))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 20
+	v.add_child(gap)
+	v.add_child(UIBadge.medal_row(level, medal))
+	var small := Control.new()
+	small.custom_minimum_size.y = 8
+	v.add_child(small)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	v.add_child(line)
+	if GameState.is_boss(level):
+		return                             # a boss hides no shard
+	var found := GameState.shards.has(level)
+	line.add_child(UIBadge.make(true, UIStyle.GOLD, found))
+	line.add_child(UIStyle.label("Shard found" if found else "A shard is still hidden here", "body", 15,
+			UIStyle.TEXT if found else UIStyle.DIM))
 
 
 func _stat(value: String, what: String, color: Color) -> VBoxContainer:
